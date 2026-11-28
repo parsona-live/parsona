@@ -147,7 +147,7 @@ const INDUSTRY_BADGES = [
 ]
 
 export function HeroSection() {
-  const [showcaseMode, setShowcaseMode] = useState<'interactive' | 'video'>('interactive')
+  const [showcaseMode, setShowcaseMode] = useState<'interactive' | 'video'>('video')
 
   return (
     <section className="bg-white">
@@ -299,6 +299,17 @@ export function HeroSection() {
           >
             <button
               type="button"
+              onClick={() => setShowcaseMode('video')}
+              className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors cursor-pointer ${
+                showcaseMode === 'video'
+                  ? 'bg-[#0A0A0A] text-white'
+                  : 'text-[#52525B] hover:text-[#0A0A0A]'
+              }`}
+            >
+              Product Video
+            </button>
+            <button
+              type="button"
               onClick={() => setShowcaseMode('interactive')}
               className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors cursor-pointer ${
                 showcaseMode === 'interactive'
@@ -307,17 +318,6 @@ export function HeroSection() {
               }`}
             >
               Interactive Console
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowcaseMode('video')}
-              className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors cursor-pointer ${
-                showcaseMode === 'video'
-                  ? 'bg-[#0A0A0A] text-white'
-                  : 'text-[#52525B] hover:text-[#0A0A0A]'
-              }`}
-            >
-              Product Video Slot
             </button>
           </div>
         </div>
