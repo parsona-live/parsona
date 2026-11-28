@@ -1,9 +1,18 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import { DISPLAY_FONT, HighlightBubble, MONO_FONT, SectionPill, SHIMMER_PRIMARY } from './shared'
-import { FadeUp, TextReveal } from './motion'
-import { ShimmerButton, ShimmerLink } from '@/components/ui/shimmer-button'
+import { ArrowRight } from 'lucide-react'
+import {
+  BlueprintFrame,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  DISPLAY_FONT,
+  MediaPlaceholder,
+  MONO_FONT,
+  SectionEyebrow,
+  SERIF_FONT,
+} from './shared'
+import { FadeUp } from './motion'
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
@@ -240,17 +249,19 @@ function PaneFooter({ items, accent }: { items: string[]; accent: string }) {
 
 function NextButton({ index, onNext }: { index: number; onNext: () => void }) {
   const last = PLATFORM_TABS.length - 1
-  const cls = `${SHIMMER_PRIMARY.className} w-full h-11 px-5 text-[14px]`
+  const cls = `${BTN_PRIMARY} w-full h-11 px-5 text-[14px]`
   return (
     <div className="hidden max-[720px]:block mt-[18px]">
       {index === last ? (
-        <ShimmerLink href="#waitlist" {...SHIMMER_PRIMARY} className={cls}>
-          Get voice early access →
-        </ShimmerLink>
+        <a href="#waitlist" className={cls}>
+          <span>Get voice early access</span>
+          <ArrowRight className="w-4 h-4" />
+        </a>
       ) : (
-        <ShimmerButton type="button" onClick={onNext} {...SHIMMER_PRIMARY} className={cls}>
-          Next: {PLATFORM_TABS[index + 1].title} →
-        </ShimmerButton>
+        <button type="button" onClick={onNext} className={cls}>
+          <span>Next: {PLATFORM_TABS[index + 1].title}</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
       )}
     </div>
   )
@@ -313,33 +324,46 @@ export function PlatformSection() {
   const rowText = 'flex-1 min-w-0 max-[720px]:basis-full'
 
   return (
-    <section id="platform" className="pt-[120px] max-[980px]:pt-[88px]">
+    <section id="platform">
       <style>{KEYFRAMES}</style>
-      <div className="max-w-[1280px] mx-auto px-8 max-[720px]:px-5 grid grid-cols-1">
-        <SectionPill label="Platform" count={PLATFORM_TABS.length} />
+      <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4">
+        <FadeUp distance={10}>
+          <div className="grid grid-cols-[1.15fr_0.85fr] max-[980px]:grid-cols-1 gap-10 items-center mb-12">
+            <div>
+              <SectionEyebrow label="Parsona Inbox" />
+              <h2
+                className={`${SERIF_FONT} text-[clamp(34px,4vw,50px)] font-normal tracking-[-0.025em] leading-[1.06] text-balance text-[#0A0A0A]`}
+              >
+                Parsona is a full-featured AI-powered team inbox
+              </h2>
+              <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[520px] leading-[1.6]">
+                With an omnichannel inbox, built-in CRM, and broadcast engine working alongside
+                your team, every lead is qualified, assigned, and followed up without switching
+                tools.
+              </p>
+              <div className="flex items-center gap-2.5 flex-wrap mt-6">
+                <a href="#waitlist" className={BTN_PRIMARY}>
+                  <span>Join waitlist</span>
+                </a>
+                <a href="#inbox-demo" className={BTN_SECONDARY}>
+                  <span>View demo</span>
+                </a>
+              </div>
+            </div>
+
+            <MediaPlaceholder
+              type="image"
+              label="Editorial Illustration / Product Graphic"
+              hint="4:3 monochrome line art or inbox preview graphic"
+              aspectClass="aspect-[4/3]"
+            />
+          </div>
+        </FadeUp>
 
         <div>
-          <div className="max-w-[820px] mx-auto text-center">
-            <h2
-              className={`${DISPLAY_FONT} text-[clamp(32px,3.7vw,42px)] font-bold tracking-[-0.035em] leading-[1.15] text-balance text-[var(--text-heading)]`}
-            >
-              <TextReveal text="Everything a conversation touches, in" />
-              <br />
-              <HighlightBubble bgClass="bg-[var(--accent-primary)] text-[#30245A]" delay={0.26}>
-                one workbench.
-              </HighlightBubble>
-            </h2>
-            <FadeUp delay={0.18} distance={14}>
-              <p className="mt-5 text-[18px] max-[720px]:text-[17px] text-[var(--text-body)] max-w-[560px] mx-auto leading-[1.6]">
-                Inbox, campaigns, CRM, automation, AI and soon voice read from the same customer
-                record, so nothing is copied between tools.
-              </p>
-            </FadeUp>
-          </div>
-
           <div
             ref={boxRef}
-            className="mt-14 max-[720px]:mt-8 scroll-mt-[84px] grid grid-cols-[300px_minmax(0,1fr)] max-[1100px]:grid-cols-1 bg-white border border-[var(--border)] rounded-[20px] overflow-hidden shadow-[var(--shadow-card)]"
+            className="scroll-mt-[84px] grid grid-cols-[290px_minmax(0,1fr)] max-[1100px]:grid-cols-1 bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden shadow-[var(--shadow-card)]"
           >
             {/* Left / top tab navigation */}
             <div
@@ -666,7 +690,38 @@ export function PlatformSection() {
             </div>
           </div>
         </div>
-      </div>
+
+        {/* 3-Column Feature Strip */}
+        <div className="mt-10 grid grid-cols-3 max-[980px]:grid-cols-1 border-t border-l border-[#E5E5E5]">
+          {[
+            {
+              title: 'Maximize efficiency with AI copilot',
+              desc: 'AI drafts replies in seconds, summarizes long threads, and hands off to teammates with full context.',
+            },
+            {
+              title: 'Built-in CRM for every contact',
+              desc: 'Track lead stages, custom tags, orders, and notes right inside the conversation without external spreadsheets.',
+            },
+            {
+              title: 'Approved WhatsApp broadcasts',
+              desc: 'Send segmented campaigns on official Meta templates with real-time delivery and reply analytics.',
+            },
+          ].map((col) => (
+            <div
+              key={col.title}
+              className="border-r border-b border-[#E5E5E5] p-6 bg-white"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <span className="w-1.5 h-1.5 bg-[#0A0A0A]" aria-hidden="true" />
+                <h3 className={`${DISPLAY_FONT} text-[15px] font-semibold text-[#0A0A0A]`}>
+                  {col.title}
+                </h3>
+              </div>
+              <p className="text-[14px] text-[#52525B] leading-[1.55]">{col.desc}</p>
+            </div>
+          ))}
+        </div>
+      </BlueprintFrame>
     </section>
   )
 }

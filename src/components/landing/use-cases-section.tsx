@@ -1,231 +1,273 @@
 'use client'
 
-import React from 'react'
-import Image from 'next/image'
-import { DISPLAY_FONT, HighlightBubble, MONO_FONT, SectionPill, SHIMMER_ACCENT } from './shared'
-import { FadeUp, StaggerGroup, StaggerItem, TextReveal } from './motion'
-import { ShimmerLink } from '@/components/ui/shimmer-button'
+import React, { useState } from 'react'
+import { ArrowRight } from 'lucide-react'
+import {
+  BlueprintFrame,
+  BTN_GREEN,
+  DISPLAY_FONT,
+  MediaPlaceholder,
+  MONO_FONT,
+  SectionEyebrow,
+  SERIF_FONT,
+} from './shared'
+import { FadeUp } from './motion'
 
-const ROW_TWO_CARDS = [
+interface UseCaseCard {
+  badge: string
+  badgeBg: string
+  badgeText: string
+  title: string
+  description: string
+  slot: string
+  chips: string[]
+}
+
+const USE_CASE_CARDS: UseCaseCard[] = [
   {
-    title: 'Clinics and services',
-    description:
-      'Bookings, reschedules and appointment reminders on autopilot, with a human one tap away.',
-    image: '/images/use-cases/clinics-services.jpg',
-    alt: 'Smiling receptionist holding a tablet at a modern wellness clinic front desk',
+    badge: 'Commerce',
+    badgeBg: '#ECFDF5',
+    badgeText: '#166534',
+    title: 'D2C & retail',
+    description: 'WhatsApp catalogues, cart recovery, COD verification and live shipping updates.',
+    slot: 'Image · D2C Store',
+    chips: ['Cart recovery', 'COD verify'],
+  },
+  {
+    badge: 'Property',
+    badgeBg: '#F5F3FF',
+    badgeText: '#5B21B6',
+    title: 'Real estate',
+    description: 'Qualify Meta ad leads by budget & BHK, drop brochures and book site visits.',
+    slot: 'Image · Real Estate',
+    chips: ['Site visits', 'Lead scoring'],
+  },
+  {
+    badge: 'Healthcare',
+    badgeBg: '#EFF6FF',
+    badgeText: '#1E40AF',
+    title: 'Clinics & services',
+    description: 'Bookings, reschedules and appointment reminders on autopilot with 1-tap handoff.',
+    slot: 'Image · Clinic Desk',
     chips: ['Appointments', 'Reminders'],
   },
   {
+    badge: 'Partners',
+    badgeBg: '#FFFBEB',
+    badgeText: '#92400E',
     title: 'Agencies',
-    description:
-      'Run many client brands from one login with separate WhatsApp numbers, roles and reports.',
-    image: '/images/use-cases/agencies.jpg',
-    alt: 'Two agency teammates collaborating together at a shared screen in a bright studio',
+    description: 'Manage multiple client brands from one login with separate numbers and roles.',
+    slot: 'Image · Agency Team',
     chips: ['Multi-brand', 'Roles'],
   },
   {
-    title: 'Coaching & education',
-    description:
-      'Answer course questions instantly, book counselling calls and automate batch and fee reminders.',
-    image: '/images/use-cases/coaching-education.jpg',
-    alt: 'Mentor guiding students over laptops in a bright modern coaching studio',
-    chips: ['Admissions', 'Demo calls', 'Fee reminders'],
+    badge: 'EdTech',
+    badgeBg: '#FFF1F2',
+    badgeText: '#9F1239',
+    title: 'Coaching & courses',
+    description: 'Answer course FAQs instantly, book counselling calls and send batch reminders.',
+    slot: 'Image · Coaching',
+    chips: ['Admissions', 'Fee alerts'],
+  },
+  {
+    badge: 'Local',
+    badgeBg: '#ECFDF5',
+    badgeText: '#166534',
+    title: 'Salons & automotive',
+    description: 'Confirm bookings, schedule test drives and collect Google reviews automatically.',
+    slot: 'Image · Local Studio',
+    chips: ['Rebooking', 'Reviews'],
   },
 ]
 
-export function UseCasesSection() {
+const QUOTES = [
+  {
+    tab: 'Clinic Operations',
+    quote:
+      '“We consolidated WhatsApp, Instagram DMs, and appointment reminders into one timeline — cutting our manual follow-up time by 75%.”',
+    author: 'Dr. Arjun Mehta',
+    role: 'Founder, Krishna Skin & Hair Clinic',
+    slot: 'Portrait · Dr. Arjun Mehta',
+  },
+  {
+    tab: 'D2C Support',
+    quote:
+      '“Abandoned cart recovery and COD confirmations on WhatsApp boosted our prepaid conversions within the first two weeks.”',
+    author: 'Rhea Kapoor',
+    role: 'Head of Growth, Loom & Thread D2C',
+    slot: 'Portrait · Rhea Kapoor',
+  },
+  {
+    tab: 'Real Estate',
+    quote:
+      '“Every Meta lead gets an instant brochure and budget qualification on WhatsApp before our sales advisors even pick up the phone.”',
+    author: 'Vikram Deshmukh',
+    role: 'VP Sales, Horizon Realty Group',
+    slot: 'Portrait · Vikram Deshmukh',
+  },
+]
+
+function CompactUseCaseCard({ card }: { card: UseCaseCard }) {
   return (
-    <section id="use-cases" className="pt-[120px] max-[980px]:pt-[88px]">
-      <div className="max-w-[1280px] mx-auto px-8 max-[720px]:px-5 grid grid-cols-1">
-        <SectionPill label="Use cases" count={6} />
-
-        <div>
-          <div className="max-w-[820px] mx-auto text-center">
-            <h2
-              className={`${DISPLAY_FONT} text-[clamp(32px,3.7vw,42px)] font-bold tracking-[-0.035em] leading-[1.15] text-balance text-[var(--text-heading)]`}
-            >
-              <TextReveal text="Whatever you sell," />
-              <br />
-              <HighlightBubble bgClass="bg-[var(--accent-primary)] text-[#30245A]" delay={0.2}>
-                chat is the shop.
-              </HighlightBubble>
-            </h2>
-            <FadeUp delay={0.16} distance={14}>
-              <p className="mt-5 text-[18px] max-[720px]:text-[17px] text-[var(--text-body)] max-w-[560px] mx-auto leading-[1.6]">
-                Parsona fits how real businesses already talk to customers — from D2C and real
-                estate to clinics, agencies and coaching teams.
-              </p>
-            </FadeUp>
-          </div>
-
-          {/* 6-Card Responsive Bento Grid */}
-          <StaggerGroup
-            stagger={0.08}
-            className="grid grid-cols-12 max-[980px]:grid-cols-1 gap-5 mt-14"
-          >
-            {/* 1. D2C & Retail — Wide Horizontal Split Bento Card (7 cols) */}
-            <StaggerItem className="col-span-7 max-[980px]:col-span-1 flex">
-              <article className="group w-full flex-1 grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] max-[720px]:grid-cols-1 gap-5 bg-white border border-[var(--border)] rounded-[18px] p-[14px] overflow-hidden shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-dropdown)]">
-                <div className="relative w-full h-full min-h-[260px] max-[720px]:min-h-0 max-[720px]:aspect-[4/3] rounded-[12px] overflow-hidden border border-[var(--border)] bg-[var(--surface-secondary)]">
-                  <Image
-                    src="/images/use-cases/d2c-retail.jpg"
-                    alt="Boutique owner packing cotton kurta orders in a sunlit retail studio"
-                    fill
-                    unoptimized
-                    sizes="(max-width: 980px) 100vw, 40vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="min-w-0 flex flex-col justify-between py-2 pr-2 max-[720px]:px-2">
-                  <div>
-                    <span
-                      className={`inline-block ${MONO_FONT} font-medium text-[11px] uppercase tracking-[0.06em] px-2.5 py-1 rounded-full bg-[var(--surface-green)] text-[var(--brand-primary)] mb-3`}
-                    >
-                      Commerce
-                    </span>
-                    <h3
-                      className={`${DISPLAY_FONT} text-[26px] max-[720px]:text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] mb-2.5 text-[var(--text-heading)]`}
-                    >
-                      D2C and retail
-                    </h3>
-                    <p className="text-[var(--text-secondary)] text-[15px] leading-[1.55]">
-                      Catalogue on WhatsApp, abandoned cart recovery, instant COD confirmations and
-                      live shipping updates in one thread.
-                    </p>
-                  </div>
-                  <div className="flex gap-[6px] flex-wrap mt-5">
-                    {['Cart recovery', 'COD verify', 'Order updates'].map((chip) => (
-                      <span
-                        key={chip}
-                        className={`${MONO_FONT} font-medium text-[12px] px-[9px] py-1 rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-body)]`}
-                      >
-                        {chip}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            </StaggerItem>
-
-            {/* 2. Real Estate — Featured Photo Bento Card (5 cols) */}
-            <StaggerItem className="col-span-5 max-[980px]:col-span-1 flex">
-              <article className="group w-full flex-1 flex flex-col bg-[var(--surface-green)] border border-[var(--border)] rounded-[18px] pt-[14px] px-[14px] pb-6 overflow-hidden shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-dropdown)]">
-                <div className="relative w-full aspect-[16/10] rounded-[12px] overflow-hidden border border-[var(--border)] bg-white">
-                  <Image
-                    src="/images/use-cases/real-estate.jpg"
-                    alt="Sunlit modern architectural apartment living room for real estate listings"
-                    fill
-                    unoptimized
-                    sizes="(max-width: 980px) 100vw, 38vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                  <span
-                    className={`absolute top-3 left-3 inline-flex items-center gap-1.5 ${MONO_FONT} font-medium text-[10.5px] uppercase tracking-[0.06em] px-2.5 py-1 rounded-full bg-[var(--brand-primary)]/92 text-white backdrop-blur-[4px]`}
-                  >
-                    <i className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]" />
-                    Auto-qualified · 24/7
-                  </span>
-                </div>
-                <h3
-                  className={`${DISPLAY_FONT} text-[24px] font-semibold tracking-[-0.03em] leading-[1.15] mt-5 mx-[10px] mb-2 text-[var(--text-heading)]`}
-                >
-                  Real estate
-                </h3>
-                <p className="mx-[10px] text-[var(--text-body)] text-[15px] leading-[1.55] flex-1">
-                  Capture Meta ad leads, qualify budget and BHK preference, drop brochures on
-                  WhatsApp and book site visits automatically.
-                </p>
-                <div className="flex gap-[6px] flex-wrap mt-4 mx-[10px]">
-                  {['Site visits', 'Brochure drop', 'Lead scoring'].map((chip) => (
-                    <span
-                      key={chip}
-                      className={`${MONO_FONT} font-medium text-[12px] px-[9px] py-1 rounded-[8px] bg-white border border-[var(--border)] text-[var(--brand-primary)]`}
-                    >
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-              </article>
-            </StaggerItem>
-
-            {/* 3, 4, 5. Clinics, Agencies, Coaching & Education (4 cols each) */}
-            {ROW_TWO_CARDS.map((card) => (
-              <StaggerItem key={card.title} className="col-span-4 max-[980px]:col-span-1 flex">
-                <article className="group w-full flex-1 flex flex-col bg-white border border-[var(--border)] rounded-[18px] pt-[14px] px-[14px] pb-6 overflow-hidden shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-dropdown)]">
-                  <div className="relative w-full aspect-[4/3] rounded-[12px] overflow-hidden border border-[var(--border)] bg-[var(--surface-secondary)]">
-                    <Image
-                      src={card.image}
-                      alt={card.alt}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 980px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <h3
-                    className={`${DISPLAY_FONT} text-[22px] font-semibold tracking-[-0.03em] leading-[1.15] mt-5 mx-[10px] mb-2 text-[var(--text-heading)]`}
-                  >
-                    {card.title}
-                  </h3>
-                  <p className="mx-[10px] text-[var(--text-secondary)] text-[15px] leading-[1.55] flex-1">
-                    {card.description}
-                  </p>
-                  <div className="flex gap-[6px] flex-wrap mt-4 mx-[10px]">
-                    {card.chips.map((chip) => (
-                      <span
-                        key={chip}
-                        className={`${MONO_FONT} font-medium text-[12px] px-[9px] py-1 rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-body)]`}
-                      >
-                        {chip}
-                      </span>
-                    ))}
-                  </div>
-                </article>
-              </StaggerItem>
-            ))}
-
-            {/* 6. Salons, Travel, Automotive & Local Teams — Full-Width Dark Bento Strip (12 cols) */}
-            <StaggerItem className="col-span-12 max-[980px]:col-span-1">
-              <article className="w-full bg-[var(--footer-background)] text-white border border-[var(--footer-border)] rounded-[20px] p-8 max-[720px]:p-6 shadow-[var(--shadow-brand)] flex items-center justify-between gap-8 max-[980px]:flex-col max-[980px]:items-start">
-                <div className="max-w-[680px]">
-                  <span
-                    className={`inline-block ${MONO_FONT} font-medium text-[11px] uppercase tracking-[0.07em] px-2.5 py-1 rounded-full bg-[var(--footer-surface)] text-[var(--accent-primary)] mb-3`}
-                  >
-                    Salons · Travel · Automotive · Local teams
-                  </span>
-                  <h3
-                    className={`${DISPLAY_FONT} text-[clamp(24px,2.6vw,30px)] font-semibold tracking-[-0.03em] leading-[1.15] text-white`}
-                  >
-                    Built for every service business that closes on chat.
-                  </h3>
-                  <p className="text-[var(--footer-text)] text-[15.5px] mt-2.5 leading-[1.55]">
-                    Whether you confirm salon slots, share travel itineraries, book test drives or
-                    collect Google reviews — Parsona keeps every follow-up moving automatically.
-                  </p>
-                  <div className="flex gap-2 flex-wrap mt-4">
-                    {['Rebooking', 'Itineraries', 'Test drives', 'Review links'].map((chip) => (
-                      <span
-                        key={chip}
-                        className={`${MONO_FONT} font-medium text-[12px] px-[10px] py-1 rounded-[8px] bg-[var(--footer-surface)] border border-[var(--footer-border)] text-[var(--footer-links)]`}
-                      >
-                        {chip}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <ShimmerLink
-                  href="#waitlist"
-                  {...SHIMMER_ACCENT}
-                  className={`${SHIMMER_ACCENT.className} shrink-0 max-[720px]:w-full`}
-                >
-                  Join the waitlist →
-                </ShimmerLink>
-              </article>
-            </StaggerItem>
-          </StaggerGroup>
-        </div>
+    <article className="w-[300px] shrink-0 bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 shadow-[var(--shadow-card)] hover:border-[#0A0A0A] transition-colors flex flex-col">
+      <MediaPlaceholder
+        type="image"
+        label={card.slot}
+        aspectClass="aspect-[16/10]"
+        className="mb-3"
+      />
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <span
+          className={`${MONO_FONT} font-medium text-[10px] uppercase tracking-[0.06em] px-2 py-0.5 rounded-[4px]`}
+          style={{ backgroundColor: card.badgeBg, color: card.badgeText }}
+        >
+          {card.badge}
+        </span>
       </div>
+      <h3 className={`${DISPLAY_FONT} text-[16.5px] font-semibold text-[#0A0A0A] leading-[1.25]`}>
+        {card.title}
+      </h3>
+      <p className="text-[13px] text-[#52525B] mt-1 leading-[1.5] line-clamp-2 flex-1">
+        {card.description}
+      </p>
+      <div className="flex gap-1.5 flex-wrap mt-3 pt-2.5 border-t border-[#F4F4F5]">
+        {card.chips.map((chip) => (
+          <span
+            key={chip}
+            className={`${MONO_FONT} font-medium text-[10.5px] px-2 py-0.5 rounded-[4px] bg-[#FAFAFA] border border-[#E5E5E5] text-[#3F3F46]`}
+          >
+            {chip}
+          </span>
+        ))}
+      </div>
+    </article>
+  )
+}
+
+export function UseCasesSection() {
+  const [activeQuote, setActiveQuote] = useState(0)
+  const currentQuote = QUOTES[activeQuote]
+
+  return (
+    <section id="use-cases">
+      <BlueprintFrame className="py-20 max-[720px]:py-12 overflow-hidden">
+        <div className="px-8 max-[720px]:px-4">
+          <FadeUp distance={10}>
+            <div className="flex items-end justify-between gap-6 flex-wrap">
+              <div className="max-w-[620px]">
+                <SectionEyebrow label="Use cases" />
+                <h2
+                  className={`${SERIF_FONT} text-[clamp(34px,4vw,50px)] font-normal tracking-[-0.025em] leading-[1.06] text-[#0A0A0A] text-balance`}
+                >
+                  Whatever you sell, chat is the shop
+                </h2>
+                <p className="mt-3.5 text-[16px] text-[#52525B] leading-[1.6]">
+                  Built for teams that close deals and book appointments directly over chat.
+                </p>
+              </div>
+              <span className={`${MONO_FONT} text-[11px] text-[#71717A]`}>
+                Hover any card to pause scroll
+              </span>
+            </div>
+          </FadeUp>
+        </div>
+
+        {/* Horizontal Automatic Scroll Marquee of Compact Cards */}
+        <div className="relative mt-10">
+          {/* Subtle edge fades */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-white to-transparent z-10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-white to-transparent z-10"
+          />
+
+          <div className="group flex overflow-hidden">
+            <div className="flex gap-4 w-max animate-[landing-marquee_34s_linear_infinite] group-hover:[animation-play-state:paused] motion-reduce:animate-none px-2">
+              {[...USE_CASE_CARDS, ...USE_CASE_CARDS].map((card, idx) => (
+                <CompactUseCaseCard key={`${card.title}-${idx}`} card={card} />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Full-Width Black Anchor Strip + Interactive Customer Quote */}
+        <div className="px-8 max-[720px]:px-4 mt-12 space-y-8">
+          <article className="w-full bg-[#0A0A0A] text-white border border-[#262626] rounded-[10px] p-7 max-[720px]:p-5 flex items-center justify-between gap-8 max-[980px]:flex-col max-[980px]:items-start">
+            <div className="max-w-[660px]">
+              <span
+                className={`inline-block ${MONO_FONT} font-medium text-[10.5px] uppercase tracking-[0.08em] text-[#34D399] mb-2`}
+              >
+                Salons · Travel · Automotive · Local teams
+              </span>
+              <h3
+                className={`${SERIF_FONT} text-[clamp(24px,2.8vw,30px)] font-normal tracking-[-0.02em] leading-[1.15] text-white`}
+              >
+                Built for every service business that closes on chat
+              </h3>
+              <p className="text-[#A1A1AA] text-[14.5px] mt-2 leading-[1.6]">
+                Confirm salon slots, share travel itineraries, book test drives, or collect Google
+                reviews — Parsona keeps every follow-up moving automatically.
+              </p>
+            </div>
+
+            <a href="#waitlist" className={`${BTN_GREEN} shrink-0 max-[720px]:w-full`}>
+              <span>Join waitlist</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </article>
+
+          {/* Interactive 3-Tab Customer Quote Block */}
+          <div className="border border-[#E5E5E5] rounded-[10px] overflow-hidden bg-[#FAFAFA]">
+            <div className="grid grid-cols-3 border-b border-[#E5E5E5] bg-white" role="tablist">
+              {QUOTES.map((q, idx) => {
+                const active = activeQuote === idx
+                return (
+                  <button
+                    key={q.tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveQuote(idx)}
+                    className={`px-4 py-3 text-left ${MONO_FONT} text-[11px] uppercase transition-colors cursor-pointer ${
+                      idx < QUOTES.length - 1 ? 'border-r border-[#E5E5E5]' : ''
+                    } ${
+                      active
+                        ? 'font-semibold text-[#0A0A0A] bg-[#FAFAFA] border-b-2 border-b-[#2563EB]'
+                        : 'text-[#71717A] hover:text-[#0A0A0A]'
+                    }`}
+                  >
+                    {q.tab}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="p-8 max-[720px]:p-5 grid grid-cols-[1.4fr_0.6fr] max-[860px]:grid-cols-1 gap-8 items-center">
+              <div>
+                <blockquote
+                  className={`${SERIF_FONT} text-[clamp(22px,2.5vw,29px)] leading-[1.25] tracking-[-0.015em] text-[#0A0A0A]`}
+                >
+                  {currentQuote.quote}
+                </blockquote>
+                <div className="mt-5">
+                  <div className="text-[14px] font-semibold text-[#0A0A0A]">
+                    {currentQuote.author}
+                  </div>
+                  <div className="text-[13px] text-[#71717A]">{currentQuote.role}</div>
+                </div>
+              </div>
+              <MediaPlaceholder
+                type="image"
+                label={currentQuote.slot}
+                hint="1:1 customer headshot"
+                aspectClass="aspect-square max-w-[200px] w-full mx-auto"
+              />
+            </div>
+          </div>
+        </div>
+      </BlueprintFrame>
     </section>
   )
 }

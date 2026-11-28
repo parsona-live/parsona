@@ -10,34 +10,30 @@ import { ChannelsSection } from './channels-section'
 import { PlatformSection } from './platform-section'
 import { AutomationSection } from './automation-section'
 import { UseCasesSection } from './use-cases-section'
-//import { ReliabilitySection } from './reliability-section'
-//import { CustomersSection } from './customers-section'
 import { PricingSection } from './pricing-section'
 import { FaqSection } from './faq-section'
 import { WaitlistSection } from './waitlist-section'
-import { CtaSection } from './cta-section'
 import { Footer } from './footer'
 
 interface LandingPageViewProps {
   user?: User | null
 }
 
-export const LandingPageView: React.FC<LandingPageViewProps> = () => {
+export const LandingPageView: React.FC<LandingPageViewProps> = ({ user }) => {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="landing-page-root w-full min-h-screen bg-[var(--background)] text-[var(--text-primary)] [font-family:var(--font-body)] text-[16px] leading-[1.55] antialiased overflow-x-hidden">
-        <Navbar />
+      <div className="landing-page-root w-full min-h-screen bg-white text-[#0A0A0A] [font-family:var(--font-body)] text-[16px] leading-[1.55] antialiased overflow-x-hidden">
+        <Navbar user={user} />
 
         <main id="top">
           <HeroSection />
-          <ChannelsSection />
           <PlatformSection />
+          <ChannelsSection />
           <AutomationSection />
           <UseCasesSection />
           <PricingSection />
           <FaqSection />
           <WaitlistSection />
-          <CtaSection />
         </main>
 
         <Footer />

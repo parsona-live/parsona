@@ -1,193 +1,210 @@
 'use client'
 
-import React from 'react'
-import { motion } from 'framer-motion'
-import { DISPLAY_FONT, HighlightBubble, MONO_FONT, SHIMMER_OUTLINE, SHIMMER_PRIMARY } from './shared'
-import { EASE, FadeUp, TextReveal, useDownScrollReveal } from './motion'
+import React, { useState } from 'react'
+import { ArrowRight, Play, ShieldCheck, Sparkles } from 'lucide-react'
+import {
+  BlueprintFrame,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  MediaPlaceholder,
+  MONO_FONT,
+  SERIF_FONT,
+} from './shared'
+import { FadeUp } from './motion'
 import { InboxConsoleDemo } from './inbox-console-demo'
-import { ShimmerLink } from '@/components/ui/shimmer-button'
+
+const INDUSTRY_BADGES = [
+  { label: 'D2C & Retail', dot: '#10B981' },
+  { label: 'Healthcare & Clinics', dot: '#2563EB' },
+  { label: 'Real Estate', dot: '#7C3AED' },
+  { label: 'Marketing Agencies', dot: '#F59E0B' },
+  { label: 'Coaching & EdTech', dot: '#EC4899' },
+  { label: 'Automotive', dot: '#0A0A0A' },
+  { label: 'Travel & Hospitality', dot: '#06B6D4' },
+  { label: 'Salons & Wellness', dot: '#8B5CF6' },
+  { label: 'Home Services', dot: '#16A34A' },
+  { label: 'B2B Sales Teams', dot: '#3B82F6' },
+]
 
 export function HeroSection() {
-  const {
-    ref: proofBarRef,
-    isVisible: proofBarVisible,
-    instant: proofBarInstant,
-  } = useDownScrollReveal<HTMLDivElement>(true)
+  const [showcaseMode, setShowcaseMode] = useState<'interactive' | 'video'>('interactive')
 
   return (
-    <section className="relative pt-14 pb-10 max-[720px]:pt-10 overflow-hidden bg-[var(--background)]">
-      {/* Subtle monochrome architectural grid on #EBEDF1 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-0 h-[620px] max-[720px]:h-[540px] overflow-hidden"
+    <section className="bg-white">
+      {/* Architectural Hero Band — no overflow-hidden so floating cards are never clipped */}
+      <BlueprintFrame
+        topBorder={false}
+        corners={false}
+        className="pt-20 pb-16 max-[720px]:pt-12 max-[720px]:pb-12 px-8 max-[720px]:px-5"
       >
-        <div
-          className="absolute inset-0 opacity-65"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(212,216,223,0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(212,216,223,0.55) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
-            maskImage: 'radial-gradient(ellipse 80% 65% at 50% 24%, #000 18%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 80% 65% at 50% 24%, #000 18%, transparent 100%)',
-          }}
-        />
-        <svg
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[1360px] h-[560px] opacity-55 max-[980px]:opacity-25"
-          viewBox="0 0 1360 560"
-          fill="none"
-        >
-          <circle cx="680" cy="270" r="290" stroke="#D4D8DF" strokeWidth="1" strokeDasharray="4 6" />
-          <circle cx="680" cy="270" r="430" stroke="#D4D8DF" strokeWidth="1" />
-          <path d="M230 120h12M236 114v12" stroke="#ACADB1" strokeWidth="1.2" />
-          <path d="M1118 140h12M1124 134v12" stroke="#ACADB1" strokeWidth="1.2" />
-        </svg>
-      </div>
+        {/* Left Floating Media Card — cleanly inside the 1200px rails */}
+        <div className="hidden min-[1140px]:block absolute left-6 top-12 w-[210px] z-10">
+          <div className="rounded-[10px] border border-[#E5E5E5] bg-white p-1.5 shadow-[var(--shadow-dropdown)]">
+            <MediaPlaceholder
+              type="image"
+              label="Hero Visual Left"
+              hint="4:3 team / chat photo"
+              aspectClass="aspect-[4/3]"
+            />
+            <div className="mt-1.5 px-1.5 py-1 flex items-center justify-between text-[11px] text-[#52525B]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#0A0A0A]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                WhatsApp API
+              </span>
+              <span className={MONO_FONT}>Live</span>
+            </div>
+          </div>
+        </div>
 
-      <div className="relative z-10 max-w-[1280px] mx-auto px-8 max-[720px]:px-5">
-        {/* Centered Hero Copy Stack */}
-        <div className="max-w-[860px] mx-auto text-center">
-          <FadeUp trigger="mount" delay={0.04} distance={14}>
+        {/* Right Floating Video Card — cleanly inside the 1200px rails */}
+        <div className="hidden min-[1140px]:block absolute right-6 top-20 w-[210px] z-10">
+          <div className="rounded-[10px] border border-[#E5E5E5] bg-white p-1.5 shadow-[var(--shadow-dropdown)]">
+            <MediaPlaceholder
+              type="video"
+              label="Hero Clip Right"
+              hint="4:3 AI voice / inbox reel"
+              aspectClass="aspect-[4/3]"
+            />
+            <div className="mt-1.5 px-1.5 py-1 flex items-center justify-between text-[11px] text-[#52525B]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#0A0A0A]">
+                <Sparkles className="w-3 h-3 text-[#7C3AED]" />
+                AI Agent
+              </span>
+              <span className={MONO_FONT}>1.2s reply</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-[640px] mx-auto text-center relative z-20">
+          <FadeUp trigger="mount" delay={0.02} distance={8}>
             <div
-              className={`inline-flex items-center gap-2.5 ${MONO_FONT} font-medium text-[12px] tracking-[0.03em] text-[var(--brand-primary)] bg-white/92 backdrop-blur-sm border border-[var(--border)] rounded-full pl-2 pr-3.5 py-[5px] mb-6 shadow-[var(--shadow-card)]`}
+              className={`inline-flex items-center gap-2 ${MONO_FONT} text-[11.5px] font-medium text-[#52525B] bg-[#FAFAFA] border border-[#E5E5E5] rounded-full px-3.5 py-1 mb-6`}
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-lavender)] text-[var(--accent-text)] px-2 py-[2px] text-[10.5px] font-semibold tracking-[0.05em]">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--success)] opacity-65" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[var(--success)]" />
-                </span>
-                LIVE
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]" />
               </span>
               <span>WhatsApp · Instagram · Facebook · Voice AI</span>
             </div>
           </FadeUp>
 
-          <h1
-            className={`${DISPLAY_FONT} text-[clamp(38px,4.8vw,62px)] font-bold tracking-[-0.045em] leading-[1.09] text-[var(--text-heading)]`}
-          >
-            <TextReveal text="The AI communication layer" trigger="mount" delay={0.08} />
-            <br />
-            <HighlightBubble
-              bgClass="bg-[var(--accent-primary)]/85 border border-[var(--accent-hover)]/50 text-[#261A4D] shadow-[0_10px_28px_-10px_rgba(185,166,245,0.65)]"
-              trigger="mount"
-              delay={0.22}
+          <FadeUp trigger="mount" delay={0.06} distance={10}>
+            <h1
+              className={`${SERIF_FONT} text-[clamp(42px,5.2vw,68px)] font-normal tracking-[-0.025em] leading-[1.03] text-[#0A0A0A] text-balance`}
             >
-              for your business
-            </HighlightBubble>
-          </h1>
+              A complete system for AI and human customer conversations
+            </h1>
+          </FadeUp>
 
-          <FadeUp trigger="mount" delay={0.32} distance={16}>
-            <p className="mt-6 text-[18px] max-[720px]:text-[16.5px] text-[var(--text-body)] max-w-[695px] mx-auto leading-[1.6] text-pretty">
-              Parsona brings WhatsApp, Instagram, Facebook and phone calls into one shared team
-              inbox. AI agents handle customer messages and calls, while your team can manage
-              leads, collaborate and automate follow-ups using built-in CRM.
+          <FadeUp trigger="mount" delay={0.12} distance={10}>
+            <p className="mt-6 text-[17.5px] max-[720px]:text-[16px] text-[#52525B] max-w-[580px] mx-auto leading-[1.6] text-pretty">
+              Parsona brings WhatsApp, Instagram, Facebook, and phone calls into one shared team
+              inbox — with AI agents that qualify leads and a built-in CRM that closes them.
             </p>
           </FadeUp>
 
-          <FadeUp trigger="mount" delay={0.42} distance={16}>
-            <div className="flex items-center justify-center gap-3.5 flex-wrap mt-8">
-              <ShimmerLink
-                href="#waitlist"
-                {...SHIMMER_PRIMARY}
-                borderRadius="9999px"
-                className="h-[52px] pl-6 pr-2.5 gap-3 font-semibold text-[15px] shadow-[var(--shadow-brand)]"
-              >
-                <span>Join the waitlist</span>
-                <span
-                  aria-hidden="true"
-                  className="w-8 h-8 rounded-full bg-[var(--accent-primary)] text-[#30245A] grid place-items-center text-[15px] font-bold"
-                >
-                  →
-                </span>
-              </ShimmerLink>
-              <ShimmerLink
-                href="#inbox-demo"
-                {...SHIMMER_OUTLINE}
-                borderRadius="9999px"
-                className={`${SHIMMER_OUTLINE.className} !h-[52px] !pl-3.5 !pr-6 !gap-2.5`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="w-6 h-6 rounded-full bg-[var(--surface-green)] text-[var(--brand-primary)] grid place-items-center"
-                >
-                  <svg width="9" height="10" viewBox="0 0 10 12" fill="currentColor">
-                    <path d="M1.5 1.2L9 6l-7.5 4.8V1.2z" />
-                  </svg>
-                </span>
-                <span>Try the interactive demo</span>
-              </ShimmerLink>
+          <FadeUp trigger="mount" delay={0.16} distance={10}>
+            <div className="flex items-center justify-center gap-3 flex-wrap mt-8">
+              <a href="#waitlist" className={`${BTN_PRIMARY} h-11 px-5`}>
+                <span>Join waitlist</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <a href="#inbox-demo" className={`${BTN_SECONDARY} h-11 px-5`}>
+                <Play className="w-3.5 h-3.5 fill-current text-[#2563EB]" />
+                <span>View live demo</span>
+              </a>
             </div>
-          </FadeUp>
-
-          <FadeUp trigger="mount" delay={0.5} distance={12}>
             <p
-              className={`mt-5 inline-flex items-center justify-center gap-2 flex-wrap ${MONO_FONT} text-[12px] text-[var(--text-secondary)]`}
+              className={`mt-4 inline-flex items-center justify-center gap-1.5 ${MONO_FONT} text-[11.5px] text-[#71717A]`}
             >
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--success)]" aria-hidden="true" />
-              <span>Early access opening soon · Priority onboarding for founding teams.</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
+              <span>Official Meta Business API · No credit card required</span>
             </p>
           </FadeUp>
         </div>
+      </BlueprintFrame>
 
-        {/* Centered Studio Glass Bezel + Interactive Product Console */}
-        <FadeUp delay={0.18} distance={28}>
-          <div
-            id="inbox-demo"
-            className="scroll-mt-[88px] mt-11 max-[720px]:mt-8 p-3 max-[720px]:p-1.5 rounded-[28px] bg-white/80 backdrop-blur-xl border border-white ring-1 ring-[#0B3B2E]/10 shadow-[0_32px_80px_-20px_rgba(11,59,46,0.14),0_10px_28px_-10px_rgba(8,8,8,0.06)]"
-          >
-            <InboxConsoleDemo embedded />
-          </div>
-        </FadeUp>
-
-        {/* Trust / Waitlist Social Proof Bar */}
-        <motion.div
-          ref={proofBarRef}
-          initial={{ opacity: 0, y: 18 }}
-          animate={proofBarVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-          transition={proofBarInstant ? { duration: 0 } : { duration: 0.52, ease: EASE }}
-          className="mt-10 max-[720px]:mt-8 flex items-center justify-between gap-5 flex-wrap px-6 py-4 max-[720px]:py-5 bg-white border border-[var(--border)] rounded-[16px] shadow-[var(--shadow-card)] max-[720px]:flex-col max-[720px]:items-center max-[720px]:text-center max-[720px]:gap-4"
-        >
-          <div className="flex items-center gap-4 flex-wrap max-[720px]:flex-col max-[720px]:items-center max-[720px]:gap-3">
-            <div className="flex items-center -space-x-[10px]" aria-hidden="true">
-              {[
-                { initials: 'AS', bg: '#E6F0EC', text: '#0B3B2E' },
-                { initials: 'MJ', bg: '#F3F0FF', text: '#43336F' },
-                { initials: 'RK', bg: '#F5F6F8', text: '#080808' },
-                { initials: 'IV', bg: '#CFC3FF', text: '#30245A' },
-                { initials: 'DP', bg: '#0B3B2E', text: '#FFFFFF' },
-              ].map((avatar, i) => (
-                <motion.span
-                  key={avatar.initials}
-                  initial={{ opacity: 0, scale: 0.75, x: -8 }}
-                  animate={
-                    proofBarVisible ? { opacity: 1, scale: 1, x: 0 } : { opacity: 0, scale: 0.75, x: -8 }
-                  }
-                  transition={
-                    proofBarInstant ? { duration: 0 } : { duration: 0.38, delay: 0.06 * i, ease: EASE }
-                  }
-                  className={`w-10 h-10 max-[720px]:w-9 max-[720px]:h-9 rounded-full border-2 border-white grid place-items-center ${MONO_FONT} font-semibold text-[11.5px]`}
-                  style={{ backgroundColor: avatar.bg, color: avatar.text }}
-                >
-                  {avatar.initials}
-                </motion.span>
-              ))}
-            </div>
-            <p className="text-[15.5px] max-[720px]:text-[15px] text-[var(--text-secondary)]">
-              <strong className="font-semibold text-[var(--text-heading)]">100+ teams</strong> have already
-              joined the waitlist
+      {/* Two Engines, One Seamless Workspace */}
+      <BlueprintFrame className="px-8 max-[720px]:px-4 py-14 max-[720px]:py-10 bg-[#FAFAFA]">
+        <div className="flex items-end justify-between gap-4 flex-wrap mb-6">
+          <div>
+            <p
+              className={`${SERIF_FONT} text-[28px] max-[720px]:text-[24px] tracking-[-0.02em] text-[#0A0A0A]`}
+            >
+              Two engines, <span className="text-[#71717A]">one seamless workspace</span>
             </p>
           </div>
 
-          <ShimmerLink
-            href="#waitlist"
-            {...SHIMMER_OUTLINE}
-            className={`${SHIMMER_OUTLINE.className} !h-10 !px-[18px] max-[720px]:w-full max-[720px]:!h-11 ${MONO_FONT} !font-medium !text-[13px]`}
+          <div
+            className="inline-flex border border-[#E5E5E5] rounded-[8px] p-0.5 bg-white"
+            role="group"
+            aria-label="Demo view mode"
           >
-            <span>Join them</span>
-            <span aria-hidden="true">→</span>
-          </ShimmerLink>
-        </motion.div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setShowcaseMode('interactive')}
+              className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors cursor-pointer ${
+                showcaseMode === 'interactive'
+                  ? 'bg-[#0A0A0A] text-white'
+                  : 'text-[#52525B] hover:text-[#0A0A0A]'
+              }`}
+            >
+              Interactive Console
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowcaseMode('video')}
+              className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors cursor-pointer ${
+                showcaseMode === 'video'
+                  ? 'bg-[#0A0A0A] text-white'
+                  : 'text-[#52525B] hover:text-[#0A0A0A]'
+              }`}
+            >
+              Product Video Slot
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="inbox-demo"
+          className="scroll-mt-[84px] rounded-[12px] border border-[#E5E5E5] bg-white p-2 max-[720px]:p-1.5 shadow-[0_24px_60px_-20px_rgba(10,10,10,0.1)]"
+        >
+          {showcaseMode === 'interactive' ? (
+            <InboxConsoleDemo embedded />
+          ) : (
+            <MediaPlaceholder
+              type="video"
+              label="Product Walkthrough Video Placeholder"
+              hint="16:9 MP4 / Loom / Screen Recording showing Parsona Inbox + AI Agent + CRM (recommended 1920×1080)"
+              aspectClass="aspect-[16/9]"
+            />
+          )}
+        </div>
+      </BlueprintFrame>
+
+      {/* Trusted By / Verticals Strip */}
+      <BlueprintFrame className="py-10 px-8 max-[720px]:px-4">
+        <p
+          className={`text-center ${MONO_FONT} text-[11px] font-medium tracking-[0.12em] uppercase text-[#71717A] mb-6`}
+        >
+          Built for 100+ early-access teams across
+        </p>
+        <div className="grid grid-cols-5 max-[980px]:grid-cols-2 border-t border-l border-[#E5E5E5]">
+          {INDUSTRY_BADGES.map((item) => (
+            <div
+              key={item.label}
+              className="border-r border-b border-[#E5E5E5] py-4 px-3 flex items-center justify-center gap-2 text-center text-[13px] font-medium text-[#3F3F46] bg-white hover:bg-[#FAFAFA] transition-colors"
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: item.dot }}
+                aria-hidden="true"
+              />
+              <span>{item.label}</span>
+            </div>
+          ))}
+        </div>
+      </BlueprintFrame>
     </section>
   )
 }

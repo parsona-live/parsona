@@ -3,10 +3,17 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import { ArrowRight, Check } from 'lucide-react'
 import { validateWaitlistInput } from '@/lib/waitlist-validation'
-import { DISPLAY_FONT, HighlightBubble, MONO_FONT, SectionPill, SHIMMER_PRIMARY } from './shared'
-import { EASE, FadeUp, TextReveal } from './motion'
-import { ShimmerButton } from '@/components/ui/shimmer-button'
+import {
+  BlueprintFrame,
+  BTN_PRIMARY,
+  DISPLAY_FONT,
+  MONO_FONT,
+  SectionEyebrow,
+  SERIF_FONT,
+} from './shared'
+import { EASE, FadeUp } from './motion'
 
 const LOCAL_STORAGE_KEY = 'parsona_waitlist_entries_v1'
 
@@ -69,7 +76,6 @@ export function WaitlistSection() {
       return
     }
 
-    // Quick client-side duplicate check for repeat submissions from the same browser
     const localEntries = readLocalEntries()
     const emailDupLocal = localEntries.some((item) => item.email === normalized.email)
     const phoneDupLocal = localEntries.some((item) => item.phoneKey === normalized.phoneKey)
@@ -153,267 +159,244 @@ export function WaitlistSection() {
   }
 
   const inputBase =
-    'w-full h-[46px] border rounded-[10px] px-4 font-normal text-[16px] max-[720px]:text-[15px] bg-white text-[var(--text-body)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:border-[var(--brand-primary)] focus:ring-3 focus:ring-[var(--focus-ring)]/15 disabled:opacity-60 transition-colors'
+    'w-full h-11 border rounded-[6px] px-3.5 font-normal text-[14.5px] bg-white text-[#0A0A0A] placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#0A0A0A] disabled:opacity-60 transition-colors'
 
   return (
-    <section id="waitlist" className="pt-[120px] max-[980px]:pt-[88px]">
-      <div className="max-w-[1280px] mx-auto px-8 max-[720px]:px-5 grid grid-cols-1">
-        <SectionPill label="Waitlist" />
-
-        <div>
-          <div className="max-w-[820px] mx-auto text-center">
+    <section id="waitlist">
+      <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4 bg-[#FAFAFA]">
+        <FadeUp distance={10}>
+          <div className="max-w-[640px] mx-auto text-center">
+            <SectionEyebrow label="Waitlist" align="center" />
             <h2
-              className={`${DISPLAY_FONT} text-[clamp(32px,3.7vw,42px)] font-bold tracking-[-0.035em] leading-[1.15] text-balance text-[var(--text-heading)]`}
+              className={`${SERIF_FONT} text-[clamp(34px,4vw,48px)] font-normal tracking-[-0.025em] leading-[1.06] text-[#0A0A0A]`}
             >
-              <TextReveal text="Get early access." />
-              <br />
-              <HighlightBubble bgClass="bg-[var(--accent-primary)] text-[#30245A]" delay={0.18}>
-                Join the waitlist.
-              </HighlightBubble>
+              Get early access. Join the waitlist.
             </h2>
-            <FadeUp delay={0.16} distance={14}>
-              <p className="mt-5 text-[18px] max-[720px]:text-[17px] text-[var(--text-body)] max-w-[560px] mx-auto leading-[1.6]">
-                Leave your details and we will email you as soon as your invite is ready.
-              </p>
-            </FadeUp>
+            <p className="mt-4 text-[16px] text-[#52525B] max-w-[480px] mx-auto leading-[1.6]">
+              Leave your details and we will email you as soon as your invite is ready.
+            </p>
           </div>
+        </FadeUp>
 
-          <FadeUp delay={0.14} distance={24}>
-            <div className="mt-12 mx-auto max-w-[640px] bg-white border border-[var(--border)] rounded-[20px] p-8 max-[720px]:px-5 max-[720px]:py-6 shadow-[var(--shadow-card)]">
-              {!wlSubmitted ? (
-                <form id="wl-form" noValidate onSubmit={handleWaitlistSubmit}>
-                  {/* Hidden honeypot field to filter automated bots */}
+        <FadeUp delay={0.08} distance={12}>
+          <div className="mt-10 mx-auto max-w-[580px] bg-white border border-[#E5E5E5] rounded-[10px] p-8 max-[720px]:px-5 max-[720px]:py-6 shadow-[var(--shadow-card)]">
+            {!wlSubmitted ? (
+              <form id="wl-form" noValidate onSubmit={handleWaitlistSubmit}>
+                <input
+                  type="text"
+                  name="website"
+                  value={wlWebsite}
+                  onChange={(e) => setWlWebsite(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+
+                <div className="mb-4">
+                  <label
+                    htmlFor="wl-name"
+                    className={`block ${MONO_FONT} font-medium text-[11px] tracking-[0.06em] uppercase text-[#52525B] mb-1.5`}
+                  >
+                    Full name
+                  </label>
                   <input
+                    id="wl-name"
+                    name="name"
                     type="text"
-                    name="website"
-                    value={wlWebsite}
-                    onChange={(e) => setWlWebsite(e.target.value)}
-                    tabIndex={-1}
-                    autoComplete="off"
-                    aria-hidden="true"
-                    className="hidden"
+                    autoComplete="name"
+                    placeholder="Aanya Sharma"
+                    required
+                    disabled={wlSubmitting}
+                    value={wlName}
+                    onChange={(e) => {
+                      setWlName(e.target.value)
+                      if (wlErrors.name || wlErrors.form) {
+                        setWlErrors((prev) => ({
+                          ...prev,
+                          name: undefined,
+                          form: undefined,
+                          duplicate: false,
+                        }))
+                      }
+                    }}
+                    aria-invalid={!!wlErrors.name}
+                    className={`${inputBase} ${wlErrors.name ? 'border-[#991B1B]' : 'border-[#E5E5E5]'}`}
                   />
+                  <div
+                    id="wl-name-e"
+                    aria-live="polite"
+                    className={`text-[#991B1B] ${MONO_FONT} text-[11px] mt-1 min-h-[16px]`}
+                  >
+                    {wlErrors.name}
+                  </div>
+                </div>
 
-                  <div className="mb-[18px]">
+                <div className="grid grid-cols-2 max-[720px]:grid-cols-1 gap-4 max-[720px]:gap-0">
+                  <div className="mb-4">
                     <label
-                      htmlFor="wl-name"
-                      className={`block ${MONO_FONT} font-medium text-[12px] tracking-[0.06em] uppercase text-[var(--text-secondary)] mb-2`}
+                      htmlFor="wl-email"
+                      className={`block ${MONO_FONT} font-medium text-[11px] tracking-[0.06em] uppercase text-[#52525B] mb-1.5`}
                     >
-                      Full name
+                      Work email
                     </label>
                     <input
-                      id="wl-name"
-                      name="name"
-                      type="text"
-                      autoComplete="name"
-                      placeholder="Aanya Sharma"
+                      id="wl-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@company.com"
                       required
                       disabled={wlSubmitting}
-                      value={wlName}
+                      value={wlEmail}
                       onChange={(e) => {
-                        setWlName(e.target.value)
-                        if (wlErrors.name || wlErrors.form) {
+                        setWlEmail(e.target.value)
+                        if (wlErrors.email || wlErrors.form) {
                           setWlErrors((prev) => ({
                             ...prev,
-                            name: undefined,
+                            email: undefined,
                             form: undefined,
                             duplicate: false,
                           }))
                         }
                       }}
-                      aria-invalid={!!wlErrors.name}
-                      className={`${inputBase} ${wlErrors.name ? 'border-[var(--error)]' : 'border-[var(--border)]'}`}
+                      aria-invalid={!!wlErrors.email}
+                      className={`${inputBase} ${
+                        wlErrors.email
+                          ? wlErrors.duplicate
+                            ? 'border-[#92400E]'
+                            : 'border-[#991B1B]'
+                          : 'border-[#E5E5E5]'
+                      }`}
                     />
                     <div
-                      id="wl-name-e"
+                      id="wl-email-e"
                       aria-live="polite"
-                      className={`text-[var(--error)] ${MONO_FONT} text-[12px] mt-[6px] min-h-[16px]`}
+                      className={`${wlErrors.duplicate ? 'text-[#92400E]' : 'text-[#991B1B]'} ${MONO_FONT} text-[11px] mt-1 min-h-[16px]`}
                     >
-                      {wlErrors.name}
+                      {wlErrors.email}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 max-[720px]:grid-cols-1 gap-4 max-[720px]:gap-0">
-                    <div className="mb-[18px]">
-                      <label
-                        htmlFor="wl-email"
-                        className={`block ${MONO_FONT} font-medium text-[12px] tracking-[0.06em] uppercase text-[var(--text-secondary)] mb-2`}
-                      >
-                        Email
-                      </label>
-                      <input
-                        id="wl-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="you@company.com"
-                        required
-                        disabled={wlSubmitting}
-                        value={wlEmail}
-                        onChange={(e) => {
-                          setWlEmail(e.target.value)
-                          if (wlErrors.email || wlErrors.form) {
-                            setWlErrors((prev) => ({
-                              ...prev,
-                              email: undefined,
-                              form: undefined,
-                              duplicate: false,
-                            }))
-                          }
-                        }}
-                        aria-invalid={!!wlErrors.email}
-                        className={`${inputBase} ${
-                          wlErrors.email
-                            ? wlErrors.duplicate
-                              ? 'border-[var(--warning)]'
-                              : 'border-[var(--error)]'
-                            : 'border-[var(--border)]'
-                        }`}
-                      />
-                      <div
-                        id="wl-email-e"
-                        aria-live="polite"
-                        className={`${wlErrors.duplicate ? 'text-[var(--warning)]' : 'text-[var(--error)]'} ${MONO_FONT} text-[12px] mt-[6px] min-h-[16px]`}
-                      >
-                        {wlErrors.email}
-                      </div>
-                    </div>
-
-                    <div className="mb-[18px]">
-                      <label
-                        htmlFor="wl-phone"
-                        className={`block ${MONO_FONT} font-medium text-[12px] tracking-[0.06em] uppercase text-[var(--text-secondary)] mb-2`}
-                      >
-                        WhatsApp number
-                      </label>
-                      <input
-                        id="wl-phone"
-                        name="phone"
-                        type="tel"
-                        autoComplete="tel"
-                        placeholder="+91 98765 43210"
-                        required
-                        disabled={wlSubmitting}
-                        value={wlPhone}
-                        onChange={(e) => {
-                          setWlPhone(e.target.value)
-                          if (wlErrors.phone || wlErrors.form) {
-                            setWlErrors((prev) => ({
-                              ...prev,
-                              phone: undefined,
-                              form: undefined,
-                              duplicate: false,
-                            }))
-                          }
-                        }}
-                        aria-invalid={!!wlErrors.phone}
-                        className={`${inputBase} ${
-                          wlErrors.phone
-                            ? wlErrors.duplicate
-                              ? 'border-[var(--warning)]'
-                              : 'border-[var(--error)]'
-                            : 'border-[var(--border)]'
-                        }`}
-                      />
-                      <div
-                        id="wl-phone-e"
-                        aria-live="polite"
-                        className={`${wlErrors.duplicate ? 'text-[var(--warning)]' : 'text-[var(--error)]'} ${MONO_FONT} text-[12px] mt-[6px] min-h-[16px]`}
-                      >
-                        {wlErrors.phone}
-                      </div>
-                    </div>
-                  </div>
-
-                  {wlErrors.form && (
-                    <div
-                      role="alert"
-                      className={`mb-4 rounded-[12px] border px-4 py-3 text-[13.5px] leading-[1.45] ${
-                        wlErrors.duplicate
-                          ? 'border-[var(--warning)]/35 bg-[var(--warning-bg)] text-[var(--warning)]'
-                          : 'border-[var(--error)]/35 bg-[var(--error-bg)] text-[var(--error)]'
+                  <div className="mb-4">
+                    <label
+                      htmlFor="wl-phone"
+                      className={`block ${MONO_FONT} font-medium text-[11px] tracking-[0.06em] uppercase text-[#52525B] mb-1.5`}
+                    >
+                      WhatsApp number
+                    </label>
+                    <input
+                      id="wl-phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="+91 98765 43210"
+                      required
+                      disabled={wlSubmitting}
+                      value={wlPhone}
+                      onChange={(e) => {
+                        setWlPhone(e.target.value)
+                        if (wlErrors.phone || wlErrors.form) {
+                          setWlErrors((prev) => ({
+                            ...prev,
+                            phone: undefined,
+                            form: undefined,
+                            duplicate: false,
+                          }))
+                        }
+                      }}
+                      aria-invalid={!!wlErrors.phone}
+                      className={`${inputBase} ${
+                        wlErrors.phone
+                          ? wlErrors.duplicate
+                            ? 'border-[#92400E]'
+                            : 'border-[#991B1B]'
+                          : 'border-[#E5E5E5]'
                       }`}
+                    />
+                    <div
+                      id="wl-phone-e"
+                      aria-live="polite"
+                      className={`${wlErrors.duplicate ? 'text-[#92400E]' : 'text-[#991B1B]'} ${MONO_FONT} text-[11px] mt-1 min-h-[16px]`}
                     >
-                      {wlErrors.form}
+                      {wlErrors.phone}
                     </div>
-                  )}
-
-                  <ShimmerButton
-                    type="submit"
-                    disabled={wlSubmitting}
-                    {...SHIMMER_PRIMARY}
-                    className={`${SHIMMER_PRIMARY.className} w-full !h-[48px] !text-[15px] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed`}
-                  >
-                    {wlSubmitting ? (
-                      <>
-                        <span
-                          className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin"
-                          aria-hidden="true"
-                        />
-                        <span>Saving your spot…</span>
-                      </>
-                    ) : (
-                      'Join waitlist'
-                    )}
-                  </ShimmerButton>
-                  <p
-                    className={`${MONO_FONT} text-[12px] text-[var(--text-secondary)] text-center mt-[14px] leading-[1.6]`}
-                  >
-                    No spam. Only your invite and product updates. By joining, you agree to our{' '}
-                    <Link href="/terms" className="underline text-[var(--brand-primary)] hover:text-[var(--brand-hover)]">
-                      Terms
-                    </Link>
-                    ,{' '}
-                    <Link href="/privacy" className="underline text-[var(--brand-primary)] hover:text-[var(--brand-hover)]">
-                      Privacy Policy
-                    </Link>{' '}
-                    &amp;{' '}
-                    <Link
-                      href="/data-policy"
-                      className="underline text-[var(--brand-primary)] hover:text-[var(--brand-hover)]"
-                    >
-                      Data Policy
-                    </Link>
-                    .
-                  </p>
-                </form>
-              ) : (
-                <motion.div
-                  id="wl-ok"
-                  initial={{ opacity: 0, scale: 0.96, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ duration: 0.42, ease: EASE }}
-                  className="text-center py-5"
-                >
-                  <div className="w-14 h-14 rounded-full bg-[var(--success-bg)] grid place-items-center mx-auto mb-[18px] border border-[var(--success)]/25">
-                    <svg
-                      width="26"
-                      height="26"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="var(--success)"
-                      strokeWidth="2.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
                   </div>
-                  <h3
-                    className={`${DISPLAY_FONT} text-[28px] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--text-heading)]`}
+                </div>
+
+                {wlErrors.form && (
+                  <div
+                    role="alert"
+                    className={`mb-4 rounded-[6px] border px-3.5 py-2.5 text-[13px] leading-[1.45] ${
+                      wlErrors.duplicate
+                        ? 'border-[#92400E]/30 bg-[#FFFBEB] text-[#92400E]'
+                        : 'border-[#991B1B]/30 bg-[#FEF2F2] text-[#991B1B]'
+                    }`}
                   >
-                    You’re on the list, <span id="wl-first">{wlFirstName}</span>.
-                  </h3>
-                  <p className="text-[var(--text-secondary)] mt-[10px]">
-                    We’ve saved your spot and will email you when your invite is ready.
-                  </p>
-                </motion.div>
-              )}
-            </div>
-          </FadeUp>
-        </div>
-      </div>
+                    {wlErrors.form}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={wlSubmitting}
+                  className={`${BTN_PRIMARY} w-full h-11 text-[14.5px]`}
+                >
+                  {wlSubmitting ? (
+                    <>
+                      <span
+                        className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Saving your spot…</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Join waitlist</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+                <p
+                  className={`${MONO_FONT} text-[11px] text-[#71717A] text-center mt-3.5 leading-[1.6]`}
+                >
+                  No spam. Only your invite and product updates. By joining, you agree to our{' '}
+                  <Link href="/terms" className="underline text-[#0A0A0A]">
+                    Terms
+                  </Link>
+                  ,{' '}
+                  <Link href="/privacy" className="underline text-[#0A0A0A]">
+                    Privacy Policy
+                  </Link>{' '}
+                  &amp;{' '}
+                  <Link href="/data-policy" className="underline text-[#0A0A0A]">
+                    Data Policy
+                  </Link>
+                  .
+                </p>
+              </form>
+            ) : (
+              <motion.div
+                id="wl-ok"
+                initial={{ opacity: 0, scale: 0.98, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: EASE }}
+                className="text-center py-4"
+              >
+                <div className="w-11 h-11 rounded-full bg-[#0A0A0A] text-white grid place-items-center mx-auto mb-4">
+                  <Check className="w-5 h-5" strokeWidth={2.5} />
+                </div>
+                <h3 className={`${DISPLAY_FONT} text-[22px] font-semibold text-[#0A0A0A]`}>
+                  You’re on the list, <span id="wl-first">{wlFirstName}</span>.
+                </h3>
+                <p className="text-[#52525B] text-[14.5px] mt-2">
+                  We’ve saved your spot and will email you when your invite is ready.
+                </p>
+              </motion.div>
+            )}
+          </div>
+        </FadeUp>
+      </BlueprintFrame>
     </section>
   )
 }

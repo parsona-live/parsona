@@ -36,12 +36,7 @@ export function getScrollDirection(): 'down' | 'up' {
   return scrollDirection
 }
 
-/**
- * Reveals an element once when scrolling down into view.
- * If the user jumped past the element or scrolls from bottom to top,
- * it snaps visible immediately with zero entrance animation.
- */
-export function useDownScrollReveal<T extends Element>(enabled = true, threshold = 0.15) {
+export function useDownScrollReveal<T extends Element>(enabled = true, threshold = 0.12) {
   const ref = useRef<T | null>(null)
   const [state, setState] = useState<{ isVisible: boolean; instant: boolean }>(() => {
     const noObserver =
@@ -86,70 +81,13 @@ interface TextRevealProps {
 }
 
 /**
- * Word-by-word masked slide-up + subtle de-blur reveal for editorial display headlines.
- * Extra bottom padding inside each word mask prevents descenders (g, p, y) from clipping.
+ * Clean, crisp headline text renderer (removed gimmicky word-by-word blur-masking).
  */
 export function TextReveal({
   text,
   className = '',
-  delay = 0,
-  stagger = 0.048,
-  trigger = 'inView',
 }: TextRevealProps) {
-  const words = text.split(' ')
-  const { ref, isVisible, instant } = useDownScrollReveal<HTMLSpanElement>(trigger === 'inView')
-  const show = trigger === 'mount' || isVisible
-
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        delayChildren: instant ? 0 : delay,
-        staggerChildren: instant ? 0 : stagger,
-      },
-    },
-  }
-
-  const wordVariants = {
-    hidden: {
-      y: '108%',
-      opacity: 0,
-      filter: 'blur(4px)',
-    },
-    visible: {
-      y: '0%',
-      opacity: 1,
-      filter: 'blur(0px)',
-      transition: instant
-        ? { duration: 0 }
-        : {
-            duration: 0.52,
-            ease: EASE,
-          },
-    },
-  }
-
-  return (
-    <motion.span
-      className={`inline ${className}`}
-      variants={containerVariants}
-      initial="hidden"
-      animate={show ? 'visible' : 'hidden'}
-    >
-      {words.map((word, idx) => (
-        <span
-          key={`${word}-${idx}`}
-          ref={idx === 0 && trigger === 'inView' ? ref : undefined}
-          className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]"
-        >
-          <motion.span variants={wordVariants} className="inline-block will-change-transform">
-            {word}
-          </motion.span>
-          {idx < words.length - 1 ? '\u00A0' : ''}
-        </span>
-      ))}
-    </motion.span>
-  )
+  return <span className={className}>{text}</span>
 }
 
 interface FadeUpProps {
@@ -165,8 +103,8 @@ export function FadeUp({
   children,
   className = '',
   delay = 0,
-  distance = 22,
-  duration = 0.56,
+  distance = 12,
+  duration = 0.36,
   trigger = 'inView',
 }: FadeUpProps) {
   const { ref, isVisible, instant } = useDownScrollReveal<HTMLDivElement>(trigger === 'inView')
@@ -195,8 +133,8 @@ interface StaggerGroupProps {
 export function StaggerGroup({
   children,
   className = '',
-  stagger = 0.09,
-  delay = 0.05,
+  stagger = 0.05,
+  delay = 0.02,
 }: StaggerGroupProps) {
   const { ref, isVisible, instant } = useDownScrollReveal<HTMLDivElement>(true)
 
@@ -235,11 +173,11 @@ export function StaggerItem({ children, className = '' }: StaggerItemProps) {
     <motion.div
       className={className}
       variants={{
-        hidden: { opacity: 0, y: 24 },
+        hidden: { opacity: 0, y: 12 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: instant ? { duration: 0 } : { duration: 0.52, ease: EASE },
+          transition: instant ? { duration: 0 } : { duration: 0.34, ease: EASE },
         },
       }}
     >

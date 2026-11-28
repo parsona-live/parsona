@@ -1,32 +1,27 @@
 'use client'
 
 import React, { useState } from 'react'
-import { DISPLAY_FONT, HighlightBubble, MONO_FONT, SectionPill } from './shared'
-import { FadeUp, TextReveal, useDownScrollReveal } from './motion'
-
-/* ------------------------------------------------------------------ */
-/* Data                                                                */
-/* ------------------------------------------------------------------ */
+import { ArrowRight, MessageCircle, MessagesSquare, Phone } from 'lucide-react'
+import {
+  BlueprintFrame,
+  BTN_GREEN,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  DISPLAY_FONT,
+  MediaPlaceholder,
+  MONO_FONT,
+  SectionEyebrow,
+  SERIF_FONT,
+} from './shared'
+import { FadeUp, useDownScrollReveal } from './motion'
 
 type ChannelName = 'WhatsApp' | 'Instagram' | 'Facebook' | 'Voice'
-
-const iconProps = {
-  width: 22,
-  height: 22,
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: '#0B3B2E',
-  strokeWidth: 2,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  'aria-hidden': true,
-}
 
 const CHANNELS: {
   name: ChannelName
   description: string
-  borderClass: string
-  iconBg: string
+  color: string
+  softBg: string
   soon?: boolean
   icon: React.ReactNode
 }[] = [
@@ -34,25 +29,31 @@ const CHANNELS: {
     name: 'WhatsApp',
     description:
       'Official Business API with approved templates, appointment reminders, service lists and click-to-chat links.',
-    borderClass: 'border-l-[4px] border-l-[var(--brand-primary)]',
-    iconBg: 'bg-[var(--surface-green)]',
-    icon: (
-      <svg {...iconProps}>
-        <path d="M21 11.5a8.4 8.4 0 01-12.3 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1121 11.5z" />
-      </svg>
-    ),
+    color: '#16A34A',
+    softBg: '#ECFDF5',
+    icon: <MessageCircle className="w-4 h-4" />,
   },
   {
     name: 'Instagram',
     description:
       'DMs, story replies and comment-to-DM flows that start the moment someone types a keyword.',
-    borderClass: 'border-l-[4px] border-l-[var(--border-dark)]',
-    iconBg: 'bg-[var(--surface-secondary)]',
+    color: '#E11D48',
+    softBg: '#FFF1F2',
     icon: (
-      <svg {...iconProps} stroke="#080808">
-        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17" cy="7" r="1" fill="#080808" />
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
       </svg>
     ),
   },
@@ -60,34 +61,26 @@ const CHANNELS: {
     name: 'Facebook',
     description:
       'Messenger, page comments and click-to-Messenger ad replies, routed to the right teammate.',
-    borderClass: 'border-l-[4px] border-l-[var(--text-secondary)]',
-    iconBg: 'bg-[var(--surface-secondary)]',
-    icon: (
-      <svg {...iconProps} stroke="#080808">
-        <path d="M12 3C6.8 3 3 6.6 3 11.2c0 2.6 1.3 4.8 3.3 6.3V21l3.2-1.8c.8.2 1.6.3 2.5.3 5.2 0 9-3.6 9-8.2S17.2 3 12 3z" />
-      </svg>
-    ),
+    color: '#2563EB',
+    softBg: '#EFF6FF',
+    icon: <MessagesSquare className="w-4 h-4" />,
   },
   {
     name: 'Voice',
     description:
-      'A voice AI agent that answers calls, books and reschedules, then hands off to your team. Every call is saved on the same customer record.',
-    borderClass: 'border-l-[4px] border-l-[var(--accent-primary)]',
-    iconBg: 'bg-[var(--surface-lavender)]',
+      'A voice AI agent that answers calls, books and reschedules, then hands off to your team on the same customer record.',
+    color: '#7C3AED',
+    softBg: '#F5F3FF',
     soon: true,
-    icon: (
-      <svg {...iconProps} stroke="#43336F">
-        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />
-      </svg>
-    ),
+    icon: <Phone className="w-4 h-4" />,
   },
 ]
 
-const TAGS: Record<ChannelName, { dot: string; tag: string }> = {
-  Instagram: { dot: 'bg-[#080808]', tag: 'bg-[var(--surface-secondary)] text-[var(--text-body)]' },
-  WhatsApp: { dot: 'bg-[#25D366]', tag: 'bg-[var(--surface-green)] text-[var(--brand-primary)]' },
-  Facebook: { dot: 'bg-[#1877F2]', tag: 'bg-[var(--info-bg)] text-[var(--info)]' },
-  Voice: { dot: 'bg-[var(--accent-primary)]', tag: 'bg-[var(--surface-lavender)] text-[var(--accent-text)]' },
+const CHANNEL_BADGE: Record<ChannelName, { dot: string; bg: string; text: string }> = {
+  WhatsApp: { dot: '#16A34A', bg: '#ECFDF5', text: '#166534' },
+  Instagram: { dot: '#E11D48', bg: '#FFF1F2', text: '#9F1239' },
+  Facebook: { dot: '#2563EB', bg: '#EFF6FF', text: '#1E40AF' },
+  Voice: { dot: '#7C3AED', bg: '#F5F3FF', text: '#5B21B6' },
 }
 
 const TIMELINE_EVENTS: {
@@ -101,8 +94,8 @@ const TIMELINE_EVENTS: {
     time: 'Mon 10:12',
     body: (
       <>
-        Commented <em className="not-italic font-semibold">“SMILE”</em> on the whitening offer. A flow
-        moved the chat to WhatsApp.
+        Commented <span className="font-semibold text-[#0A0A0A]">“SMILE”</span> on the whitening
+        offer. A flow moved the chat to WhatsApp.
       </>
     ),
   },
@@ -116,8 +109,8 @@ const TIMELINE_EVENTS: {
     time: 'Mon 18:40',
     body: (
       <>
-        Booked a <em className="not-italic font-semibold">cleaning</em> for Thursday 4 pm and paid the
-        advance by UPI.
+        Booked a <span className="font-semibold text-[#0A0A0A]">cleaning</span> for Thursday 4 pm
+        and paid the advance by UPI.
       </>
     ),
   },
@@ -139,192 +132,200 @@ const TIMELINE_EVENTS: {
   },
 ]
 
-/* ------------------------------------------------------------------ */
-/* Animation helpers                                                   */
-/* ------------------------------------------------------------------ */
-
-// Keyframes live here so the component is self-contained.
-const KEYFRAMES = `
-@keyframes channels-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes channels-pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
-@keyframes channels-line{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes channels-ping{0%{transform:scale(.85);opacity:.5}100%{transform:scale(2);opacity:0}}
-`
-
-/* ------------------------------------------------------------------ */
-/* Section                                                             */
-/* ------------------------------------------------------------------ */
-
 export function ChannelsSection() {
-  const { ref: listRef, isVisible: listIn, instant: listInstant } =
-    useDownScrollReveal<HTMLUListElement>(true, 0.12)
-  const { ref: tlRef, isVisible: tlIn, instant: tlInstant } =
-    useDownScrollReveal<HTMLDivElement>(true, 0.12)
-  // Hover / tap a channel to spotlight its activity in the timeline.
+  const { ref: tlRef, isVisible: tlIn } = useDownScrollReveal<HTMLDivElement>(true, 0.12)
   const [focus, setFocus] = useState<ChannelName | null>(null)
 
-  const rise = (on: boolean, instant: boolean) =>
-    on
-      ? instant
-        ? 'opacity-100'
-        : 'animate-[channels-rise_0.5s_ease-out_both] motion-reduce:animate-none'
-      : 'opacity-0 motion-reduce:opacity-100'
-
   return (
-    <section id="channels" className="pt-[120px] max-[980px]:pt-[88px]">
-      <style>{KEYFRAMES}</style>
-      <div className="max-w-[1280px] mx-auto px-8 max-[720px]:px-5 grid grid-cols-1">
-        <SectionPill label="Channels" count={CHANNELS.length} />
-
-        <div>
-          <div className="max-w-[820px] mx-auto text-center">
-            <h2
-              className={`${DISPLAY_FONT} text-[clamp(32px,3.7vw,42px)] font-bold tracking-[-0.035em] leading-[1.15] text-balance text-[var(--text-heading)]`}
-            >
-              <TextReveal text="One customer. Three apps and a phone line." />
-              <br />
-              <HighlightBubble bgClass="bg-[var(--surface-green)] text-[var(--brand-primary)]" delay={0.28}>
-                One timeline.
-              </HighlightBubble>
-            </h2>
-            <FadeUp delay={0.18} distance={14}>
-              <p className="mt-5 text-[18px] max-[720px]:text-[17px] text-[var(--text-body)] max-w-[560px] mx-auto leading-[1.6]">
-                People do not stay on one channel, so your records should not either. Parsona merges
-                every message, comment, order and, soon, every call into a single history per customer.
-              </p>
-            </FadeUp>
-          </div>
-
-          <div className="grid grid-cols-[1fr_1.05fr] gap-14 max-[980px]:gap-8 mt-14 max-[720px]:mt-8 items-start max-[980px]:grid-cols-1">
-            {/* Channel list */}
+    <section id="channels">
+      <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4">
+        <FadeUp distance={10}>
+          <div className="grid grid-cols-[1.15fr_0.85fr] max-[980px]:grid-cols-1 gap-10 items-center mb-12">
             <div>
-              <ul ref={listRef} className="grid gap-3">
-                {CHANNELS.map((ch, i) => {
-                  const pressed = focus === ch.name
-                  return (
-                    <li
-                      key={ch.name}
-                      className={`rounded-[16px] border border-[var(--border)] bg-white shadow-[var(--shadow-card)] overflow-hidden ${ch.borderClass} ${rise(listIn, listInstant)}`}
-                      style={listInstant ? undefined : { animationDelay: `${i * 100}ms` }}
+              <SectionEyebrow label="Parsona AI & Channels" />
+              <h2
+                className={`${SERIF_FONT} text-[clamp(34px,4vw,50px)] font-normal tracking-[-0.025em] leading-[1.06] text-[#0A0A0A] text-balance`}
+              >
+                One customer, three apps, and one unified timeline
+              </h2>
+              <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[520px] leading-[1.6]">
+                People do not stay on one channel, so your records should not either. Parsona
+                merges every message, comment, order and, soon, every call into one history per
+                customer.
+              </p>
+              <div className="flex items-center gap-2.5 flex-wrap mt-6">
+                <a href="#waitlist" className={BTN_PRIMARY}>
+                  <span>Join waitlist</span>
+                </a>
+                <a href="#inbox-demo" className={BTN_SECONDARY}>
+                  <span>View demo</span>
+                </a>
+              </div>
+            </div>
+
+            <MediaPlaceholder
+              type="image"
+              label="Omnichannel AI Agent Visual"
+              hint="4:3 illustration or channel routing screenshot"
+              aspectClass="aspect-[4/3]"
+            />
+          </div>
+        </FadeUp>
+
+        <div className="grid grid-cols-[1fr_1.05fr] gap-8 max-[980px]:grid-cols-1 items-start">
+          {/* Channel selector list */}
+          <div>
+            <ul className="grid gap-2.5">
+              {CHANNELS.map((ch) => {
+                const active = focus === ch.name
+                return (
+                  <li key={ch.name}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFocus((prev) => (prev === ch.name ? null : ch.name))}
+                      onMouseEnter={() => setFocus(ch.name)}
+                      onMouseLeave={() => setFocus(null)}
+                      onFocus={() => setFocus(ch.name)}
+                      onBlur={() => setFocus(null)}
+                      className={`w-full text-left p-4 rounded-[8px] border grid grid-cols-[38px_1fr] gap-3.5 items-start cursor-pointer transition-all ${
+                        active
+                          ? 'bg-[#FAFAFA] border-[#0A0A0A] shadow-[var(--shadow-card)]'
+                          : 'bg-white border-[#E5E5E5] hover:border-[#A1A1AA]'
+                      }`}
                     >
-                      <button
-                        type="button"
-                        aria-pressed={pressed}
-                        onClick={() => setFocus((prev) => (prev === ch.name ? null : ch.name))}
-                        onMouseEnter={() => setFocus(ch.name)}
-                        onMouseLeave={() => setFocus(null)}
-                        onFocus={() => setFocus(ch.name)}
-                        onBlur={() => setFocus(null)}
-                        className={`w-full text-left py-4 px-4 grid grid-cols-[44px_1fr] gap-4 cursor-pointer transition-colors duration-200 focus-visible:outline-[3px] focus-visible:outline-[var(--focus-ring)] focus-visible:-outline-offset-2 ${
-                          pressed ? 'bg-[var(--surface-secondary)]' : 'hover:bg-[var(--surface-secondary)]'
-                        }`}
+                      <span
+                        className="w-9 h-9 rounded-[7px] border grid place-items-center shrink-0 transition-colors"
+                        style={{
+                          backgroundColor: active ? ch.color : ch.softBg,
+                          borderColor: active ? ch.color : '#E5E5E5',
+                          color: active ? '#FFFFFF' : ch.color,
+                        }}
                       >
-                        <span className={`relative w-11 h-11 rounded-[12px] grid place-items-center ${ch.iconBg}`}>
+                        {ch.icon}
+                      </span>
+                      <span className="block min-w-0">
+                        <span className="flex items-center gap-2 flex-wrap">
+                          <span className={`${DISPLAY_FONT} text-[16px] font-semibold text-[#0A0A0A]`}>
+                            {ch.name}
+                          </span>
                           {ch.soon && (
                             <span
-                              aria-hidden="true"
-                              className="absolute inset-0 rounded-[12px] bg-[var(--accent-primary)] animate-[channels-ping_2s_ease-out_infinite] motion-reduce:animate-none"
-                            />
+                              className={`${MONO_FONT} font-medium text-[10px] tracking-[0.06em] uppercase px-2 py-0.5 rounded-[4px] bg-[#F5F3FF] border border-[#DDD6FE] text-[#5B21B6]`}
+                            >
+                              Coming soon
+                            </span>
                           )}
-                          <span className="relative">{ch.icon}</span>
                         </span>
-                        <span className="block">
-                          <b className={`block ${DISPLAY_FONT} text-[20px] tracking-[-0.02em] leading-[1.2] text-[var(--text-heading)]`}>
-                            {ch.name}
-                            {ch.soon && (
-                              <em
-                                className={`ml-2 align-middle not-italic ${MONO_FONT} font-medium text-[10px] tracking-[0.05em] uppercase px-[8px] py-[2px] rounded-full bg-[var(--surface-lavender)] text-[var(--accent-text)]`}
-                              >
-                                Coming soon
-                              </em>
-                            )}
-                          </b>
-                          <span className="block text-[15px] text-[var(--text-secondary)] mt-1">{ch.description}</span>
+                        <span className="block text-[14px] text-[#52525B] mt-1 leading-[1.5]">
+                          {ch.description}
                         </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-              <p className={`mt-3 ${MONO_FONT} text-[12px] text-[var(--text-secondary)]`}>
-                Hover or tap a channel to highlight its activity in the timeline.
-              </p>
-            </div>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <p className={`mt-3 ${MONO_FONT} text-[11.5px] text-[#71717A]`}>
+              Hover or tap a channel to filter its events in the timeline.
+            </p>
+          </div>
 
-            {/* Customer timeline */}
-            <div
-              ref={tlRef}
-              className="bg-white border border-[var(--border)] rounded-[20px] pt-7 px-7 pb-2 max-[720px]:pt-[22px] max-[720px]:px-5 max-[720px]:pb-1 shadow-[var(--shadow-card)]"
-            >
-              <div className="flex justify-between items-center gap-3 flex-wrap pb-[18px] border-b border-[var(--border)]">
-                <b className={`${DISPLAY_FONT} text-[22px] tracking-[-0.025em] text-[var(--text-heading)]`}>Aanya Sharma</b>
-                <span
-                  className={`inline-block ${MONO_FONT} font-medium text-[11px] px-2.5 py-[3px] rounded-full tracking-[0.02em] bg-[var(--brand-primary)] text-white`}
-                >
-                  3 apps + voice · 1 history
-                </span>
+          {/* Unified customer timeline */}
+          <div
+            ref={tlRef}
+            className="bg-[#FAFAFA] border border-[#E5E5E5] rounded-[10px] p-6 max-[720px]:p-4"
+          >
+            <div className="flex justify-between items-center gap-3 flex-wrap pb-4 border-b border-[#E5E5E5]">
+              <div>
+                <h3 className={`${DISPLAY_FONT} text-[18px] font-semibold text-[#0A0A0A]`}>
+                  Aanya Sharma
+                </h3>
+                <p className={`${MONO_FONT} text-[11px] text-[#71717A] mt-0.5`}>
+                  Unified contact record
+                </p>
               </div>
-
-              <ol className="list-none relative py-2">
-                {/* The vertical line draws itself downward */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-[11px] top-[22px] bottom-[22px] w-[2px] bg-[var(--border)] origin-top ${
-                    tlIn
-                      ? tlInstant
-                        ? 'scale-y-100'
-                        : 'animate-[channels-line_1.1s_ease-out_both] motion-reduce:animate-none'
-                      : 'scale-y-0 motion-reduce:scale-y-100'
-                  }`}
-                />
-                {TIMELINE_EVENTS.map((ev, idx) => {
-                  const t = TAGS[ev.channel]
-                  const dim = focus !== null && focus !== ev.channel
-                  return (
-                    <li
-                      key={idx}
-                      className={rise(tlIn, tlInstant)}
-                      style={tlInstant ? undefined : { animationDelay: `${150 + idx * 140}ms` }}
-                    >
-                      <div
-                        className={`relative py-[14px] pl-10 transition-opacity duration-300 ${
-                          dim ? 'opacity-30' : 'opacity-100'
-                        }`}
-                      >
-                        <span
-                          className={`absolute left-[3px] top-5 w-[18px] h-[18px] rounded-full border-4 border-white shadow-[0_0_0_1px_var(--border-strong)] ${t.dot} ${
-                            ev.preview ? 'border-dashed' : ''
-                          } ${
-                            tlIn
-                              ? tlInstant
-                                ? 'scale-100'
-                                : 'animate-[channels-pop_0.45s_ease-out_both] motion-reduce:animate-none'
-                              : 'scale-0 motion-reduce:scale-100'
-                          }`}
-                          style={tlInstant ? undefined : { animationDelay: `${150 + idx * 140}ms` }}
-                          aria-hidden="true"
-                        />
-                        <time className={`${MONO_FONT} text-[12px] text-[var(--text-secondary)]`}>
-                          {ev.time}
-                          {ev.preview && ' · Preview'}
-                        </time>
-                        <p className="text-[15px] text-[var(--text-body)] mt-[2px]">
-                          <span
-                            className={`inline-block ${MONO_FONT} font-medium text-[11px] px-2 py-[2px] rounded-full mr-[6px] tracking-[0.02em] ${t.tag}`}
-                          >
-                            {ev.channel}
-                          </span>
-                          {ev.body}
-                        </p>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ol>
+              <span
+                className={`inline-flex items-center gap-1.5 ${MONO_FONT} font-medium text-[11px] px-2.5 py-1 rounded-[4px] bg-white border border-[#E5E5E5] text-[#0A0A0A]`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                3 apps + voice · 1 history
+              </span>
             </div>
+
+            <ol className="list-none relative pt-3 pb-1">
+              <span
+                aria-hidden="true"
+                className={`absolute left-[8px] top-6 bottom-6 w-px bg-[#D4D4D4] transition-opacity duration-500 ${
+                  tlIn ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              {TIMELINE_EVENTS.map((ev, idx) => {
+                const dim = focus !== null && focus !== ev.channel
+                const badge = CHANNEL_BADGE[ev.channel]
+                return (
+                  <li key={idx}>
+                    <div
+                      className={`relative py-3 pl-7 transition-opacity duration-200 ${
+                        dim ? 'opacity-25' : 'opacity-100'
+                      }`}
+                    >
+                      <span
+                        className="absolute left-[3px] top-[19px] w-[11px] h-[11px] rounded-full border-2 border-white ring-1 ring-[#E5E5E5]"
+                        style={{ backgroundColor: badge.dot }}
+                        aria-hidden="true"
+                      />
+                      <time className={`${MONO_FONT} text-[11px] text-[#71717A]`}>
+                        {ev.time}
+                        {ev.preview && ' · Preview'}
+                      </time>
+                      <p className="text-[14px] text-[#3F3F46] mt-0.5 leading-[1.55]">
+                        <span
+                          className={`inline-block ${MONO_FONT} font-medium text-[10.5px] px-1.5 py-[1px] rounded-[4px] mr-2`}
+                          style={{ backgroundColor: badge.bg, color: badge.text }}
+                        >
+                          {ev.channel}
+                        </span>
+                        {ev.body}
+                      </p>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
           </div>
         </div>
-      </div>
+
+        {/* Dark Feature Callout Strip */}
+        <div className="mt-14 bg-[#0A0A0A] text-white rounded-[10px] border border-[#262626] p-6 max-[720px]:p-5 grid grid-cols-[280px_1fr_auto] max-[900px]:grid-cols-1 gap-6 items-center">
+          <MediaPlaceholder
+            type="video"
+            dark
+            label="Voice AI Teaser Video"
+            hint="16:9 clip"
+            aspectClass="aspect-[16/9]"
+          />
+          <div>
+            <span
+              className={`inline-flex items-center gap-1.5 ${MONO_FONT} text-[10.5px] uppercase tracking-[0.1em] text-[#C4B5FD]`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED]" />
+              Coming soon to early-access teams
+            </span>
+            <h3 className={`${SERIF_FONT} text-[28px] font-normal tracking-[-0.02em] mt-1`}>
+              Introducing Parsona Voice AI
+            </h3>
+            <p className="text-[14.5px] text-[#A1A1AA] mt-1.5 max-w-[480px]">
+              Answer inbound calls 24/7, book appointments, and sync every call transcript directly
+              to the same WhatsApp and CRM timeline.
+            </p>
+          </div>
+          <a href="#waitlist" className={`${BTN_GREEN} shrink-0 max-[900px]:w-full`}>
+            <span>Get early access</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+      </BlueprintFrame>
     </section>
   )
 }

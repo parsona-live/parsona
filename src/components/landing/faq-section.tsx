@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { DISPLAY_FONT, HighlightBubble, SectionPill } from './shared'
-import { EASE, StaggerGroup, StaggerItem, TextReveal } from './motion'
+import { Mail, Plus } from 'lucide-react'
+import { BlueprintFrame, DISPLAY_FONT, SectionEyebrow, SERIF_FONT } from './shared'
+import { EASE, FadeUp } from './motion'
 
 const FAQ_ITEMS = [
   {
@@ -40,46 +41,57 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   return (
-    <section id="faq" className="pt-[120px] max-[980px]:pt-[88px]">
-      <div className="max-w-[1280px] mx-auto px-8 max-[720px]:px-5 grid grid-cols-1">
-        <SectionPill
-          label="Questions"
-          count={FAQ_ITEMS.length}
-        />
-
-        <div>
-          <div className="max-w-[820px] mx-auto text-center mb-10">
+    <section id="faq">
+      <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4">
+        <div className="grid grid-cols-[340px_minmax(0,1fr)] max-[980px]:grid-cols-1 gap-12 max-[980px]:gap-8 items-start">
+          <FadeUp distance={10} className="min-[981px]:sticky min-[981px]:top-24">
+            <SectionEyebrow label="FAQ" />
             <h2
-              className={`${DISPLAY_FONT} text-[clamp(32px,3.7vw,42px)] font-bold tracking-[-0.035em] leading-[1.15] text-balance text-[var(--text-heading)]`}
+              className={`${SERIF_FONT} text-[clamp(32px,3.6vw,42px)] font-normal tracking-[-0.025em] leading-[1.08] text-[#0A0A0A]`}
             >
-              <TextReveal text="Before you" />
-              <br />
-              <HighlightBubble bgClass="bg-[var(--surface-green)] text-[var(--brand-primary)]" delay={0.18}>
-                join the waitlist.
-              </HighlightBubble>
+              Before you join the waitlist
             </h2>
-          </div>
+            <p className="mt-3.5 text-[15.5px] text-[#52525B] leading-[1.6]">
+              Everything you need to know about onboarding, official Meta APIs, and early access.
+            </p>
 
-          <StaggerGroup className="bg-white border border-[var(--border)] rounded-[18px] px-8 max-[720px]:px-5 shadow-[var(--shadow-card)]" stagger={0.06}>
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openIndex === idx
-              return (
-                <StaggerItem key={item.q}>
-                  <div className={`${idx > 0 ? 'border-t border-[var(--border)]' : ''} py-6`}>
+            <div className="mt-6 p-4 rounded-[8px] bg-[#FAFAFA] border border-[#E5E5E5]">
+              <p className="text-[13.5px] font-semibold text-[#0A0A0A]">
+                Have a specific question?
+              </p>
+              <p className="text-[13px] text-[#52525B] mt-0.5">
+                Reach our team directly and we will reply the same day.
+              </p>
+              <a
+                href="mailto:hello@parsona.live"
+                className="mt-3 inline-flex items-center gap-2 text-[13.5px] font-medium text-[#0A0A0A] hover:underline"
+              >
+                <Mail className="w-4 h-4" />
+                <span>hello@parsona.live</span>
+              </a>
+            </div>
+          </FadeUp>
+
+          <FadeUp delay={0.06} distance={10}>
+            <div className="border-t border-[#E5E5E5] divide-y divide-[#E5E5E5]">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openIndex === idx
+                return (
+                  <div key={item.q} className="py-5">
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenIndex(isOpen ? null : idx)}
-                      className={`w-full text-left cursor-pointer flex justify-between gap-5 items-center ${DISPLAY_FONT} text-[20px] max-[720px]:text-[18px] tracking-[-0.02em] font-semibold leading-[1.3] text-[var(--text-heading)] focus-visible:outline-[3px] focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px] focus-visible:rounded-lg`}
+                      className={`w-full text-left cursor-pointer flex justify-between gap-4 items-center ${DISPLAY_FONT} text-[16.5px] font-semibold leading-[1.35] text-[#0A0A0A]`}
                     >
                       <span>{item.q}</span>
                       <motion.span
                         animate={{ rotate: isOpen ? 45 : 0 }}
-                        transition={{ duration: 0.24, ease: EASE }}
+                        transition={{ duration: 0.18, ease: EASE }}
                         aria-hidden="true"
-                        className="shrink-0 w-8 h-8 rounded-full border border-[var(--border)] bg-[var(--surface-secondary)] grid place-items-center text-[20px] font-normal leading-none text-[var(--text-primary)]"
+                        className="shrink-0 w-7 h-7 rounded-[6px] border border-[#E5E5E5] bg-[#FAFAFA] grid place-items-center text-[#0A0A0A]"
                       >
-                        +
+                        <Plus className="w-4 h-4" />
                       </motion.span>
                     </button>
 
@@ -89,22 +101,22 @@ export function FaqSection() {
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3, ease: EASE }}
+                          transition={{ duration: 0.22, ease: EASE }}
                           className="overflow-hidden"
                         >
-                          <p className="pt-[14px] text-[var(--text-body)] text-[16px] max-[720px]:text-[15px] max-w-[700px] leading-[1.6]">
+                          <p className="pt-3 text-[#52525B] text-[14.5px] leading-[1.65] pr-10 max-[720px]:pr-0">
                             {item.a}
                           </p>
                         </motion.div>
                       )}
                     </AnimatePresence>
                   </div>
-                </StaggerItem>
-              )
-            })}
-          </StaggerGroup>
+                )
+              })}
+            </div>
+          </FadeUp>
         </div>
-      </div>
+      </BlueprintFrame>
     </section>
   )
 }

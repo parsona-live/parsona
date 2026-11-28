@@ -1,19 +1,74 @@
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: 72px;
 }
 
+/* Force light-only white & black palette on the landing page */
 body:has(.landing-page-root) {
-  background: var(--background) !important;
-  color: var(--text-primary) !important;
-  font-family: var(--font-sans), 'Inter', system-ui, sans-serif !important;
+  background: #FFFFFF !important;
+  color: #0A0A0A !important;
+  color-scheme: light !important;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif !important;
   overflow-x: hidden;
 }
 
 .landing-page-root {
-  --font-display: var(--font-sans), 'Inter', system-ui, sans-serif;
-  --font-body: var(--font-sans), 'Inter', system-ui, sans-serif;
+  color-scheme: light;
+  --font-serif-display: var(--font-serif), Georgia, 'Times New Roman', serif;
+  --font-display: var(--font-sans), system-ui, sans-serif;
+  --font-body: var(--font-sans), system-ui, sans-serif;
   --font-lmono: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
+
+  /* Pure White & Black Architectural Palette */
+  --background: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-secondary: #F7F7F7;
+  --surface-subtle: #F0F0F0;
+  --surface-green: #F4F4F5;
+  --surface-lavender: #F4F4F5;
+
+  --brand-primary: #0A0A0A;
+  --brand-hover: #262626;
+  --brand-active: #000000;
+  --brand-dark: #0A0A0A;
+
+  --accent-primary: #0A0A0A;
+  --accent-hover: #262626;
+  --accent-text: #0A0A0A;
+
+  --text-primary: #0A0A0A;
+  --text-heading: #0A0A0A;
+  --text-body: #3F3F46;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --text-placeholder: #A1A1AA;
+  --text-inverse: #FFFFFF;
+
+  --border: #E5E5E5;
+  --border-strong: #D4D4D4;
+  --border-dark: #262626;
+
+  --footer-background: #0A0A0A;
+  --footer-surface: #171717;
+  --footer-border: #262626;
+  --footer-heading: #FFFFFF;
+  --footer-text: #A1A1AA;
+  --footer-links: #E4E4E7;
+  --footer-muted: #71717A;
+
+  --success: #166534;
+  --success-bg: #F0FDF4;
+  --warning: #92400E;
+  --warning-bg: #FFFBEB;
+  --error: #991B1B;
+  --error-bg: #FEF2F2;
+  --info: #1E40AF;
+  --info-bg: #EFF6FF;
+
+  --focus-ring: #0A0A0A;
+  --shadow-card: 0 1px 2px rgba(10, 10, 10, 0.04);
+  --shadow-dropdown: 0 12px 32px -8px rgba(10, 10, 10, 0.08), 0 2px 6px rgba(10, 10, 10, 0.04);
+  --shadow-brand: 0 12px 32px -10px rgba(10, 10, 10, 0.16);
 }
 
 @keyframes landing-blink {
@@ -36,41 +91,13 @@ body:has(.landing-page-root) {
   }
 }
 
-@keyframes landing-fring {
-  0%, 100% {
-    opacity: 0;
+@keyframes landing-marquee {
+  from {
+    transform: translateX(0);
   }
-  8% {
-    opacity: 0.9;
+  to {
+    transform: translateX(-50%);
   }
-  28% {
-    opacity: 0;
-  }
-}
-
-@keyframes landing-fblink {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
-  }
-}
-
-.landing-faq-summary::-webkit-details-marker {
-  display: none;
-}
-
-.landing-faq-summary::after {
-  content: "+";
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 30px;
-  line-height: 1;
-}
-
-details[open] .landing-faq-summary::after {
-  content: "\2212";
 }
 
 .no-scrollbar {
@@ -100,4 +127,3 @@ details[open] .landing-faq-summary::after {
     scroll-behavior: auto !important;
   }
 }
-

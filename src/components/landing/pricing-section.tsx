@@ -1,10 +1,18 @@
 'use client'
 
 import React, { useState } from 'react'
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
-import { DISPLAY_FONT, HighlightBubble, MONO_FONT, SectionPill, SHIMMER_OUTLINE, SHIMMER_PRIMARY } from './shared'
-import { EASE, FadeUp, TextReveal, useDownScrollReveal } from './motion'
-import { ShimmerLink } from '@/components/ui/shimmer-button'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight, Check } from 'lucide-react'
+import {
+  BlueprintFrame,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  DISPLAY_FONT,
+  MONO_FONT,
+  SectionEyebrow,
+  SERIF_FONT,
+} from './shared'
+import { EASE, FadeUp, StaggerGroup, StaggerItem } from './motion'
 
 interface PricingTier {
   name: string
@@ -34,7 +42,7 @@ const PRICING_TIERS: PricingTier[] = [
       'Order & delivery template updates',
       'Email support & standard onboarding',
     ],
-    ctaLabel: 'Join the Waitlist',
+    ctaLabel: 'Join waitlist',
     ctaHref: '#waitlist',
   },
   {
@@ -51,7 +59,7 @@ const PRICING_TIERS: PricingTier[] = [
       'Built-in CRM pipeline & automated stages',
       'Priority live chat support',
     ],
-    ctaLabel: 'Join the Waitlist',
+    ctaLabel: 'Join waitlist',
     ctaHref: '#waitlist',
     popular: true,
   },
@@ -68,334 +76,178 @@ const PRICING_TIERS: PricingTier[] = [
       'Multi-brand workspace & custom integrations',
       'Dedicated account manager & SLA',
     ],
-    ctaLabel: 'Contact Sales',
+    ctaLabel: 'Contact sales',
     ctaHref: '#waitlist',
   },
 ]
-
-function CheckIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="var(--brand-primary)"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="shrink-0 mt-[3px]"
-    >
-      <path d="M5 13l4 4L19 7" />
-    </svg>
-  )
-}
-
-function PricingCardWrapper({
-  cardIndex,
-  popular,
-  children,
-}: {
-  cardIndex: number
-  popular?: boolean
-  children: React.ReactNode
-}) {
-  const { ref, isVisible, instant } = useDownScrollReveal<HTMLElement>(true)
-  const [settled, setSettled] = useState(false)
-
-  return (
-    <MotionConfig reducedMotion={instant && !settled ? 'always' : 'user'}>
-      <motion.article
-        ref={ref}
-        initial="hidden"
-        animate={isVisible ? 'visible' : 'hidden'}
-        onAnimationComplete={() => {
-          if (isVisible) setSettled(true)
-        }}
-        variants={{
-          hidden: { opacity: 0, y: 28, scale: 0.98 },
-          visible: {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            transition: instant
-              ? { duration: 0 }
-              : {
-                  duration: 0.5,
-                  delay: cardIndex * 0.1,
-                  ease: EASE,
-                  when: 'beforeChildren',
-                },
-          },
-        }}
-        className={`relative flex flex-col rounded-[18px] p-8 max-[720px]:p-6 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 bg-white ${
-          popular
-            ? 'border-[1.5px] border-[var(--brand-primary)] ring-1 ring-[var(--brand-primary)]/15 shadow-[var(--shadow-brand)]'
-            : 'border border-[var(--border)] shadow-[var(--shadow-card)] hover:border-[var(--border-strong)]'
-        }`}
-      >
-        {children}
-      </motion.article>
-    </MotionConfig>
-  )
-}
 
 export function PricingSection() {
   const [isYearly, setIsYearly] = useState(false)
 
   return (
-    <section id="pricing" className="pt-[120px] max-[980px]:pt-[88px]">
-      <div className="max-w-[1280px] mx-auto px-8 max-[720px]:px-5 grid grid-cols-1">
-        <SectionPill label="Pricing" count={3} />
-
-        <div>
-          <div className="max-w-[820px] mx-auto text-center">
+    <section id="pricing">
+      <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4">
+        <FadeUp distance={10}>
+          <div className="max-w-[640px] mx-auto text-center">
+            <SectionEyebrow label="Pricing" align="center" />
             <h2
-              className={`${DISPLAY_FONT} text-[clamp(32px,3.7vw,42px)] font-bold tracking-[-0.035em] leading-[1.15] text-balance text-[var(--text-heading)]`}
+              className={`${SERIF_FONT} text-[clamp(36px,4.2vw,54px)] font-normal tracking-[-0.025em] leading-[1.06] text-[#0A0A0A]`}
             >
-              <TextReveal text="Pick a plan." />
-              <br />
-              <HighlightBubble bgClass="bg-[var(--accent-primary)] text-[#30245A]" delay={0.18}>
-                Change it any time.
-              </HighlightBubble>
+              Transparent pricing
             </h2>
-            <FadeUp delay={0.16} distance={14}>
-              <p className="mt-5 text-[18px] max-[720px]:text-[17px] text-[var(--text-body)] max-w-[560px] mx-auto leading-[1.6]">
-                Early-access waitlist pricing in INR — lock in founding-team rates before public launch.
-              </p>
-            </FadeUp>
+            <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[500px] mx-auto leading-[1.6]">
+              Early-access waitlist pricing in INR — lock in founding-team rates before public
+              launch.
+            </p>
           </div>
+        </FadeUp>
 
-          {/* Monthly / Yearly Toggle with sliding layout pill */}
-          <FadeUp delay={0.2} distance={14} className="flex flex-col items-center mt-7">
-            <div
-              className="relative flex w-fit mx-auto border border-[var(--border)] rounded-[12px] p-1 bg-white shadow-[var(--shadow-card)]"
-              role="group"
-              aria-label="Billing period"
+        {/* Monthly / Yearly Toggle */}
+        <FadeUp delay={0.06} distance={8} className="flex flex-col items-center mt-8">
+          <div
+            className="relative flex w-fit mx-auto border border-[#E5E5E5] rounded-[8px] p-1 bg-[#FAFAFA]"
+            role="group"
+            aria-label="Billing period"
+          >
+            <button
+              id="b-m"
+              type="button"
+              aria-pressed={!isYearly}
+              onClick={() => setIsYearly(false)}
+              className={`relative z-10 h-8 px-4 rounded-[5px] font-medium text-[13px] cursor-pointer transition-colors ${
+                !isYearly ? 'text-white' : 'text-[#52525B] hover:text-[#0A0A0A]'
+              }`}
             >
-              <button
-                id="b-m"
-                type="button"
-                aria-pressed={!isYearly}
-                onClick={() => setIsYearly(false)}
-                className={`relative z-10 border-0 h-[38px] px-[18px] rounded-[8px] font-semibold text-[14px] cursor-pointer transition-colors focus-visible:outline-[3px] focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px] ${
-                  !isYearly ? 'text-white' : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                {!isYearly && (
-                  <motion.span
-                    layoutId="pricing-billing-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-[8px] bg-[var(--brand-primary)]"
-                  />
-                )}
-                Monthly
-              </button>
-              <button
-                id="b-y"
-                type="button"
-                aria-pressed={isYearly}
-                onClick={() => setIsYearly(true)}
-                className={`relative z-10 border-0 h-[38px] px-[18px] rounded-[8px] font-semibold text-[14px] cursor-pointer transition-colors focus-visible:outline-[3px] focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px] ${
-                  isYearly ? 'text-white' : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                {isYearly && (
-                  <motion.span
-                    layoutId="pricing-billing-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-[8px] bg-[var(--brand-primary)]"
-                  />
-                )}
-                Yearly
-                <em
-                  className={`${MONO_FONT} font-medium text-[11px] not-italic ml-[6px] ${
-                    isYearly ? 'text-[var(--accent-primary)]' : 'text-[var(--success)]'
+              {!isYearly && (
+                <motion.span
+                  layoutId="pricing-billing-pill"
+                  transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                  className="absolute inset-0 -z-10 rounded-[5px] bg-[#0A0A0A]"
+                />
+              )}
+              Monthly
+            </button>
+            <button
+              id="b-y"
+              type="button"
+              aria-pressed={isYearly}
+              onClick={() => setIsYearly(true)}
+              className={`relative z-10 h-8 px-4 rounded-[5px] font-medium text-[13px] cursor-pointer transition-colors ${
+                isYearly ? 'text-white' : 'text-[#52525B] hover:text-[#0A0A0A]'
+              }`}
+            >
+              {isYearly && (
+                <motion.span
+                  layoutId="pricing-billing-pill"
+                  transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                  className="absolute inset-0 -z-10 rounded-[5px] bg-[#0A0A0A]"
+                />
+              )}
+              Yearly
+              <span className={`${MONO_FONT} text-[11px] ml-1.5 opacity-80`}>-20%</span>
+            </button>
+          </div>
+          <span className={`mt-2.5 ${MONO_FONT} text-[11px] text-[#71717A]`}>
+            PRICES IN INR{isYearly ? ' · BILLED ANNUALLY' : ''}
+          </span>
+        </FadeUp>
+
+        {/* 3-Column Architectural Pricing Grid */}
+        <StaggerGroup
+          stagger={0.05}
+          className="mt-10 grid grid-cols-3 max-[980px]:grid-cols-1 border-t border-l border-[#E5E5E5]"
+        >
+          {PRICING_TIERS.map((tier) => {
+            const price = isYearly ? tier.yearlyPrice : tier.monthlyPrice
+
+            return (
+              <StaggerItem key={tier.name} className="flex">
+                <article
+                  className={`w-full flex flex-col border-r border-b border-[#E5E5E5] p-7 max-[720px]:p-6 ${
+                    tier.popular ? 'bg-[#FAFAFA]' : 'bg-white'
                   }`}
                 >
-                  save 20%
-                </em>
-              </button>
-            </div>
-            <span className={`mt-3 ${MONO_FONT} text-[12px] text-[var(--text-secondary)]`}>
-              PRICES IN INR{isYearly ? ' · BILLED ANNUALLY' : ''}
-            </span>
-          </FadeUp>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className={`${DISPLAY_FONT} text-[18px] font-semibold text-[#0A0A0A]`}>
+                      {tier.name}
+                    </h3>
+                    {tier.popular && (
+                      <span
+                        className={`${MONO_FONT} font-medium text-[10px] tracking-[0.06em] uppercase bg-[#ECFDF5] text-[#166534] border border-[#BBF7D0] rounded-[4px] px-2 py-0.5`}
+                      >
+                        Recommended
+                      </span>
+                    )}
+                  </div>
 
-          {/* 3-Column Pricing Cards with internal element-by-element choreography */}
-          <div className="mt-12 grid grid-cols-3 max-[980px]:grid-cols-1 gap-6 items-stretch">
-            {PRICING_TIERS.map((tier, cardIndex) => {
-              const price = isYearly ? tier.yearlyPrice : tier.monthlyPrice
-
-              return (
-                <PricingCardWrapper
-                  key={tier.name}
-                  cardIndex={cardIndex}
-                  popular={tier.popular}
-                >
-                  {tier.popular && (
-                    <motion.span
-                      variants={{
-                        hidden: { opacity: 0, y: -10, scale: 0.9 },
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          scale: 1,
-                          transition: { duration: 0.4, ease: EASE },
-                        },
-                      }}
-                      className={`absolute -top-[13px] left-7 inline-block ${MONO_FONT} font-semibold text-[11px] tracking-[0.07em] uppercase bg-[var(--accent-primary)] text-[#30245A] rounded-full px-3 py-[4px] shadow-xs`}
-                    >
-                      Most popular
-                    </motion.span>
-                  )}
-
-                  {/* Tier Title */}
-                  <motion.h3
-                    variants={{
-                      hidden: { opacity: 0, y: 12 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { duration: 0.36, ease: EASE },
-                      },
-                    }}
-                    className={`${DISPLAY_FONT} text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-heading)]`}
-                  >
-                    {tier.name}
-                  </motion.h3>
-
-                  {/* Price / Custom Headline */}
-                  <motion.div
-                    variants={{
-                      hidden: { opacity: 0, y: 14 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { duration: 0.4, delay: 0.06, ease: EASE },
-                      },
-                    }}
-                    className="mt-3 flex items-baseline gap-2 flex-wrap"
-                  >
+                  <div className="mt-4 flex items-baseline gap-2 flex-wrap min-h-[44px]">
                     {price ? (
                       <>
                         <AnimatePresence mode="wait" initial={false}>
                           <motion.span
                             key={price}
-                            initial={{ opacity: 0, y: 10 }}
+                            initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            transition={{ duration: 0.22, ease: EASE }}
-                            className={`${DISPLAY_FONT} text-[44px] font-bold tracking-[-0.04em] leading-none text-[var(--text-heading)] tabular-nums inline-block`}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.16, ease: EASE }}
+                            className={`${DISPLAY_FONT} text-[38px] font-bold tracking-[-0.03em] leading-none text-[#0A0A0A] tabular-nums inline-block`}
                           >
                             {price}
                           </motion.span>
                         </AnimatePresence>
-                        <span className="text-[14px] text-[var(--text-secondary)] font-medium">/ month</span>
+                        <span className="text-[13.5px] text-[#71717A] font-medium">/ month</span>
                         {isYearly && tier.monthlyPrice && (
-                          <span className={`${MONO_FONT} text-[12px] text-[var(--text-muted)] line-through ml-1`}>
+                          <span
+                            className={`${MONO_FONT} text-[12px] text-[#A1A1AA] line-through ml-1`}
+                          >
                             {tier.monthlyPrice}
                           </span>
                         )}
                       </>
                     ) : (
                       <span
-                        className={`${DISPLAY_FONT} text-[34px] font-bold tracking-[-0.035em] leading-[1.1] text-[var(--text-heading)]`}
+                        className={`${DISPLAY_FONT} text-[30px] font-bold tracking-[-0.025em] leading-[1.1] text-[#0A0A0A]`}
                       >
                         {tier.customHeadline}
                       </span>
                     )}
-                  </motion.div>
+                  </div>
 
-                  {/* Highlight Metric */}
-                  <motion.p
-                    variants={{
-                      hidden: { opacity: 0, y: 10 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { duration: 0.36, delay: 0.1, ease: EASE },
-                      },
-                    }}
-                    className="mt-3 text-[15px] font-semibold text-[var(--brand-primary)]"
-                  >
+                  <p className={`mt-3 ${MONO_FONT} text-[12px] font-medium text-[#0A0A0A]`}>
                     {tier.highlight}
-                  </motion.p>
+                  </p>
 
-                  {/* Short Description */}
-                  <motion.p
-                    variants={{
-                      hidden: { opacity: 0, y: 10 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { duration: 0.36, delay: 0.14, ease: EASE },
-                      },
-                    }}
-                    className="mt-2 text-[14.5px] leading-[1.5] text-[var(--text-secondary)] min-h-[44px]"
-                  >
+                  <p className="mt-1.5 text-[14px] leading-[1.55] text-[#52525B] min-h-[44px]">
                     {tier.description}
-                  </motion.p>
+                  </p>
 
-                  {/* Feature List with Sequential Row Choreography */}
-                  <motion.ul
-                    variants={{
-                      hidden: {},
-                      visible: {
-                        transition: {
-                          delayChildren: 0.16,
-                          staggerChildren: 0.05,
-                        },
-                      },
-                    }}
-                    className="mt-6 flex-1 border-t border-[var(--border)]"
-                  >
+                  <ul className="mt-6 flex-1 border-t border-[#E5E5E5] divide-y divide-[#E5E5E5]">
                     {tier.features.map((feature) => (
-                      <motion.li
+                      <li
                         key={feature}
-                        variants={{
-                          hidden: { opacity: 0, x: -12 },
-                          visible: {
-                            opacity: 1,
-                            x: 0,
-                            transition: { duration: 0.34, ease: EASE },
-                          },
-                        }}
-                        className="flex items-start gap-3 py-[13px] border-b border-[var(--border)] text-[14.5px] leading-[1.45] text-[var(--text-body)]"
+                        className="flex items-start gap-2.5 py-3 text-[13.5px] leading-[1.45] text-[#3F3F46]"
                       >
-                        <CheckIcon />
+                        <Check className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" strokeWidth={2.2} />
                         <span>{feature}</span>
-                      </motion.li>
+                      </li>
                     ))}
-                  </motion.ul>
+                  </ul>
 
-                  {/* Bottom CTA Button */}
-                  <motion.div
-                    variants={{
-                      hidden: { opacity: 0, y: 12 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { duration: 0.38, delay: 0.32, ease: EASE },
-                      },
-                    }}
-                    className="mt-7 pt-1"
-                  >
-                    <ShimmerLink
+                  <div className="mt-6 pt-1">
+                    <a
                       href={tier.ctaHref}
-                      {...(tier.popular ? SHIMMER_PRIMARY : SHIMMER_OUTLINE)}
-                      className={`${tier.popular ? SHIMMER_PRIMARY.className : SHIMMER_OUTLINE.className} w-full`}
+                      className={`${tier.popular ? BTN_PRIMARY : BTN_SECONDARY} w-full`}
                     >
-                      {tier.ctaLabel}
-                    </ShimmerLink>
-                  </motion.div>
-                </PricingCardWrapper>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+                      <span>{tier.ctaLabel}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                  </div>
+                </article>
+              </StaggerItem>
+            )
+          })}
+        </StaggerGroup>
+      </BlueprintFrame>
     </section>
   )
 }

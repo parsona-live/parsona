@@ -2,21 +2,22 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { DISPLAY_FONT, ParsonaMark, SHIMMER_OUTLINE, SHIMMER_PRIMARY } from './shared'
-import { ShimmerLink } from '@/components/ui/shimmer-button'
+import type { User } from '@supabase/supabase-js'
+import { ArrowRight, Menu, X } from 'lucide-react'
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_SM, DISPLAY_FONT, MONO_FONT, ParsonaMark } from './shared'
 
 const NAV_LINKS = [
-  { href: '#channels', id: 'channels', label: 'Channels' },
-  { href: '#use-cases', id: 'use-cases', label: 'Use cases' },
   { href: '#platform', id: 'platform', label: 'Product' },
+  { href: '#channels', id: 'channels', label: 'Channels' },
   { href: '#automation', id: 'automation', label: 'Workflows' },
+  { href: '#use-cases', id: 'use-cases', label: 'Use cases' },
   { href: '#pricing', id: 'pricing', label: 'Pricing' },
   { href: '#faq', id: 'faq', label: 'FAQ' },
 ]
 
-export function Navbar() {
+export function Navbar({ user }: { user?: User | null }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [activeId, setActiveId] = useState<string>('channels')
+  const [activeId, setActiveId] = useState<string>('')
 
   useEffect(() => {
     const ids = NAV_LINKS.map((l) => l.id)
@@ -43,99 +44,111 @@ export function Navbar() {
   }, [])
 
   return (
-    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-[var(--border)]/80">
-      <div className="max-w-[1280px] mx-auto px-8 max-[720px]:px-5 flex items-center justify-between h-[76px] max-[980px]:h-[68px] gap-4">
-        {/* Left: Parsona Logo -> / */}
-        <Link
-          href="/"
-          onClick={(e) => {
-            setActiveId('channels')
-            setMobileMenuOpen(false)
-            if (window.location.pathname === '/') {
-              e.preventDefault()
-              if (window.location.hash) {
-                window.history.replaceState(null, '', '/')
-              }
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }
-          }}
-          className={`flex items-center gap-[11px] ${DISPLAY_FONT} text-[22px] max-[720px]:text-[20px] font-bold tracking-[-0.03em] text-[var(--text-primary)] shrink-0 focus-visible:outline-[3px] focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[3px] focus-visible:rounded-lg`}
-          aria-label="Parsona home"
+    <>
+      {/* Top Announcement Bar */}
+      <div className="bg-[#0A0A0A] text-white border-b border-[#262626] px-4 py-2 text-center">
+        <a
+          href="#waitlist"
+          className={`inline-flex items-center justify-center gap-2 ${MONO_FONT} text-[11.5px] tracking-[0.02em] text-[#E4E4E7] hover:text-white transition-colors`}
         >
-          <ParsonaMark variant="dark" />
-          <span>Parsona</span>
-        </Link>
-
-        {/* Center: Desktop Pill-Style Navigation */}
-        <nav
-          aria-label="Main"
-          className="hidden min-[981px]:flex items-center gap-1 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)] p-1 shadow-[var(--shadow-card)]"
-        >
-          {NAV_LINKS.map((link) => {
-            const isActive = activeId === link.id
-            return (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setActiveId(link.id)}
-                className={`rounded-full px-4 py-[7px] text-[14px] font-medium transition-colors duration-200 whitespace-nowrap focus-visible:outline-[3px] focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[2px] ${
-                  isActive
-                    ? 'bg-white text-[var(--brand-primary)] font-semibold shadow-xs'
-                    : 'text-[var(--text-secondary)] hover:bg-white/70 hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {link.label}
-              </a>
-            )
-          })}
-        </nav>
-
-        {/* Right: Desktop Join waitlist -> #waitlist */}
-        <div className="hidden min-[981px]:block shrink-0">
-          <ShimmerLink
-            href="#waitlist"
-            {...SHIMMER_OUTLINE}
-            borderRadius="10px"
-            className="h-10 px-5 !text-[var(--text-primary)] !border-[var(--border)] hover:!border-[var(--brand-primary)] font-medium text-[14px] shadow-[var(--shadow-card)]"
-          >
-            <span>Join waitlist</span>
-          </ShimmerLink>
-        </div>
-
-        {/* Right: Mobile Minimal 2-Line Menu Toggle */}
-        <button
-          id="burger"
-          type="button"
-          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={mobileMenuOpen}
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="hidden max-[980px]:inline-flex items-center justify-center w-10 h-10 rounded-lg text-[var(--text-primary)] bg-transparent border-0 cursor-pointer hover:bg-white/60 transition-colors focus-visible:outline-[3px] focus-visible:outline-[var(--focus-ring)] focus-visible:outline-offset-[2px]"
-        >
-          {mobileMenuOpen ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          ) : (
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 9h16" />
-              <path d="M4 15h11" />
-            </svg>
-          )}
-        </button>
+          <span>Early access opening soon for founding teams — Priority onboarding included</span>
+          <span className="underline underline-offset-4 text-white font-medium">Join waitlist</span>
+          <ArrowRight className="w-3 h-3" />
+        </a>
       </div>
 
-      {/* Mobile Menu Drawer */}
-      {mobileMenuOpen && (
-        <nav
-          id="nav"
-          aria-label="Mobile navigation"
-          className="min-[981px]:hidden bg-[var(--background)] border-t border-[var(--border)] px-5 pt-6 pb-7 shadow-[var(--shadow-dropdown)]"
-        >
-          <div className="text-[18px] font-semibold text-[var(--text-heading)] mb-2">Menu</div>
-          <div className="flex flex-col">
+      {/* Main Sticky Header */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
+        <div className="max-w-[1200px] mx-auto px-6 max-[720px]:px-4 flex items-center justify-between h-16 gap-6">
+          {/* Brand */}
+          <Link
+            href="/"
+            onClick={(e) => {
+              setActiveId('')
+              setMobileMenuOpen(false)
+              if (window.location.pathname === '/') {
+                e.preventDefault()
+                if (window.location.hash) {
+                  window.history.replaceState(null, '', '/')
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }
+            }}
+            className={`flex items-center gap-2.5 ${DISPLAY_FONT} text-[18px] font-bold tracking-[-0.03em] text-[#0A0A0A] shrink-0`}
+            aria-label="Parsona home"
+          >
+            <ParsonaMark variant="dark" />
+            <span>Parsona</span>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav aria-label="Main" className="hidden min-[981px]:flex items-center gap-1">
             {NAV_LINKS.map((link) => {
               const isActive = activeId === link.id
               return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setActiveId(link.id)}
+                  className={`px-3 py-1.5 rounded-[6px] text-[13.5px] transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'text-[#0A0A0A] font-semibold bg-[#F4F4F5]'
+                      : 'text-[#52525B] font-medium hover:text-[#0A0A0A] hover:bg-[#F7F7F7]'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              )
+            })}
+          </nav>
+
+          {/* Desktop Actions */}
+          <div className="hidden min-[981px]:flex items-center gap-2 shrink-0">
+            {user ? (
+              <Link href="/inbox" className={`${BTN_PRIMARY} ${BTN_SM}`}>
+                <span>Open workspace</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="px-3 py-1.5 text-[13.5px] font-medium text-[#52525B] hover:text-[#0A0A0A] transition-colors"
+                >
+                  Sign in
+                </Link>
+                <a href="#inbox-demo" className={`${BTN_SECONDARY} ${BTN_SM}`}>
+                  View demo
+                </a>
+                <a href="#waitlist" className={`${BTN_PRIMARY} ${BTN_SM}`}>
+                  Join waitlist
+                </a>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Toggle */}
+          <button
+            id="burger"
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="hidden max-[980px]:inline-flex items-center justify-center w-9 h-9 rounded-[6px] text-[#0A0A0A] hover:bg-[#F7F7F7] transition-colors cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            id="nav"
+            aria-label="Mobile navigation"
+            className="min-[981px]:hidden bg-white border-t border-[#E5E5E5] px-5 pt-3 pb-6"
+          >
+            <div className="flex flex-col divide-y divide-[#E5E5E5]">
+              {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
@@ -143,31 +156,43 @@ export function Navbar() {
                     setActiveId(link.id)
                     setMobileMenuOpen(false)
                   }}
-                  className={`flex items-center justify-between py-[15px] border-b border-[var(--border)] text-[15px] transition-colors ${
-                    isActive
-                      ? 'font-semibold text-[var(--brand-primary)]'
-                      : 'font-medium text-[var(--text-body)] hover:text-[var(--brand-primary)]'
-                  }`}
+                  className="py-3.5 text-[15px] font-medium text-[#0A0A0A]"
                 >
-                  <span>{link.label}</span>
-                  <span aria-hidden="true" className="text-[14px] text-[var(--text-secondary)]">
-                    ↗
-                  </span>
+                  {link.label}
                 </a>
-              )
-            })}
-          </div>
-          <ShimmerLink
-            href="#waitlist"
-            onClick={() => setMobileMenuOpen(false)}
-            {...SHIMMER_PRIMARY}
-            className={`${SHIMMER_PRIMARY.className} mt-6 w-full h-11 gap-1.5`}
-          >
-            <span>Join waitlist</span>
-            <span aria-hidden="true">→</span>
-          </ShimmerLink>
-        </nav>
-      )}
-    </header>
+              ))}
+            </div>
+            <div className="mt-5 flex flex-col gap-2.5">
+              {user ? (
+                <Link
+                  href="/inbox"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`${BTN_PRIMARY} w-full`}
+                >
+                  Open workspace
+                </Link>
+              ) : (
+                <>
+                  <a
+                    href="#waitlist"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`${BTN_PRIMARY} w-full`}
+                  >
+                    Join waitlist
+                  </a>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`${BTN_SECONDARY} w-full`}
+                  >
+                    Sign in
+                  </Link>
+                </>
+              )}
+            </div>
+          </nav>
+        )}
+      </header>
+    </>
   )
 }
