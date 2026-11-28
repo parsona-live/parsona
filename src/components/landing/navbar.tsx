@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
 import { ArrowRight, Menu, X } from 'lucide-react'
@@ -16,6 +17,7 @@ const NAV_LINKS = [
 ]
 
 export function Navbar({ user }: { user?: User | null }) {
+  const [bannerVisible, setBannerVisible] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState<string>('')
 
@@ -46,16 +48,44 @@ export function Navbar({ user }: { user?: User | null }) {
   return (
     <>
       {/* Top Announcement Bar */}
-      <div className="bg-[#0A0A0A] text-white border-b border-[#262626] px-4 py-2 text-center">
-        <a
-          href="#waitlist"
-          className={`inline-flex items-center justify-center gap-2 ${MONO_FONT} text-[11.5px] tracking-[0.02em] text-[#E4E4E7] hover:text-white transition-colors`}
-        >
-          <span>Early access opening soon for founding teams — Priority onboarding included</span>
-          <span className="underline underline-offset-4 text-white font-medium">Join waitlist</span>
-          <ArrowRight className="w-3 h-3" />
-        </a>
-      </div>
+      {bannerVisible && (
+        <div className="relative overflow-hidden bg-[#D5DCE4] text-[#0A0A0A] border-b border-[#E5E5E5] px-10 py-2 text-center">
+          <Image
+            src="/images/iridescent-orb.webp"
+            alt=""
+            width={2544}
+            height={1904}
+            unoptimized
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute left-[-18%] top-[55%] w-[56%] max-w-none -translate-y-1/2 rotate-[18deg] opacity-85 lg:left-[-8%] lg:w-[38%]"
+          />
+          <Image
+            src="/images/iridescent-orb.webp"
+            alt=""
+            width={2544}
+            height={1904}
+            unoptimized
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute right-[-16%] top-[35%] w-[56%] max-w-none -translate-y-1/2 -scale-x-100 -rotate-[28deg] opacity-85 lg:right-[-6%] lg:w-[38%]"
+          />
+          <a
+            href="#waitlist"
+            className={`relative z-10 inline-flex items-center justify-center gap-2 ${MONO_FONT} text-[11.5px] tracking-[0.02em] text-[#27272A] hover:text-[#0A0A0A] transition-colors`}
+          >
+            <span>Early access opening soon for founding teams — Priority onboarding included</span>
+            <span className="underline underline-offset-4 text-[#0A0A0A] font-semibold">Join waitlist</span>
+            <ArrowRight className="w-3 h-3" />
+          </a>
+          <button
+            type="button"
+            onClick={() => setBannerVisible(false)}
+            aria-label="Dismiss announcement"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-6 h-6 rounded-[4px] grid place-items-center text-[#3F3F46] hover:text-[#0A0A0A] hover:bg-black/5 transition-colors cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Main Sticky Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
@@ -111,15 +141,9 @@ export function Navbar({ user }: { user?: User | null }) {
               </Link>
             ) : (
               <>
-                <Link
-                  href="/login"
-                  className="px-3 py-1.5 text-[13.5px] font-medium text-[#52525B] hover:text-[#0A0A0A] transition-colors"
-                >
+                <Link href="/login" className={`${BTN_SECONDARY} ${BTN_SM}`}>
                   Sign in
                 </Link>
-                <a href="#inbox-demo" className={`${BTN_SECONDARY} ${BTN_SM}`}>
-                  View demo
-                </a>
                 <a href="#waitlist" className={`${BTN_PRIMARY} ${BTN_SM}`}>
                   Join waitlist
                 </a>

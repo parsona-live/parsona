@@ -1,10 +1,11 @@
 'use client'
 
 import React, { useState } from 'react'
+import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
 import {
   BlueprintFrame,
-  BTN_GREEN,
+  BTN_PRIMARY,
   DISPLAY_FONT,
   MediaPlaceholder,
   MONO_FONT,
@@ -193,27 +194,37 @@ export function UseCasesSection() {
           </div>
         </div>
 
-        {/* Full-Width Black Anchor Strip + Interactive Customer Quote */}
+        {/* Full-Width Light Iridescent Anchor Strip + Interactive Customer Quote */}
         <div className="px-8 max-[720px]:px-4 mt-12 space-y-8">
-          <article className="w-full bg-[#0A0A0A] text-white border border-[#262626] rounded-[10px] p-7 max-[720px]:p-5 flex items-center justify-between gap-8 max-[980px]:flex-col max-[980px]:items-start">
-            <div className="max-w-[660px]">
+          <article className="relative overflow-hidden w-full bg-[#D5DCE4] text-[#0A0A0A] border border-[#E5E5E5] rounded-[10px] p-7 max-[720px]:p-5 flex items-center justify-between gap-8 max-[980px]:flex-col max-[980px]:items-start">
+            <Image
+              src="/images/iridescent-orb.webp"
+              alt=""
+              width={2544}
+              height={1904}
+              unoptimized
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute left-[24%] top-[45%] w-[210%] max-w-none -translate-y-1/2 -rotate-[18deg] md:left-[34%] md:w-[135%] lg:left-[32%] lg:w-[125%] lg:-translate-y-[44%]"
+            />
+
+            <div className="relative z-10 max-w-[600px]">
               <span
-                className={`inline-block ${MONO_FONT} font-medium text-[10.5px] uppercase tracking-[0.08em] text-[#34D399] mb-2`}
+                className={`inline-block ${MONO_FONT} font-medium text-[10.5px] uppercase tracking-[0.08em] text-[#3F3F46] mb-2`}
               >
                 Salons · Travel · Automotive · Local teams
               </span>
               <h3
-                className={`${SERIF_FONT} text-[clamp(24px,2.8vw,30px)] font-normal tracking-[-0.02em] leading-[1.15] text-white`}
+                className={`${SERIF_FONT} text-[clamp(24px,2.8vw,30px)] font-normal tracking-[-0.02em] leading-[1.15] text-[#0A0A0A]`}
               >
                 Built for every service business that closes on chat
               </h3>
-              <p className="text-[#A1A1AA] text-[14.5px] mt-2 leading-[1.6]">
+              <p className="text-[#3F3F46] text-[14.5px] mt-2 leading-[1.6]">
                 Confirm salon slots, share travel itineraries, book test drives, or collect Google
                 reviews — Parsona keeps every follow-up moving automatically.
               </p>
             </div>
 
-            <a href="#waitlist" className={`${BTN_GREEN} shrink-0 max-[720px]:w-full`}>
+            <a href="#waitlist" className={`${BTN_PRIMARY} relative z-10 shrink-0 max-[720px]:w-full`}>
               <span>Join waitlist</span>
               <ArrowRight className="w-4 h-4" />
             </a>

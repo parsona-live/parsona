@@ -1,10 +1,10 @@
 'use client'
 
 import React, { useState } from 'react'
+import Image from 'next/image'
 import { ArrowRight, MessageCircle, MessagesSquare, Phone } from 'lucide-react'
 import {
   BlueprintFrame,
-  BTN_GREEN,
   BTN_PRIMARY,
   BTN_SECONDARY,
   DISPLAY_FONT,
@@ -296,31 +296,42 @@ export function ChannelsSection() {
           </div>
         </div>
 
-        {/* Dark Feature Callout Strip */}
-        <div className="mt-14 bg-[#0A0A0A] text-white rounded-[10px] border border-[#262626] p-6 max-[720px]:p-5 grid grid-cols-[280px_1fr_auto] max-[900px]:grid-cols-1 gap-6 items-center">
+        {/* Light Iridescent Feature Callout Strip (Intercom Fin 4 style) */}
+        <div className="relative overflow-hidden mt-14 bg-[#D5DCE4] text-[#0A0A0A] rounded-[10px] border border-[#E5E5E5] p-6 max-[720px]:p-5 grid grid-cols-[260px_1fr_auto] max-[900px]:grid-cols-1 gap-6 items-center">
+          <Image
+            src="/images/iridescent-orb.webp"
+            alt=""
+            width={2544}
+            height={1904}
+            unoptimized
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute left-[4%] top-[74%] w-[250%] max-w-none -translate-y-1/2 -scale-x-100 md:left-[22%] md:top-[55%] md:w-[150%] lg:left-[-17%] lg:w-[147%] lg:-translate-y-[41.5%]"
+          />
+
           <MediaPlaceholder
             type="video"
             dark
             label="Voice AI Teaser Video"
             hint="16:9 clip"
             aspectClass="aspect-[16/9]"
+            className="relative z-10 shadow-md"
           />
-          <div>
+          <div className="relative z-10">
             <span
-              className={`inline-flex items-center gap-1.5 ${MONO_FONT} text-[10.5px] uppercase tracking-[0.1em] text-[#C4B5FD]`}
+              className={`inline-flex items-center gap-1.5 ${MONO_FONT} text-[10.5px] uppercase tracking-[0.1em] text-[#3F3F46]`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED]" />
               Coming soon to early-access teams
             </span>
-            <h3 className={`${SERIF_FONT} text-[28px] font-normal tracking-[-0.02em] mt-1`}>
+            <h3 className={`${SERIF_FONT} text-[30px] font-normal tracking-[-0.02em] mt-0.5 text-[#0A0A0A]`}>
               Introducing Parsona Voice AI
             </h3>
-            <p className="text-[14.5px] text-[#A1A1AA] mt-1.5 max-w-[480px]">
+            <p className="text-[14.5px] text-[#3F3F46] mt-1 max-w-[440px]">
               Answer inbound calls 24/7, book appointments, and sync every call transcript directly
               to the same WhatsApp and CRM timeline.
             </p>
           </div>
-          <a href="#waitlist" className={`${BTN_GREEN} shrink-0 max-[900px]:w-full`}>
+          <a href="#waitlist" className={`${BTN_PRIMARY} relative z-10 shrink-0 max-[900px]:w-full`}>
             <span>Get early access</span>
             <ArrowRight className="w-4 h-4" />
           </a>

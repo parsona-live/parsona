@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
@@ -163,8 +164,18 @@ export function WaitlistSection() {
 
   return (
     <section id="waitlist">
-      <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4 bg-[#FAFAFA]">
-        <FadeUp distance={10}>
+      <BlueprintFrame className="relative overflow-hidden py-20 max-[720px]:py-12 px-8 max-[720px]:px-4 bg-[#FAFAFA]">
+        <Image
+          src="/images/waitlist-dots.webp"
+          alt=""
+          fill
+          unoptimized
+          aria-hidden="true"
+          className="pointer-events-none select-none object-cover object-center opacity-90"
+        />
+
+        <div className="relative z-10">
+          <FadeUp distance={10}>
           <div className="max-w-[640px] mx-auto text-center">
             <SectionEyebrow label="Waitlist" align="center" />
             <h2
@@ -396,6 +407,7 @@ export function WaitlistSection() {
             )}
           </div>
         </FadeUp>
+        </div>
       </BlueprintFrame>
     </section>
   )

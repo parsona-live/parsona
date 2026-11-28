@@ -1,157 +1,164 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
-import { ArrowRight, GitBranch, MessageSquare, Play, Sparkles, Tag, Zap } from 'lucide-react'
+import React from 'react'
+import Image from 'next/image'
 import {
   BlueprintFrame,
   BTN_PRIMARY,
   BTN_SECONDARY,
   DISPLAY_FONT,
-  MediaPlaceholder,
-  MONO_FONT,
   SectionEyebrow,
   SERIF_FONT,
 } from './shared'
 import { FadeUp } from './motion'
 
-interface FlowStep {
-  id: number
-  kind: 'TRIGGER' | 'ACTION' | 'AI' | 'CONDITION' | 'OUTCOME'
-  badgeBg: string
-  badgeText: string
-  borderAccent: string
-  title: string
-  subtitle: string
-  metric: string
-  icon: React.ReactNode
-  logTime: string
-  logText: string
-  logOk: boolean
+interface IntegrationItem {
+  name: string
+  logo: React.ReactNode
 }
 
-const FLOW_STEPS: FlowStep[] = [
+const INTEGRATIONS: IntegrationItem[] = [
   {
-    id: 0,
-    kind: 'TRIGGER',
-    badgeBg: '#ECFDF5',
-    badgeText: '#166534',
-    borderAccent: '#10B981',
-    title: 'Comment has “PRICE”',
-    subtitle: 'Instagram · any post',
-    metric: '1,284 runs',
-    icon: <Zap className="w-3.5 h-3.5 text-[#16A34A]" />,
-    logTime: '19:41:02',
-    logText: 'Comment matched keyword “PRICE” on reel #14',
-    logOk: true,
+    name: 'WhatsApp API',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="#25D366" aria-hidden="true">
+        <path d="M12.03 2a9.95 9.95 0 0 0-8.46 15.22L2 22l4.93-1.54A9.96 9.96 0 1 0 12.03 2Zm5.8 14.12c-.25.7-1.44 1.34-1.99 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.22-1.62-1.22-3.09s.77-2.19 1.04-2.49c.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.07.13.07.73-.18 1.43Z" />
+      </svg>
+    ),
   },
   {
-    id: 1,
-    kind: 'ACTION',
-    badgeBg: '#EFF6FF',
-    badgeText: '#1E40AF',
-    borderAccent: '#2563EB',
-    title: 'Send pricing card',
-    subtitle: 'DM · sent in 1.2s',
-    metric: '1,241 sent',
-    icon: <MessageSquare className="w-3.5 h-3.5 text-[#2563EB]" />,
-    logTime: '19:41:03',
-    logText: 'Sent interactive pricing card DM to @rohit.k',
-    logOk: true,
+    name: 'Instagram',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ig-int" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F58529" />
+            <stop offset="50%" stopColor="#DD2A7B" />
+            <stop offset="100%" stopColor="#8134AF" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ig-int)" />
+        <rect x="6.2" y="6.2" width="11.6" height="11.6" rx="3.4" stroke="#FFFFFF" strokeWidth="1.7" />
+        <circle cx="12" cy="12" r="2.7" stroke="#FFFFFF" strokeWidth="1.7" />
+        <circle cx="15.4" cy="8.6" r="0.9" fill="#FFFFFF" />
+      </svg>
+    ),
   },
   {
-    id: 2,
-    kind: 'AI',
-    badgeBg: '#F5F3FF',
-    badgeText: '#5B21B6',
-    borderAccent: '#7C3AED',
-    title: 'Ask for budget',
-    subtitle: 'AI parses “around 15k”',
-    metric: '1,102 parsed',
-    icon: <Sparkles className="w-3.5 h-3.5 text-[#7C3AED]" />,
-    logTime: '19:41:44',
-    logText: 'Customer replied “around 15k” · AI extracted ₹15,000',
-    logOk: true,
+    name: 'Messenger',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="#0084FF" aria-hidden="true">
+        <path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.9 1.44 5.49 3.7 7.18V22l3.4-1.87c.91.25 1.88.39 2.9.39 5.52 0 10-4.14 10-9.27S17.52 2 12 2Zm1 12.46-2.55-2.72-4.98 2.72 5.48-5.82 2.61 2.72 4.92-2.72-5.48 5.82Z" />
+      </svg>
+    ),
   },
   {
-    id: 3,
-    kind: 'CONDITION',
-    badgeBg: '#FFFBEB',
-    badgeText: '#92400E',
-    borderAccent: '#F59E0B',
-    title: 'Budget > ₹10,000?',
-    subtitle: 'Branch: YES / NO',
-    metric: '964 matched',
-    icon: <GitBranch className="w-3.5 h-3.5 text-[#D97706]" />,
-    logTime: '19:41:45',
-    logText: 'Condition evaluated TRUE (₹15,000 > ₹10,000)',
-    logOk: true,
+    name: 'Voice AI',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="5" fill="#7C3AED" />
+        <path d="M7.5 10v4M10.5 7.5v9M13.5 9v6M16.5 10.5v3" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    ),
   },
   {
-    id: 4,
-    kind: 'OUTCOME',
-    badgeBg: '#0A0A0A',
-    badgeText: '#FFFFFF',
-    borderAccent: '#0A0A0A',
-    title: 'Tag as Hot lead',
-    subtitle: 'Assign to Rohan · Alert',
-    metric: '612 qualified',
-    icon: <Tag className="w-3.5 h-3.5 text-[#0A0A0A]" />,
-    logTime: '19:41:46',
-    logText: 'Tagged “Hot lead”, assigned to Rohan on WhatsApp',
-    logOk: true,
+    name: 'Shopify',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M17.8 6.4c0-.1-.1-.2-.2-.2h-1.8c-.2-.9-.9-2.2-2.2-2.2-.3 0-.6.1-.8.2-.4-.5-1-.8-1.6-.8-1.8 0-2.7 2.2-3 3.4l-2 .6c-.6.2-.6.2-.7.8L4 19.6l11.2 2.1 5-1.1-2.4-14.2Z"
+          fill="#95BF47"
+        />
+        <path
+          d="M12.2 10.2c-.4-.2-.9-.3-1.4-.3-.9 0-1.6.5-1.6 1.3 0 1.4 2.1 1.6 2.1 2.9 0 .9-.7 1.5-1.8 1.5-.7 0-1.3-.2-1.8-.5l.3-1c.5.3 1 .5 1.4.5.4 0 .7-.2.7-.5 0-.8-2.1-1-2.1-2.8 0-1.3.9-2.3 2.5-2.3.6 0 1.1.1 1.5.3l.2.9Z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    ),
   },
-]
-
-const FLOW_TRIGGERS = [
-  'Comment keyword',
-  'Story reply',
-  'New follower',
-  'Order placed',
-  'Cart abandoned',
-  'Tag added',
-  'Schedule',
-]
-
-const FLOW_ACTIONS = ['Send DM', 'Send template', 'Ask AI', 'Tag', 'Assign', 'Wait', 'Webhook']
-
-const INTEGRATIONS = [
-  { name: 'WhatsApp API', dot: '#16A34A' },
-  { name: 'Instagram', dot: '#E11D48' },
-  { name: 'Messenger', dot: '#2563EB' },
-  { name: 'Voice AI', dot: '#7C3AED' },
-  { name: 'Shopify', dot: '#10B981' },
-  { name: 'Razorpay', dot: '#2563EB' },
-  { name: 'Google Sheets', dot: '#16A34A' },
-  { name: 'Calendar', dot: '#F59E0B' },
-  { name: 'Webhooks', dot: '#0A0A0A' },
-  { name: 'Zapier', dot: '#EA580C' },
-  { name: 'HubSpot', dot: '#F97316' },
-  { name: 'REST API', dot: '#6366F1' },
+  {
+    name: 'Razorpay',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M14.8 3 9.2 13.7l3.5 1.2L17.6 3h-2.8Z" fill="#3395FF" />
+        <path d="M9.7 9.6 5.4 21h4.1l3.6-8.7-3.4-2.7Z" fill="#072654" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Google Sheets',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#0F9D58" />
+        <path d="M14 2v5h5" fill="#87CEAC" />
+        <rect x="7" y="10" width="10" height="7" rx="0.8" stroke="#FFFFFF" strokeWidth="1.3" />
+        <path d="M7 13.5h10M12 10v7" stroke="#FFFFFF" strokeWidth="1.3" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Calendar',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="17" rx="3" fill="#4285F4" />
+        <rect x="6" y="8" width="12" height="10" rx="1.2" fill="#FFFFFF" />
+        <text
+          x="12"
+          y="15.5"
+          textAnchor="middle"
+          fill="#4285F4"
+          fontSize="7.5"
+          fontWeight="700"
+          fontFamily="sans-serif"
+        >
+          31
+        </text>
+      </svg>
+    ),
+  },
+  {
+    name: 'Webhooks',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2" />
+        <path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06" />
+        <path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Zapier',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="5" fill="#FF4F00" />
+        <path d="M12 6.5v11M6.5 12h11M8.1 8.1l7.8 7.8M15.9 8.1l-7.8 7.8" stroke="#FFFFFF" strokeWidth="1.9" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    name: 'HubSpot',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#FF7A59" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="13" cy="12" r="3.5" />
+        <circle cx="13" cy="4.5" r="1.5" fill="#FF7A59" />
+        <circle cx="19" cy="16.5" r="1.5" fill="#FF7A59" />
+        <circle cx="6.5" cy="15.5" r="2" />
+        <path d="M13 8.5V6M15.9 14l2 1.5M10 13.5l-1.8 1" />
+      </svg>
+    ),
+  },
+  {
+    name: 'REST API',
+    logo: (
+      <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="5" fill="#4F46E5" />
+        <path d="M9.5 8.5 6.5 12l3 3.5M14.5 8.5l3 3.5-3 3.5M12.8 8l-1.6 8" stroke="#FFFFFF" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
 ]
 
 export function AutomationSection() {
-  const [activeStep, setActiveStep] = useState<number>(2)
-  const [simulating, setSimulating] = useState(false)
-
-  useEffect(() => {
-    if (!simulating) return
-    const timer = window.setInterval(() => {
-      setActiveStep((prev) => {
-        if (prev >= FLOW_STEPS.length - 1) {
-          setSimulating(false)
-          return prev
-        }
-        return prev + 1
-      })
-    }, 650)
-    return () => window.clearInterval(timer)
-  }, [simulating])
-
-  const startSimulation = () => {
-    setActiveStep(0)
-    setSimulating(true)
-  }
-
   return (
     <section id="automation">
       <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4">
@@ -178,222 +185,47 @@ export function AutomationSection() {
           </div>
         </FadeUp>
 
-        {/* 3-Card Media Placeholder Row */}
+        {/* 3-Card Showcase Row */}
         <div className="grid grid-cols-3 max-[980px]:grid-cols-1 gap-5 mt-12">
           {[
             {
               title: 'Work together, seamlessly',
               desc: 'AI handles routine questions and hands off complex leads to the right sales rep with full context.',
-              slot: 'Screenshot Slot · Handoff',
+              image: '/images/landing/card1.webp',
             },
             {
               title: 'Self-improving workflows',
               desc: 'Inspect every run log, spot drop-offs, and refine prompts or conditions in seconds.',
-              slot: 'Screenshot Slot · Run Analytics',
+              image: '/images/landing/card2.webp',
             },
             {
               title: 'Centralized Knowledge Hub',
               desc: 'Sync your product catalogue, pricing PDFs, and FAQs so AI answers stay accurate.',
-              slot: 'Screenshot Slot · Knowledge Base',
+              image: '/images/landing/card3.webp',
             },
           ].map((item) => (
             <div
               key={item.title}
-              className="border border-[#E5E5E5] rounded-[10px] p-4 bg-[#FAFAFA] flex flex-col"
+              className="border border-[#E5E5E5] rounded-[10px] overflow-hidden bg-[#FAFAFA] flex flex-col"
             >
-              <MediaPlaceholder
-                type="image"
-                label={item.slot}
-                hint="4:3 UI screenshot"
-                aspectClass="aspect-[4/3]"
-                className="mb-4"
-              />
-              <h3 className={`${DISPLAY_FONT} text-[16px] font-semibold text-[#0A0A0A]`}>
-                {item.title}
-              </h3>
-              <p className="text-[14px] text-[#52525B] mt-1.5 leading-[1.55]">{item.desc}</p>
+              <div className="relative w-full aspect-[4/3] border-b border-[#E5E5E5] bg-white">
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+              </div>
+              <div className="p-5">
+                <h3 className={`${DISPLAY_FONT} text-[16px] font-semibold text-[#0A0A0A]`}>
+                  {item.title}
+                </h3>
+                <p className="text-[14px] text-[#52525B] mt-1.5 leading-[1.55]">{item.desc}</p>
+              </div>
             </div>
           ))}
         </div>
-
-        {/* Interactive Responsive Flow Canvas */}
-        <FadeUp delay={0.08} distance={14}>
-          <div className="mt-10 bg-white [background-image:radial-gradient(#E5E5E5_1px,transparent_1px)] [background-size:16px_16px] border border-[#E5E5E5] rounded-[10px] overflow-hidden shadow-[var(--shadow-card)]">
-            <div className="flex justify-between items-center gap-4 flex-wrap px-6 py-4 bg-white border-b border-[#E5E5E5]">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <b className={`${DISPLAY_FONT} text-[17px] font-semibold text-[#0A0A0A]`}>
-                    Comment to qualified lead
-                  </b>
-                  <span
-                    className={`inline-flex items-center gap-1.5 ${MONO_FONT} font-medium text-[10.5px] px-2 py-0.5 rounded-[4px] bg-[#ECFDF5] text-[#166534] border border-[#BBF7D0]`}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                    Live
-                  </span>
-                </div>
-                <small className={`${MONO_FONT} text-[11.5px] text-[#71717A] block mt-0.5`}>
-                  Click any step below or run a live simulation
-                </small>
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span
-                  className={`${MONO_FONT} font-medium text-[11px] px-2.5 py-1 rounded-[4px] border border-[#E5E5E5] bg-[#FAFAFA] text-[#52525B]`}
-                >
-                  1,284 runs this week
-                </span>
-                <button
-                  type="button"
-                  onClick={startSimulation}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[#0A0A0A] hover:bg-[#262626] text-white text-[12px] font-medium cursor-pointer transition-colors"
-                >
-                  <Play className="w-3 h-3 fill-current" />
-                  <span>{simulating ? 'Simulating…' : 'Simulate run'}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Responsive Interactive Node Pipeline */}
-            <div className="p-6 max-[720px]:p-4">
-              <div className="grid grid-cols-5 max-[1060px]:grid-cols-2 max-[600px]:grid-cols-1 gap-3 items-stretch">
-                {FLOW_STEPS.map((step, idx) => {
-                  const isActive = activeStep === idx
-                  return (
-                    <div key={step.id} className="relative flex items-stretch">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSimulating(false)
-                          setActiveStep(idx)
-                        }}
-                        className={`w-full text-left rounded-[8px] border bg-white p-3.5 transition-all cursor-pointer flex flex-col justify-between ${
-                          isActive
-                            ? 'ring-2 ring-[#0A0A0A]/15 shadow-[var(--shadow-dropdown)] -translate-y-0.5'
-                            : 'border-[#E5E5E5] hover:border-[#A1A1AA]'
-                        }`}
-                        style={{
-                          borderColor: isActive ? step.borderAccent : undefined,
-                        }}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-2.5">
-                            <span
-                              className={`${MONO_FONT} text-[9.5px] font-semibold tracking-[0.06em] px-2 py-0.5 rounded-[4px]`}
-                              style={{ backgroundColor: step.badgeBg, color: step.badgeText }}
-                            >
-                              {step.kind}
-                            </span>
-                            {step.icon}
-                          </div>
-                          <div
-                            className={`${DISPLAY_FONT} text-[14px] font-semibold text-[#0A0A0A] leading-[1.25]`}
-                          >
-                            {step.title}
-                          </div>
-                          <div className="text-[12px] text-[#71717A] mt-1">{step.subtitle}</div>
-                        </div>
-
-                        <div
-                          className={`mt-3 pt-2 border-t border-[#F4F4F5] flex items-center justify-between ${MONO_FONT} text-[10.5px] text-[#52525B]`}
-                        >
-                          <span>{step.metric}</span>
-                          {idx === 3 && (
-                            <span className="text-[#166534] bg-[#ECFDF5] px-1.5 py-0.5 rounded text-[9.5px]">
-                              YES →
-                            </span>
-                          )}
-                        </div>
-                      </button>
-
-                      {idx < FLOW_STEPS.length - 1 && (
-                        <span
-                          aria-hidden="true"
-                          className="hidden min-[1061px]:flex items-center justify-center -mr-2.5 ml-0.5 z-10 text-[#A1A1AA]"
-                        >
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Interactive Run Log + Triggers/Actions */}
-          <div className="grid grid-cols-[1.1fr_1fr] max-[1100px]:grid-cols-1 gap-5 mt-5 items-start">
-            <div
-              className={`bg-[#FAFAFA] border border-[#E5E5E5] rounded-[10px] p-5 ${MONO_FONT} text-[12px] leading-[1.8] text-[#3F3F46]`}
-            >
-              <div className="font-medium text-[11px] tracking-[0.08em] uppercase text-[#71717A] mb-3 flex justify-between gap-3">
-                <span>Live Run Log</span>
-                <span>Synced with selected step</span>
-              </div>
-              <div className="space-y-1.5">
-                {FLOW_STEPS.map((step, idx) => {
-                  const selected = activeStep === idx
-                  return (
-                    <button
-                      key={step.id}
-                      type="button"
-                      onClick={() => {
-                        setSimulating(false)
-                        setActiveStep(idx)
-                      }}
-                      className={`w-full text-left grid grid-cols-[68px_1fr_auto] gap-2.5 items-center px-2.5 py-1.5 rounded-[6px] transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-white border border-[#E5E5E5] text-[#0A0A0A] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
-                          : 'hover:bg-white/60 text-[#52525B]'
-                      }`}
-                    >
-                      <time className="text-[#71717A]">{step.logTime}</time>
-                      <span className="truncate">{step.logText}</span>
-                      {step.logOk && (
-                        <span className="text-[#166534] bg-[#ECFDF5] rounded px-1.5 py-0.5 text-[10px]">
-                          ok
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div className="bg-white border border-[#E5E5E5] rounded-[10px] p-5">
-              <h4
-                className={`${MONO_FONT} font-medium text-[11px] tracking-[0.08em] uppercase text-[#71717A] mb-3`}
-              >
-                Start a flow from
-              </h4>
-              <div className="flex gap-1.5 flex-wrap">
-                {FLOW_TRIGGERS.map((chip) => (
-                  <span
-                    key={chip}
-                    className={`${MONO_FONT} font-medium text-[11.5px] px-2.5 py-1 rounded-[4px] bg-[#FAFAFA] border border-[#E5E5E5] text-[#0A0A0A]`}
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-              <h4
-                className={`${MONO_FONT} font-medium text-[11px] tracking-[0.08em] uppercase text-[#71717A] mt-5 mb-3`}
-              >
-                Then do
-              </h4>
-              <div className="flex gap-1.5 flex-wrap">
-                {FLOW_ACTIONS.map((chip) => (
-                  <span
-                    key={chip}
-                    className={`${MONO_FONT} font-medium text-[11.5px] px-2.5 py-1 rounded-[4px] bg-[#FAFAFA] border border-[#E5E5E5] text-[#0A0A0A]`}
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </FadeUp>
       </BlueprintFrame>
 
       {/* Integrations Band */}
@@ -424,13 +256,9 @@ export function AutomationSection() {
             {INTEGRATIONS.map((tool) => (
               <div
                 key={tool.name}
-                className="border-r border-b border-[#E5E5E5] py-5 px-4 flex items-center justify-center gap-2 text-center text-[13.5px] font-medium text-[#0A0A0A] hover:bg-[#FAFAFA] transition-colors"
+                className="border-r border-b border-[#E5E5E5] py-5 px-4 flex items-center justify-center gap-2.5 text-center text-[13.5px] font-medium text-[#0A0A0A] hover:bg-[#FAFAFA] transition-colors"
               >
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: tool.dot }}
-                  aria-hidden="true"
-                />
+                {tool.logo}
                 <span>{tool.name}</span>
               </div>
             ))}

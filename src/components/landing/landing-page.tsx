@@ -13,6 +13,7 @@ import { UseCasesSection } from './use-cases-section'
 import { PricingSection } from './pricing-section'
 import { FaqSection } from './faq-section'
 import { WaitlistSection } from './waitlist-section'
+import { CtaSection } from './cta-section'
 import { Footer } from './footer'
 
 interface LandingPageViewProps {
@@ -34,6 +35,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ user }) => {
           <PricingSection />
           <FaqSection />
           <WaitlistSection />
+          <CtaSection />
         </main>
 
         <Footer />
