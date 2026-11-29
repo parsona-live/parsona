@@ -35,6 +35,12 @@ export const chartColors = {
     fill: "fill-[#0B3B2E]",
     text: "text-[#0B3B2E]",
   },
+  green: {
+    bg: "bg-emerald-500",
+    stroke: "stroke-emerald-500",
+    fill: "fill-emerald-500",
+    text: "text-emerald-500",
+  },
   violet: {
     bg: "bg-[#8066A8]",
     stroke: "stroke-[#8066A8]",

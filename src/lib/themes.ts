@@ -14,6 +14,7 @@
  */
 
 export const THEME_IDS = [
+  "monochrome",
   "emerald",
   "violet",
   "cobalt",
@@ -23,7 +24,7 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "emerald";
+export const DEFAULT_THEME: ThemeId = "monochrome";
 
 export const STORAGE_KEY = "wacrm.theme";
 
@@ -62,6 +63,12 @@ export interface ThemeMeta {
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
+  {
+    id: "monochrome",
+    name: "Monochromatic",
+    tagline: "Black primary in light mode, white primary in dark mode.",
+    swatch: "linear-gradient(135deg, #0a0a0a 50%, #fafafa 50%)",
+  },
   {
     id: "violet",
     name: "Violet",

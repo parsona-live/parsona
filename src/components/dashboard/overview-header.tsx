@@ -32,7 +32,7 @@ interface ChannelOption {
 }
 
 const CHANNELS: ChannelOption[] = [
-  { key: 'all', label: 'All Channels', channel: 'all' },
+  { key: 'all', label: 'All', channel: 'all' },
   { key: 'whatsapp', label: 'WhatsApp', channel: 'whatsapp', color: 'text-emerald-500' },
   { key: 'instagram', label: 'Instagram', channel: 'instagram', color: 'text-pink-500' },
   { key: 'facebook', label: 'Messenger', channel: 'facebook', color: 'text-blue-500' },
@@ -111,9 +111,21 @@ export function OverviewHeader({
             <Tabs value={channel} onValueChange={onChannelChange}>
               <TabsList aria-label="Filter by channel" className="h-8">
                 {CHANNELS.map(({ key, label, channel: chKey, color }) => (
-                  <TabsTrigger key={key} value={key} className="flex items-center gap-1.5 px-2.5 text-xs">
-                    {chKey !== 'all' ? <ChannelIcon channel={chKey} className={cn('size-3.5', color)} /> : null}
-                    <span>{label}</span>
+                  <TabsTrigger
+                    key={key}
+                    value={key}
+                    aria-label={label}
+                    title={label}
+                    className={cn(
+                      'flex items-center justify-center text-xs',
+                      chKey === 'all' ? 'px-2.5' : 'px-2',
+                    )}
+                  >
+                    {chKey !== 'all' ? (
+                      <ChannelIcon channel={chKey} className={cn('size-3.5', color)} />
+                    ) : (
+                      <span>{label}</span>
+                    )}
                   </TabsTrigger>
                 ))}
               </TabsList>
