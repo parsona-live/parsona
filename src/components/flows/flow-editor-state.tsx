@@ -66,8 +66,9 @@ import { NODE_META, slugify, type BuilderNode, type NodeType } from "./shared";
 export interface BuilderState {
   name: string;
   description: string;
-  trigger_type: "keyword" | "first_inbound_message" | "manual";
+  trigger_type: "keyword" | "first_inbound_message" | "manual" | "ai_intent";
   trigger_config: Record<string, unknown>;
+  channels?: ("whatsapp" | "instagram" | "facebook")[];
   entry_node_id: string | null;
   status: FlowRow["status"];
   nodes: BuilderNode[];
@@ -100,6 +101,7 @@ export interface FlowEditorContextValue {
   // (a NodeCard "Add" button or canvas "+" button) can scroll to /
   // focus / open the new node.
   addNode: (type: NodeType) => string;
+  duplicateNodes: (keys: string[]) => string[];
   updateNode: (key: string, patch: Partial<BuilderNode>) => void;
   updateNodeConfig: (key: string, patch: Record<string, unknown>) => void;
   updateNodePosition: (key: string, x: number, y: number) => void;
@@ -107,6 +109,7 @@ export interface FlowEditorContextValue {
     positions: Record<string, { x: number; y: number }>,
   ) => void;
   removeNode: (key: string) => void;
+  removeNodes: (keys: string[]) => void;
   /**
    * Run the dagre auto-layout over the current node graph and persist
    * the resulting positions. Unlike the lazy initial-layout hook this
@@ -287,6 +290,43 @@ export function defaultConfigFor(type: NodeType): Record<string, unknown> {
         active: true,
         next_node_key: "",
       };
+    case "ai_message":
+      return {
+        mode: "generated",
+        prompt: "",
+        context_sources: ["contact", "conversation", "memories"],
+        language_style: "conversational Hinglish/English",
+        fallback_text: "I understand. How else can I assist you?",
+        max_tokens: 300,
+        next_node_key: "",
+        fallback_node_key: "",
+      };
+    case "ai_extract":
+      return {
+        fields: [
+          { name: "extracted_info", type: "string", description: "Key customer information", required: true },
+        ],
+        extraction_instructions: "",
+        next_node_key: "",
+        missing_fields_node_key: "",
+      };
+    case "ai_decision":
+      return {
+        prompt: "",
+        branches: [
+          { branch_key: "yes", key: "yes", description: "Customer agrees or is interested", next_node_key: "" },
+          { branch_key: "no", key: "no", description: "Customer declines or not interested", next_node_key: "" },
+        ],
+        fallback_next: "",
+        fallback_node_key: "",
+      };
+    case "ai_summarize":
+      return {
+        target_var: "summary",
+        focus: "all",
+        max_words: 100,
+        next_node_key: "",
+      };
     case "send_email":
       return {
         to_email: "{{contact.email}}",
@@ -320,6 +360,47 @@ export function defaultConfigFor(type: NodeType): Record<string, unknown> {
       return { amount: 100, currency: "INR", item_name: "Product Order", provider: "razorpay", next_node_key: "" };
     case "create_deal":
       return { pipeline_id: "", stage_id: "", title: "New Deal", value: 0, next_node_key: "" };
+    case "crm_fetch":
+      return {
+        collection_slug: "",
+        filters: [{ field: "contact_id", operator: "eq", value: "{{contact.id}}" }],
+        sort_by: "created_at",
+        sort_dir: "desc",
+        limit: 5,
+        target_var: "crm_records",
+        found_next: "",
+        not_found_next: "",
+      };
+    case "crm_mutate":
+      return {
+        operation: "create",
+        collection_slug: "",
+        link_contact: true,
+        field_mappings: {},
+        save_result_var: "saved_record",
+        next_node_key: "",
+        failure_next: "",
+      };
+    case "notify_member":
+      return {
+        channel: "whatsapp",
+        recipient_mode: "specific",
+        member_ids: [],
+        message: "New update from {{contact.name}} ({{contact.phone}})",
+        email_subject: "Team Notification",
+        next_node_key: "",
+        failure_next: "",
+      };
+    case "integration_action":
+      return {
+        integration_id: "",
+        provider_key: "",
+        action_key: "",
+        inputs: {},
+        target_var: "integration_res",
+        next_node_key: "",
+        failure_next: "",
+      };
     case "catalog":
       return { catalog_id: "", body_text: "Browse our catalog:", next_node_key: "" };
     case "input_flow":
@@ -427,6 +508,7 @@ export function FlowEditorProvider({
       description: initialFlow.description ?? "",
       trigger_type: initialFlow.trigger_type,
       trigger_config: initialFlow.trigger_config as Record<string, unknown>,
+      channels: initialFlow.channels || ["whatsapp", "instagram", "facebook"],
       entry_node_id: entryId,
       status: initialFlow.status,
       nodes: mappedNodes,
@@ -491,19 +573,41 @@ export function FlowEditorProvider({
   }, [dirty]);
 
   // ---- Validation ----
-  const issues = useMemo<ValidationIssue[]>(
-    () =>
-      validateFlowForActivation(
-        {
-          name: state.name,
-          trigger_type: state.trigger_type,
-          trigger_config: state.trigger_config,
-          entry_node_id: state.entry_node_id,
-        },
-        state.nodes,
-      ),
-    [state],
-  );
+  const issues = useMemo<ValidationIssue[]>(() => {
+    const triggerNode = state.nodes.find((n) => n.node_type === "trigger");
+    let effTriggerType = state.trigger_type;
+    let effTriggerConfig = { ...(state.trigger_config || {}) };
+    let effEntryId =
+      state.entry_node_id || triggerNode?.node_key || state.nodes[0]?.node_key || null;
+
+    if (triggerNode) {
+      const tc = (triggerNode.config || {}) as Record<string, any>;
+      if (tc.starting_step === "ai_intent" || tc.intent_name) {
+        effTriggerType = "ai_intent";
+        effTriggerConfig = { ...effTriggerConfig, ...tc, starting_step: "ai_intent" };
+      } else if (tc.starting_step === "keyword" || tc.starting_step === "contact_from_ad") {
+        effTriggerType = "keyword";
+        effTriggerConfig = {
+          ...effTriggerConfig,
+          ...tc,
+          keywords: tc.keywords || effTriggerConfig.keywords || [],
+        };
+      } else if (tc.starting_step === "new_contact") {
+        effTriggerType = "first_inbound_message";
+        effTriggerConfig = { ...effTriggerConfig, ...tc };
+      }
+    }
+
+    return validateFlowForActivation(
+      {
+        name: state.name,
+        trigger_type: effTriggerType,
+        trigger_config: effTriggerConfig,
+        entry_node_id: effEntryId,
+      },
+      state.nodes,
+    );
+  }, [state]);
   const canActivate = useMemo(
     () => issues.every((i) => i.severity !== "error"),
     [issues],
@@ -521,6 +625,7 @@ export function FlowEditorProvider({
           description: state.description || null,
           trigger_type: state.trigger_type,
           trigger_config: state.trigger_config,
+          channels: state.channels || ["whatsapp", "instagram", "facebook"],
           entry_node_id: state.entry_node_id,
           nodes: state.nodes,
         }),
@@ -719,6 +824,119 @@ export function FlowEditorProvider({
     [setState],
   );
 
+  const removeNodes = useCallback(
+    (keys: string[]) => {
+      if (keys.length === 0) return;
+      const keySet = new Set(keys);
+      setState((s) => {
+        let remainingNodes = s.nodes.filter((n) => !keySet.has(n.node_key));
+        for (const k of keys) {
+          remainingNodes = unlinkNodeReferences(remainingNodes, k);
+        }
+        const nextEntry =
+          s.entry_node_id && keySet.has(s.entry_node_id)
+            ? (remainingNodes.find((n) => n.node_type === "trigger")?.node_key ?? remainingNodes[0]?.node_key ?? null)
+            : s.entry_node_id;
+        return {
+          ...s,
+          nodes: remainingNodes,
+          entry_node_id: nextEntry,
+        };
+      });
+    },
+    [setState],
+  );
+
+  const duplicateNodes = useCallback(
+    (keys: string[]): string[] => {
+      if (keys.length === 0) return [];
+      const current = latestNodesRef.current;
+      const keySet = new Set(keys);
+      const originals = current.filter((n) => keySet.has(n.node_key) && n.node_type !== "trigger");
+      if (originals.length === 0) return [];
+
+      // Map old node_key -> new node_key so internal edges within a multi-node
+      // selection stay connected to their cloned counterparts.
+      const workingList = [...current];
+      const keyMap = new Map<string, string>();
+      for (const orig of originals) {
+        const base = slugify(NODE_META[orig.node_type]?.slugSeed || orig.node_type, orig.node_type);
+        const newKey = uniqueNodeKey(base, workingList);
+        keyMap.set(orig.node_key, newKey);
+        workingList.push({ ...orig, node_key: newKey });
+      }
+
+      const remapTarget = (val: unknown): string => {
+        if (typeof val !== "string" || !val) return "";
+        if (keyMap.has(val)) return keyMap.get(val)!;
+        // When duplicating a single node, clear outgoing edges so it doesn't
+        // unexpectedly hijack existing branches; when duplicating a group, clear
+        // external edges outside the selection.
+        return "";
+      };
+
+      const EDGE_KEYS = [
+        "next_node_key",
+        "true_next",
+        "false_next",
+        "found_next",
+        "not_found_next",
+        "failure_next",
+        "success_next",
+        "cancel_next",
+        "fallback_next",
+        "fallback_node_key",
+        "missing_fields_next",
+        "conflict_next",
+      ];
+
+      const clones: BuilderNode[] = originals.map((orig) => {
+        const clonedConfig = JSON.parse(JSON.stringify(orig.config || {})) as Record<string, unknown>;
+        for (const ek of EDGE_KEYS) {
+          if (ek in clonedConfig) {
+            clonedConfig[ek] = remapTarget(clonedConfig[ek]);
+          }
+        }
+        if (Array.isArray(clonedConfig.buttons)) {
+          clonedConfig.buttons = clonedConfig.buttons.map((b: any) => ({
+            ...b,
+            next_node_key: remapTarget(b?.next_node_key),
+          }));
+        }
+        if (Array.isArray(clonedConfig.sections)) {
+          clonedConfig.sections = clonedConfig.sections.map((sec: any) => ({
+            ...sec,
+            rows: Array.isArray(sec?.rows)
+              ? sec.rows.map((r: any) => ({ ...r, next_node_key: remapTarget(r?.next_node_key) }))
+              : [],
+          }));
+        }
+        if (Array.isArray(clonedConfig.branches)) {
+          clonedConfig.branches = clonedConfig.branches.map((br: any) => ({
+            ...br,
+            next_node_key: remapTarget(br?.next_node_key),
+          }));
+        }
+
+        return {
+          node_key: keyMap.get(orig.node_key)!,
+          node_type: orig.node_type,
+          config: clonedConfig,
+          position_x: (orig.position_x ?? 0) + 48,
+          position_y: (orig.position_y ?? 0) + 48,
+        };
+      });
+
+      latestNodesRef.current = [...current, ...clones];
+      setState((s) => ({
+        ...s,
+        nodes: [...s.nodes, ...clones],
+      }));
+      return clones.map((c) => c.node_key);
+    },
+    [setState],
+  );
+
 const value = useMemo<FlowEditorContextValue>(
     () => ({
       flow: initialFlow,
@@ -730,11 +948,13 @@ const value = useMemo<FlowEditorContextValue>(
       issues,
       canActivate,
       addNode,
+      duplicateNodes,
       updateNode,
       updateNodeConfig,
       updateNodePosition,
       updateNodePositions,
       removeNode,
+      removeNodes,
       arrangeNodes,
       save,
       setStatus,
@@ -752,11 +972,13 @@ const value = useMemo<FlowEditorContextValue>(
       issues,
       canActivate,
       addNode,
+      duplicateNodes,
       updateNode,
       updateNodeConfig,
       updateNodePosition,
       updateNodePositions,
       removeNode,
+      removeNodes,
       arrangeNodes,
       save,
       setStatus,

@@ -9,6 +9,7 @@ import {
   Position,
   ReactFlow,
   ReactFlowProvider,
+  SelectionMode,
   useReactFlow,
   type Connection,
   type Node as RfNode,
@@ -43,6 +44,9 @@ import {
   Globe,
   Flag,
   CheckCircle2,
+  Copy,
+  Hand,
+  MousePointer2,
 } from 'lucide-react';
 
 import { useTranslations } from 'next-intl';
@@ -76,6 +80,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useFlowEditor } from './flow-editor-state';
 import { NodeConfigForm } from './forms/node-config-form';
+import { ChannelIcon } from '@/components/channels/channel-badge';
 
 // React-Flow node `data` payload — the bits our custom renderer needs.
 interface NodeData extends Record<string, unknown> {
@@ -85,10 +90,11 @@ interface NodeData extends Record<string, unknown> {
    *  ~1.6s. Drives a CSS animation, doesn't change layout. */
   isFlashed: boolean;
   onDeleteNode?: (key: string) => void;
+  onDuplicateNode?: (key: string) => void;
   onTestNode?: (node: BuilderNode) => void;
   onUpdateNodeConfig?: (key: string, patch: Record<string, unknown>) => void;
   onUpdateTrigger?: (
-    triggerType: 'keyword' | 'first_inbound_message' | 'manual',
+    triggerType: 'keyword' | 'first_inbound_message' | 'manual' | 'ai_intent',
     triggerConfig: Record<string, unknown>,
   ) => void;
 }
@@ -217,10 +223,16 @@ function NodeBodyVisual({ node }: { node: BuilderNode }) {
 
   switch (node.node_type) {
     case 'send_message': {
-      const text = (cfg.text as string) || '';
+      const isPrompt = cfg.text_mode === 'prompt' && cfg.prompt;
+      const text = isPrompt ? `✨ Prompt: ${cfg.prompt}` : ((cfg.text as string) || '');
       return (
         <>
           {renderHeader()}
+          {isPrompt && (
+            <span className="text-[10px] text-purple-600 font-semibold flex items-center gap-1">
+              <Sparkles className="h-3 w-3" /> AI Generated
+            </span>
+          )}
           <BodyText lines={4}>{text || <Placeholder>Empty message text…</Placeholder>}</BodyText>
         </>
       );
@@ -304,62 +316,157 @@ function NodeBodyVisual({ node }: { node: BuilderNode }) {
     }
 
     case 'send_carousel': {
-      const body = (cfg.body_text as string) || '';
-      const cards = Array.isArray(cfg.cards) ? (cfg.cards as unknown[]) : [];
+      const body = (cfg.text as string) || (cfg.body_text as string) || '';
+      const cards = Array.isArray(cfg.cards)
+        ? (cfg.cards as Array<{
+            title?: string;
+            body_text?: string;
+            buttons?: Array<{ title?: string }>;
+          }>)
+        : [];
       return (
-        <>
+        <div className="space-y-1.5">
           {body && <BodyText lines={2}>{body}</BodyText>}
           <IconLine icon={GalleryHorizontalEnd}>
             {cards.length} {cards.length === 1 ? 'card' : 'cards'}
           </IconLine>
-        </>
+          {cards.length > 0 && (
+            <div className="space-y-1 pt-0.5">
+              {cards.slice(0, 3).map((card, cIdx) => {
+                const titleLine =
+                  card.title?.trim() ||
+                  (card.body_text || '')
+                    .split(/\r?\n/)
+                    .map((l) => l.trim())
+                    .find(Boolean) ||
+                  `Card ${cIdx + 1}`;
+                const btnTitles = (card.buttons || [])
+                  .map((b) => b.title?.trim())
+                  .filter(Boolean);
+                return (
+                  <div
+                    key={cIdx}
+                    className="rounded-md border border-slate-200/80 bg-slate-50/70 px-2 py-1 text-[10px]"
+                  >
+                    <p className="font-semibold text-slate-800 truncate">{titleLine}</p>
+                    {btnTitles.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-0.5">
+                        {btnTitles.map((bt, bIdx) => (
+                          <span
+                            key={bIdx}
+                            className="rounded bg-white border border-slate-200 px-1 py-0.2 text-[9px] text-slate-600"
+                          >
+                            {bt}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              {cards.length > 3 && (
+                <p className="text-[10px] text-slate-400">+{cards.length - 3} more cards</p>
+              )}
+            </div>
+          )}
+        </div>
       );
     }
 
     case 'send_buttons': {
       // Button rows render below the body as handle slots.
-      const text = (cfg.text as string) || '';
+      const isPrompt = cfg.text_mode === 'prompt' && cfg.prompt;
+      const text = isPrompt
+        ? `✨ Prompt: ${cfg.prompt}`
+        : ((cfg.text as string) || (cfg.body_text as string) || '');
+      const footer = (cfg.footer_text as string) || '';
       return (
         <>
           {renderHeader()}
+          {isPrompt && (
+            <span className="text-[10px] text-purple-600 font-semibold flex items-center gap-1">
+              <Sparkles className="h-3 w-3" /> AI Generated
+            </span>
+          )}
           <BodyText>{text || <Placeholder>Select an option below</Placeholder>}</BodyText>
+          {footer && (
+            <p className="text-[10px] text-slate-400 italic truncate">{footer}</p>
+          )}
         </>
       );
     }
 
     case 'send_list': {
-      const body = (cfg.body_text as string) || '';
+      const body = (cfg.text as string) || (cfg.body_text as string) || '';
       const label = (cfg.button_label as string) || 'View options';
+      const sections = Array.isArray(cfg.sections)
+        ? (cfg.sections as Array<{ title?: string; rows?: Array<{ title?: string }> }>)
+        : [];
+      const rowTitles = sections.flatMap((s) => (s.rows || []).map((r) => r.title).filter(Boolean));
       return (
         <>
           {renderHeader()}
           <BodyText>{body || <Placeholder>Select from list</Placeholder>}</BodyText>
-          <IconLine icon={ListChecks}>{label}</IconLine>
+          <IconLine icon={ListChecks}>
+            {label} ({rowTitles.length} {rowTitles.length === 1 ? 'option' : 'options'})
+          </IconLine>
+          {rowTitles.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-0.5">
+              {rowTitles.slice(0, 4).map((rt, idx) => (
+                <Chip key={idx}>{rt}</Chip>
+              ))}
+              {rowTitles.length > 4 && <Chip>+{rowTitles.length - 4}</Chip>}
+            </div>
+          )}
         </>
       );
     }
 
-    case 'collect_input': {
-      const prompt = (cfg.prompt_text as string) || '';
-      const varKey = (cfg.var_key as string) || 'input';
+    case 'collect_input':
+    case 'input_flow': {
+      const isPrompt = cfg.text_mode === 'prompt' && cfg.prompt;
+      const prompt = isPrompt
+        ? `✨ Prompt: ${cfg.prompt}`
+        : ((cfg.prompt_text as string) || (cfg.text as string) || (cfg.prompt as string) || (cfg.message as string) || '');
+      const varKey = (cfg.var_key as string) || (cfg.variable_name as string) || (cfg.variable as string) || 'input';
+      const validation = (cfg.validation as string) || (cfg.input_type as string) || 'any';
+      const contextBehavior =
+        (cfg.context_behavior as string) || (cfg.skip_if_known === false ? 'ask_always' : 'skip_if_known');
+      const contextLabel =
+        contextBehavior === 'ask_always'
+          ? 'Always ask'
+          : contextBehavior === 'confirm_if_known'
+            ? 'Confirm if known'
+            : 'Skip if known';
       return (
         <>
-          <BodyText>{prompt || <Placeholder>Please enter your response…</Placeholder>}</BodyText>
-          <Chip>&#123;&#123;{varKey}&#125;&#125;</Chip>
+          {isPrompt && (
+            <span className="text-[10px] text-purple-600 font-semibold flex items-center gap-1">
+              <Sparkles className="h-3 w-3" /> AI Prompt Question
+            </span>
+          )}
+          <BodyText lines={3}>{prompt || <Placeholder>Please enter your response…</Placeholder>}</BodyText>
+          <div className="flex flex-wrap items-center gap-1 pt-0.5">
+            <Chip>&#123;&#123;vars.{varKey}&#125;&#125;</Chip>
+            {validation !== 'any' && <Chip>{validation}</Chip>}
+            <span className="rounded bg-amber-50 border border-amber-200/70 px-1.5 py-0.5 text-[9px] font-medium text-amber-700">
+              {contextLabel}
+            </span>
+          </div>
         </>
       );
     }
 
     case 'condition': {
-      const key = (cfg.subject_key as string) || 'var';
+      const key = (cfg.subject_key as string) || (cfg.variable_name as string) || (cfg.variable as string) || (cfg.var_key as string) || 'var';
       const op = (cfg.operator as string) || 'equals';
-      const val = (cfg.value as string) ?? '';
+      const val = (cfg.value !== undefined ? cfg.value : cfg.compare_value) ?? '';
       return (
         <p className="text-slate-800 font-mono text-[11px] leading-relaxed">
           <span className="text-slate-500">if </span>
           &#123;&#123;{key}&#125;&#125;{' '}
           <span className="text-slate-500">{op}</span>
-          {val && <> &quot;{val}&quot;</>}
+          {val !== '' && <> &quot;{val}&quot;</>}
         </p>
       );
     }
@@ -395,12 +502,135 @@ function NodeBodyVisual({ node }: { node: BuilderNode }) {
       );
     }
 
+    case 'ai_message': {
+      const mode = (cfg.mode as string) || 'generated';
+      const prompt = (cfg.prompt as string) || '';
+      const staticText = (cfg.static_text as string) || '';
+      const fallback = (cfg.fallback_text as string) || '';
+      return (
+        <>
+          <IconLine icon={Sparkles}>
+            {mode === 'generated' ? 'Context-Aware AI Generation' : 'Static AI Fallback'}
+          </IconLine>
+          {mode === 'generated' ? (
+            prompt ? (
+              <BodyText lines={3}>{prompt}</BodyText>
+            ) : (
+              <Placeholder>No prompt specified…</Placeholder>
+            )
+          ) : (
+            <BodyText lines={2}>{staticText || <Placeholder>No text…</Placeholder>}</BodyText>
+          )}
+          {fallback && (
+            <p className="text-[10px] text-slate-400 truncate">Fallback: {fallback}</p>
+          )}
+        </>
+      );
+    }
+
+    case 'ai_extract': {
+      const fields = Array.isArray(cfg.fields) ? (cfg.fields as Array<{ name: string; type?: string; required?: boolean }>) : [];
+      const instructions = (cfg.extraction_instructions as string) || '';
+      return (
+        <div className="space-y-1.5">
+          {instructions && <BodyText lines={2}>{instructions}</BodyText>}
+          <div className="flex flex-wrap gap-1 pt-1">
+            {fields.map((f, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-1 rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-700 dark:text-slate-300"
+              >
+                <span>{f.name}</span>
+                {f.required !== false && <span className="text-amber-500 font-bold">*</span>}
+              </span>
+            ))}
+            {fields.length === 0 && <Placeholder>No fields configured</Placeholder>}
+          </div>
+        </div>
+      );
+    }
+
+    case 'ai_decision': {
+      const prompt = (cfg.prompt as string) || (cfg.decision_prompt as string) || (cfg.instruction as string) || '';
+      const branches = Array.isArray(cfg.branches) ? cfg.branches : [];
+      return (
+        <>
+          <IconLine icon={Sparkles}>Semantic Decision Router</IconLine>
+          {prompt ? (
+            <BodyText lines={3}>{prompt}</BodyText>
+          ) : (
+            <Placeholder>Describe classification criteria…</Placeholder>
+          )}
+          {branches.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1">
+              {branches.map((b: any, bIdx: number) => {
+                const label = b.label || b.description || b.name || b.branch_key || b.key || `Branch ${bIdx + 1}`;
+                return (
+                  <span
+                    key={bIdx}
+                    className="inline-flex items-center rounded bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/50 px-1.5 py-0.5 text-[9px] font-medium text-purple-700 dark:text-purple-300"
+                  >
+                    {label}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+        </>
+      );
+    }
+
+    case 'ai_summarize': {
+      const targetVar = (cfg.target_var as string) || 'summary';
+      const focus = (cfg.focus as string) || 'all';
+      return (
+        <>
+          <IconLine icon={FileText}>Focus: {focus}</IconLine>
+          <Chip>&#123;&#123;vars.{targetVar}&#125;&#125;</Chip>
+        </>
+      );
+    }
+
     case 'send_email': {
       const subject = (cfg.subject as string) || '';
+      const toEmail = (cfg.to_email as string) || '';
       return (
-        <IconLine icon={Mail}>
-          {subject ? `Subject: ${subject}` : 'Configure email'}
-        </IconLine>
+        <div className="space-y-1">
+          <IconLine icon={Mail}>
+            {subject ? `Subject: ${subject}` : 'Configure email'}
+          </IconLine>
+          {toEmail && <Chip>To: {toEmail}</Chip>}
+        </div>
+      );
+    }
+
+    case 'trigger_flow': {
+      const target =
+        (cfg.target_flow_name as string) ||
+        (cfg.target_flow_id as string) ||
+        '';
+      const passVars = (cfg.pass_vars as Record<string, string>) || {};
+      const entries = Object.entries(passVars);
+      return (
+        <div className="space-y-1.5">
+          <IconLine icon={Zap}>
+            {target ? `→ ${target}` : 'Select target flow…'}
+          </IconLine>
+          {entries.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {entries.slice(0, 3).map(([k, v], i) => (
+                <Chip key={i}>
+                  {k}={v}
+                </Chip>
+              ))}
+            </div>
+          )}
+          {Boolean(cfg.pass_all_vars) && (
+            <span className="text-[10px] text-purple-600 font-medium block">
+              Forwards all flow variables
+            </span>
+          )}
+        </div>
       );
     }
 
@@ -448,22 +678,18 @@ function NodeBodyVisual({ node }: { node: BuilderNode }) {
     case 'whatsapp_payment': {
       const amt = cfg.amount ?? 0;
       const curr = (cfg.currency as string) || 'INR';
+      const isWait = Boolean(cfg.wait_for_payment);
       return (
-        <IconLine icon={CreditCard}>
-          Request {amt} {curr}
-        </IconLine>
-      );
-    }
-
-    case 'collect_input':
-    case 'input_flow': {
-      const p = (cfg.prompt_text as string) || '';
-      const v = (cfg.var_key as string) || 'val';
-      return (
-        <>
-          <BodyText lines={2}>{p || 'Prompt customer'}</BodyText>
-          <Chip>&#123;&#123;vars.{v}&#125;&#125;</Chip>
-        </>
+        <div className="space-y-1">
+          <IconLine icon={CreditCard}>
+            Request {amt} {curr}
+          </IconLine>
+          {isWait && (
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block">
+              ⏳ Waits for payment webhook
+            </span>
+          )}
+        </div>
       );
     }
 
@@ -538,13 +764,15 @@ function TriggerNodeCard({
   onDeleteNode?: (key: string) => void;
   onUpdateNodeConfig?: (key: string, patch: Record<string, unknown>) => void;
   onUpdateTrigger?: (
-    triggerType: 'keyword' | 'first_inbound_message' | 'manual',
+    triggerType: 'keyword' | 'first_inbound_message' | 'manual' | 'ai_intent',
     triggerConfig: Record<string, unknown>,
   ) => void;
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { state, setState } = useFlowEditor();
+  const currentChannels = state.channels || ['whatsapp', 'instagram', 'facebook'];
   const cfg = (node.config ?? {}) as Record<string, any>;
-  const startingStep = cfg.starting_step || 'new_contact';
+  const startingStep = cfg.starting_step || (state.trigger_type === 'ai_intent' ? 'ai_intent' : 'new_contact');
   const keywordsList: string[] = Array.isArray(cfg.keywords) ? cfg.keywords : [];
   const [keywordText, setKeywordText] = useState(() => keywordsList.join(', '));
 
@@ -552,19 +780,34 @@ function TriggerNodeCard({
     setKeywordText(keywordsList.join(', '));
   }, [cfg.keywords]);
 
-  const selectStartingStep = (step: 'new_contact' | 'keyword' | 'contact_from_ad') => {
+  const selectStartingStep = (step: 'new_contact' | 'keyword' | 'contact_from_ad' | 'ai_intent') => {
     setDropdownOpen(false);
     if (step === 'new_contact') {
       onUpdateNodeConfig?.(node.node_key, { starting_step: 'new_contact' });
       onUpdateTrigger?.('first_inbound_message', {});
+      setState((s) => ({ ...s, trigger_type: 'first_inbound_message', trigger_config: {} }));
     } else if (step === 'keyword') {
       const parsed = keywordText ? keywordText.split(',').map((s) => s.trim()).filter(Boolean) : keywordsList;
       onUpdateNodeConfig?.(node.node_key, { starting_step: 'keyword', keywords: parsed });
       onUpdateTrigger?.('keyword', { keywords: parsed });
+      setState((s) => ({ ...s, trigger_type: 'keyword', trigger_config: { keywords: parsed } }));
     } else if (step === 'contact_from_ad') {
       const parsed = keywordText ? keywordText.split(',').map((s) => s.trim()).filter(Boolean) : keywordsList;
       onUpdateNodeConfig?.(node.node_key, { starting_step: 'contact_from_ad', keywords: parsed });
       onUpdateTrigger?.('keyword', { ad: true, keywords: parsed });
+      setState((s) => ({ ...s, trigger_type: 'keyword', trigger_config: { ad: true, keywords: parsed } }));
+    } else if (step === 'ai_intent') {
+      const intentConfig = {
+        intent_name: cfg.intent_name || (state.trigger_config?.intent_name as string) || '',
+        intent_description: cfg.intent_description || (state.trigger_config?.intent_description as string) || '',
+        positive_examples: cfg.positive_examples || (state.trigger_config?.positive_examples as string[]) || [],
+        negative_examples: cfg.negative_examples || (state.trigger_config?.negative_examples as string[]) || [],
+        confidence_threshold: typeof cfg.confidence_threshold === 'number' ? cfg.confidence_threshold : 0.75,
+        priority: typeof cfg.priority === 'number' ? cfg.priority : 0,
+      };
+      onUpdateNodeConfig?.(node.node_key, { starting_step: 'ai_intent', ...intentConfig });
+      onUpdateTrigger?.('ai_intent', intentConfig);
+      setState((s) => ({ ...s, trigger_type: 'ai_intent', trigger_config: intentConfig }));
     }
   };
 
@@ -582,7 +825,9 @@ function TriggerNodeCard({
       ? 'New contact'
       : startingStep === 'contact_from_ad'
         ? 'Contact from Ad'
-        : 'Text contains specific keywords';
+        : startingStep === 'ai_intent'
+          ? 'AI Intent — Natural Language'
+          : 'Text contains specific keywords';
 
   return (
     <div
@@ -684,6 +929,30 @@ function TriggerNodeCard({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  selectStartingStep('ai_intent');
+                }}
+                className={cn(
+                  'flex w-full items-center gap-2.5 px-3 py-2 text-xs text-left transition-colors',
+                  startingStep === 'ai_intent'
+                    ? 'bg-[#fef9c3] text-amber-950 font-medium'
+                    : 'text-slate-700 hover:bg-slate-50'
+                )}
+              >
+                {startingStep === 'ai_intent' ? (
+                  <Check className="h-3.5 w-3.5 text-amber-700 shrink-0 stroke-[2.5]" />
+                ) : (
+                  <span className="w-3.5 shrink-0" />
+                )}
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Sparkles className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+                  <span>AI Intent — Natural Language</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
                   selectStartingStep('contact_from_ad');
                 }}
                 className={cn(
@@ -721,6 +990,110 @@ function TriggerNodeCard({
             />
           </div>
         )}
+
+        {/* AI Intent input right inside the Trigger node */}
+        {startingStep === 'ai_intent' && (
+          <div className="space-y-2 pt-1.5 border-t border-slate-100">
+            <div className="space-y-1">
+              <span className="text-[11px] font-semibold text-slate-700">Intent Name</span>
+              <input
+                type="text"
+                value={cfg.intent_name || (state.trigger_config?.intent_name as string) || ''}
+                onChange={(e) => {
+                  const val = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+                  const patch = { intent_name: val };
+                  onUpdateNodeConfig?.(node.node_key, patch);
+                  onUpdateTrigger?.('ai_intent', { ...state.trigger_config, ...patch });
+                  setState((s) => ({ ...s, trigger_type: 'ai_intent', trigger_config: { ...s.trigger_config, ...patch } }));
+                }}
+                onClick={(e) => e.stopPropagation()}
+                placeholder="e.g. appointment_booking"
+                className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 shadow-2xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="text-[11px] font-semibold text-slate-700">Description</span>
+              <textarea
+                value={cfg.intent_description || (state.trigger_config?.intent_description as string) || ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const patch = { intent_description: val };
+                  onUpdateNodeConfig?.(node.node_key, patch);
+                  onUpdateTrigger?.('ai_intent', { ...state.trigger_config, ...patch });
+                  setState((s) => ({ ...s, trigger_type: 'ai_intent', trigger_config: { ...s.trigger_config, ...patch } }));
+                }}
+                onClick={(e) => e.stopPropagation()}
+                placeholder="What user intent triggers this flow..."
+                rows={2}
+                className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 placeholder:text-slate-400 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 shadow-2xs resize-none"
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="text-[11px] font-semibold text-slate-700">Positive Examples</span>
+              <input
+                type="text"
+                value={
+                  Array.isArray(cfg.positive_examples)
+                    ? cfg.positive_examples.join(', ')
+                    : Array.isArray(state.trigger_config?.positive_examples)
+                      ? (state.trigger_config.positive_examples as string[]).join(', ')
+                      : ''
+                }
+                onChange={(e) => {
+                  const list = e.target.value.split(',').map((s) => s.trim()).filter(Boolean);
+                  const patch = { positive_examples: list };
+                  onUpdateNodeConfig?.(node.node_key, patch);
+                  onUpdateTrigger?.('ai_intent', { ...state.trigger_config, ...patch });
+                  setState((s) => ({ ...s, trigger_type: 'ai_intent', trigger_config: { ...s.trigger_config, ...patch } }));
+                }}
+                onClick={(e) => e.stopPropagation()}
+                placeholder="e.g. book appointment, demo, hi"
+                className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 placeholder:text-slate-400 focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500 shadow-2xs"
+              />
+            </div>
+          </div>
+        )}
+        {/* Active Channels */}
+        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-slate-700">Active Channels</span>
+            <span className="text-[10px] text-slate-400">Trigger where</span>
+          </div>
+          <div className="flex items-center gap-1.5 pt-0.5">
+            {[
+              { id: 'whatsapp', label: 'WhatsApp', badge: 'WA', color: 'text-emerald-700 bg-emerald-50 border-emerald-300' },
+              { id: 'instagram', label: 'Instagram', badge: 'IG', color: 'text-pink-700 bg-pink-50 border-pink-300' },
+              { id: 'facebook', label: 'Messenger', badge: 'FB', color: 'text-blue-700 bg-blue-50 border-blue-300' },
+            ].map(({ id, label, badge, color }) => {
+              const isChecked = currentChannels.includes(id as any);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const updated = isChecked
+                      ? currentChannels.filter((c) => c !== id)
+                      : [...currentChannels, id];
+                    if (updated.length > 0) {
+                      setState((s) => ({ ...s, channels: updated as any }));
+                    }
+                  }}
+                  className={cn(
+                    'flex-1 flex items-center justify-center gap-1.5 py-1 px-1 rounded-md border text-[11px] font-medium transition-all shadow-2xs',
+                    isChecked
+                      ? cn(color, 'font-semibold ring-1 ring-current/20')
+                      : 'border-slate-200 bg-slate-50/50 text-slate-400 hover:border-slate-300 hover:text-slate-600'
+                  )}
+                  title={`Toggle ${label} trigger`}
+                >
+                  <ChannelIcon channel={id as any} className="size-3 shrink-0" />
+                  <span>{badge}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Outgoing Handle */}
@@ -741,6 +1114,7 @@ function FlowNodeCard({ data, selected }: NodeProps) {
     isEntry,
     isFlashed,
     onDeleteNode,
+    onDuplicateNode,
     onTestNode,
     onUpdateNodeConfig,
     onUpdateTrigger,
@@ -828,6 +1202,17 @@ function FlowNodeCard({ data, selected }: NodeProps) {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              onDuplicateNode?.(node.node_key);
+            }}
+            className="text-slate-400 hover:bg-slate-100 hover:text-slate-800 rounded p-1 transition-colors"
+            title="Duplicate node"
+          >
+            <Copy className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
               onDeleteNode?.(node.node_key);
             }}
             className="text-slate-400 rounded p-1 transition-colors hover:bg-red-50 hover:text-red-600"
@@ -841,13 +1226,13 @@ function FlowNodeCard({ data, selected }: NodeProps) {
       {/* Body */}
       {body && <div className="flex flex-col gap-1.5 px-3 pb-3 text-slate-600">{body}</div>}
 
-      {/* Per-branch rows (buttons, condition, list rows, carousel) —
+      {/* Per-branch rows (buttons, condition, list rows, carousel, ai_decision) —
           each row owns the source handle for its slot. */}
       {isMultiSlot && (
         <div className="border-slate-100 divide-slate-100 divide-y border-t bg-slate-50/50 rounded-b-xl">
-          {slots.map((slot) => (
+          {slots.map((slot, sIdx) => (
             <div
-              key={slot.id}
+              key={`${slot.id || 'slot'}_${sIdx}`}
               className={cn(
                 'relative flex items-center px-3 py-1.5 text-[11px]',
                 node.node_type === 'send_buttons'
@@ -898,15 +1283,35 @@ const NODE_TYPES = { flow: FlowNodeCard };
  * (notably, the pan-to-flash effect). The split is required because
  * useReactFlow() must be called inside a ReactFlowProvider.
  */
-export function FlowCanvas({ onTestNode }: { onTestNode?: (node: BuilderNode) => void }) {
+export function FlowCanvas({
+  onTestNode,
+  selectedNodeKey,
+  onSelectNodeKey,
+}: {
+  onTestNode?: (node: BuilderNode) => void;
+  selectedNodeKey?: string | null;
+  onSelectNodeKey?: (key: string | null) => void;
+}) {
   return (
     <ReactFlowProvider>
-      <FlowCanvasInner onTestNode={onTestNode} />
+      <FlowCanvasInner
+        onTestNode={onTestNode}
+        selectedNodeKey={selectedNodeKey}
+        onSelectNodeKey={onSelectNodeKey}
+      />
     </ReactFlowProvider>
   );
 }
 
-function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => void }) {
+function FlowCanvasInner({
+  onTestNode,
+  selectedNodeKey: controlledSelectedKey,
+  onSelectNodeKey,
+}: {
+  onTestNode?: (node: BuilderNode) => void;
+  selectedNodeKey?: string | null;
+  onSelectNodeKey?: (key: string | null) => void;
+}) {
   const t = useTranslations('Flows.builder');
   const {
     state,
@@ -915,6 +1320,8 @@ function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => v
     updateNodePosition,
     updateNodePositions,
     removeNode,
+    removeNodes,
+    duplicateNodes,
     addNode,
     arrangeNodes,
     flashKey,
@@ -923,13 +1330,36 @@ function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => v
   const builderNodes = state.nodes;
   const entryNodeId = state.entry_node_id;
 
-  // Side-panel state — which node's form is open. Canvas-only UI; the
-  // list view's analogue is the per-card expanded set in
-  // flow-builder.tsx.
-  const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
+  // Side-panel state — which node's form is open (controlled by shell when provided).
+  const [internalSelectedKey, setInternalSelectedKey] = useState<string | null>(null);
+  const selectedNodeKey =
+    controlledSelectedKey !== undefined ? controlledSelectedKey : internalSelectedKey;
+  const setSelectedNodeKey = useCallback(
+    (key: string | null) => {
+      if (onSelectNodeKey) {
+        onSelectNodeKey(key);
+      } else {
+        setInternalSelectedKey(key);
+      }
+    },
+    [onSelectNodeKey],
+  );
   // Tracks whether a drag from the Node Library is currently hovering
   // over the canvas so we can render a drop affordance.
   const [isDragOver, setIsDragOver] = useState(false);
+  // Canvas interaction mode: false = Pan (Shift+drag to box-select), true = Select Area
+  const [selectAreaMode, setSelectAreaMode] = useState(false);
+  const [selectedNodeKeys, setSelectedNodeKeys] = useState<string[]>([]);
+
+  const handleSelectionChange = useCallback(({ nodes: sel }: { nodes: RfNode[] }) => {
+    const next = sel.map((n) => n.id);
+    setSelectedNodeKeys((prev) => {
+      if (prev.length === next.length && prev.every((id, i) => id === next[i])) {
+        return prev;
+      }
+      return next;
+    });
+  }, []);
   const selectedNode = useMemo(
     () =>
       selectedNodeKey
@@ -984,11 +1414,15 @@ function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => v
           isEntry: n.node_key === entryNodeId,
           isFlashed: n.node_key === flashKey,
           onDeleteNode: (key: string) => removeNode(key),
+          onDuplicateNode: (key: string) => {
+            const [clonedKey] = duplicateNodes([key]);
+            if (clonedKey) setSelectedNodeKeys([clonedKey]);
+          },
           onTestNode: (node: BuilderNode) => onTestNode?.(node),
           onUpdateNodeConfig: (key: string, patch: Record<string, unknown>) =>
             updateNodeConfig(key, patch),
           onUpdateTrigger: (
-            type: 'keyword' | 'first_inbound_message' | 'manual',
+            type: 'keyword' | 'first_inbound_message' | 'manual' | 'ai_intent',
             config: Record<string, unknown>,
           ) => {
             setState((prev) => ({
@@ -1008,6 +1442,7 @@ function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => v
     flashKey,
     autoLayoutPositions,
     removeNode,
+    duplicateNodes,
     onTestNode,
     updateNodeConfig,
     setState,
@@ -1216,7 +1651,53 @@ function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => v
     if (!selectedNodeKey) return;
     removeNode(selectedNodeKey);
     setSelectedNodeKey(null);
-  }, [selectedNodeKey, removeNode]);
+  }, [selectedNodeKey, removeNode, setSelectedNodeKey]);
+
+  const handleDuplicateSelected = useCallback(() => {
+    if (!selectedNodeKey) return;
+    const [clonedKey] = duplicateNodes([selectedNodeKey]);
+    if (clonedKey) {
+      setSelectedNodeKey(clonedKey);
+      setSelectedNodeKeys([clonedKey]);
+    }
+  }, [selectedNodeKey, duplicateNodes, setSelectedNodeKey]);
+
+  const handleBulkDuplicate = useCallback(() => {
+    if (selectedNodeKeys.length === 0) return;
+    const clonedKeys = duplicateNodes(selectedNodeKeys);
+    if (clonedKeys.length > 0) {
+      setSelectedNodeKeys(clonedKeys);
+    }
+  }, [selectedNodeKeys, duplicateNodes]);
+
+  const handleBulkDelete = useCallback(() => {
+    const deletable = selectedNodeKeys.filter((k) => {
+      const n = builderNodes.find((b) => b.node_key === k);
+      return n && n.node_type !== 'trigger' && n.node_type !== 'start';
+    });
+    if (deletable.length === 0) return;
+    removeNodes(deletable);
+    setSelectedNodeKeys([]);
+    if (selectedNodeKey && deletable.includes(selectedNodeKey)) {
+      setSelectedNodeKey(null);
+    }
+  }, [selectedNodeKeys, builderNodes, removeNodes, selectedNodeKey, setSelectedNodeKey]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
+        const targets = selectedNodeKeys.length > 0 ? selectedNodeKeys : selectedNodeKey ? [selectedNodeKey] : [];
+        if (targets.length === 0) return;
+        e.preventDefault();
+        const clonedKeys = duplicateNodes(targets);
+        if (clonedKeys.length > 0) setSelectedNodeKeys(clonedKeys);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedNodeKeys, selectedNodeKey, duplicateNodes]);
 
   const handleSetEntry = useCallback(() => {
     if (!selectedNodeKey) return;
@@ -1258,6 +1739,10 @@ function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => v
           onConnect={handleConnect}
           onNodesDelete={handleNodesDelete}
           onEdgesDelete={handleEdgesDelete}
+          onSelectionChange={handleSelectionChange}
+          selectionOnDrag={selectAreaMode}
+          panOnDrag={selectAreaMode ? [1, 2] : true}
+          selectionMode={SelectionMode.Partial}
           // Default is "Backspace" only — accept both so Mac users
           // hitting Delete (Fn+Backspace) get the same behavior.
           deleteKeyCode={['Backspace', 'Delete']}
@@ -1297,6 +1782,78 @@ function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => v
             className="!border-slate-200 !bg-white !rounded-xl !border !shadow-sm"
           />
         </ReactFlow>
+
+        {/* Top-left Canvas Mode Toggle: Pan vs Select Area */}
+        <div className="absolute top-3 left-3 z-20 flex items-center gap-1 rounded-xl border border-slate-200 bg-white/95 p-1 shadow-sm backdrop-blur">
+          <button
+            type="button"
+            onClick={() => setSelectAreaMode(false)}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors',
+              !selectAreaMode
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:bg-slate-100',
+            )}
+            title="Pan canvas (hold Shift + drag to select area)"
+          >
+            <Hand className="h-3.5 w-3.5" />
+            Pan
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectAreaMode(true)}
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors',
+              selectAreaMode
+                ? 'bg-purple-600 text-white'
+                : 'text-slate-600 hover:bg-slate-100',
+            )}
+            title="Drag to select multiple nodes"
+          >
+            <MousePointer2 className="h-3.5 w-3.5" />
+            Select Area
+          </button>
+        </div>
+
+        {/* Floating Selection Action Bar */}
+        {selectedNodeKeys.length > 0 && (
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur">
+            <span className="text-xs font-semibold text-slate-700 pr-1">
+              {selectedNodeKeys.length} node{selectedNodeKeys.length === 1 ? '' : 's'} selected
+            </span>
+            <div className="h-4 w-px bg-slate-200" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleBulkDuplicate}
+              className="h-7 px-2.5 text-xs text-slate-700 hover:bg-slate-100 gap-1.5"
+              title="Duplicate selected (Ctrl+D)"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Duplicate
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleBulkDelete}
+              className="h-7 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 gap-1.5"
+              title="Delete selected"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete
+            </Button>
+            <button
+              type="button"
+              onClick={() => setSelectedNodeKeys([])}
+              className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              title="Clear selection"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       <NodeEditPanel
@@ -1306,6 +1863,7 @@ function FlowCanvasInner({ onTestNode }: { onTestNode?: (node: BuilderNode) => v
         onClose={() => setSelectedNodeKey(null)}
         onUpdateConfig={onSelectedUpdateConfig}
         onDelete={handleDeleteSelected}
+        onDuplicate={handleDuplicateSelected}
         onSetEntry={handleSetEntry}
         t={t}
       />
@@ -1329,6 +1887,7 @@ function NodeEditPanel({
   onClose,
   onUpdateConfig,
   onDelete,
+  onDuplicate,
   onSetEntry,
   t,
 }: {
@@ -1338,20 +1897,26 @@ function NodeEditPanel({
   onClose: () => void;
   onUpdateConfig: (patch: Record<string, unknown>) => void;
   onDelete: () => void;
+  onDuplicate: () => void;
   onSetEntry: () => void;
   t: ReturnType<typeof useTranslations>;
 }) {
   if (!node) return null;
   const def = NODE_REGISTRY[node.node_type];
   return (
-    <aside className="w-[380px] lg:w-[420px] h-full border-l border-border bg-card text-card-foreground flex flex-col shrink-0 z-30 select-none shadow-xl transition-all relative">
-      <div className="h-14 border-b border-border bg-muted/40 px-5 flex items-center justify-between shrink-0">
+    <aside className="w-[400px] lg:w-[440px] h-full border-l border-border bg-card text-card-foreground flex flex-col shrink-0 z-30 select-none shadow-xl transition-all relative">
+      <div className="min-h-14 border-b border-border bg-muted/40 px-5 py-2.5 flex items-center justify-between shrink-0 gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <NodeIconChip type={node.node_type} size={32} iconSize={16} />
           <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-semibold text-foreground truncate">
-              {def?.label || t(`nodes.${node.node_type}.label`)}
-            </h4>
+            <div className="flex items-center gap-2">
+              <h4 className="text-xs font-semibold text-foreground truncate">
+                {def?.label || t(`nodes.${node.node_type}.label`)}
+              </h4>
+              <code className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground truncate max-w-[120px]">
+                {node.node_key}
+              </code>
+            </div>
             <p className="text-[11px] text-muted-foreground truncate">
               {def?.blurb || t(`nodes.${node.node_type}.blurb`)}
             </p>
@@ -1367,7 +1932,7 @@ function NodeEditPanel({
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-4 bg-card">
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 bg-background/40 [&_>_div]:rounded-xl [&_>_div]:border [&_>_div]:border-border/70 [&_>_div]:bg-card [&_>_div]:p-3.5 [&_>_div]:shadow-2xs">
         <NodeConfigForm
           node={node}
           allNodes={allNodes}
@@ -1385,15 +1950,26 @@ function NodeEditPanel({
           <span />
         )}
         {node.node_type !== 'start' && node.node_type !== 'trigger' && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={onDelete}
-            className="gap-1.5"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            Delete Node
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onDuplicate}
+              className="gap-1.5"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Duplicate
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={onDelete}
+              className="gap-1.5"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete Node
+            </Button>
+          </div>
         )}
       </div>
     </aside>
@@ -1414,12 +1990,16 @@ const ADD_NODE_TYPES: NodeType[] = [
   'send_list',
   'send_carousel',
   'send_message',
+  'ai_message',
   'send_media',
   'send_location',
   'send_contact',
   'request_address',
   'collect_input',
   'condition',
+  'ai_extract',
+  'ai_decision',
+  'ai_summarize',
   'set_tag',
   'handoff',
   'end',

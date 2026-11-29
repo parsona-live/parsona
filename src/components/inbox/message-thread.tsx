@@ -9,6 +9,7 @@ import { MessageThreadSkeleton } from "@/components/skeletons/page-skeletons";
 import { presenceLabel } from "@/lib/presence";
 import { cn } from "@/lib/utils";
 import type {
+  ChannelType,
   Conversation,
   Message,
   MessageReaction,
@@ -28,6 +29,9 @@ import {
   RefreshCw,
   PanelRightOpen,
   PanelRightClose,
+  MoreVertical,
+  Trash2,
+  Eraser,
 } from "lucide-react";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -62,6 +66,9 @@ import {
   templateNamesInMessages,
 } from "@/lib/whatsapp/template-message-view";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
+import { AvatarChannelBadge, ChannelIcon, ChannelPillBadge } from "@/components/channels/channel-badge";
+import { DeleteConversationDialog } from "./delete-conversation-dialog";
+import { ClearChatDialog } from "./clear-chat-dialog";
 import { resolveAssignmentResult } from "@/lib/inbox/assignment";
 import {
   businessReactionOn,
@@ -128,6 +135,8 @@ interface MessageThreadProps {
    */
   contactPanelOpen?: boolean;
   onToggleContactPanel?: () => void;
+  onDeleteConversation?: (conversationId: string, contactDeleted: boolean) => void;
+  onClearConversation?: (conversationId: string) => void;
 }
 
 function formatDateSeparator(dateStr: string, t: ReturnType<typeof useTranslations>): string {
@@ -155,8 +164,8 @@ function groupMessagesByDate(messages: Message[]) {
 }
 
 const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string }[] = [
-  { label: "Open", value: "open", color: "text-primary" },
-  { label: "Pending", value: "pending", color: "text-amber-400" },
+  { label: "Open", value: "open", color: "text-foreground" },
+  { label: "Pending", value: "pending", color: "text-amber-500" },
   { label: "Closed", value: "closed", color: "text-muted-foreground" },
 ];
 
@@ -171,6 +180,18 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
  */
 const DOODLE_BG_CLASSES =
   "bg-background bg-[url('/inbox-doodle.svg')] bg-repeat";
+
+function getThreadBackgroundClasses(channel?: ChannelType): string {
+  switch (channel) {
+    case "instagram":
+      return "bg-[#fafafa] dark:bg-[#000000]";
+    case "facebook":
+      return "bg-[#f0f2f5] dark:bg-[#18191a]";
+    case "whatsapp":
+    default:
+      return DOODLE_BG_CLASSES;
+  }
+}
 
 export function MessageThread({
   conversation,
@@ -187,6 +208,8 @@ export function MessageThread({
   onRefresh,
   contactPanelOpen,
   onToggleContactPanel,
+  onDeleteConversation,
+  onClearConversation,
 }: MessageThreadProps) {
   const t = useTranslations("Inbox.messageThread");
   const tTimer = useTranslations("Inbox.sessionTimer");
@@ -195,6 +218,8 @@ export function MessageThread({
   const { user } = useAuth();
   const { getPresence, getRow, now } = usePresence();
   const [loading, setLoading] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
   const [olderPages, setOlderPages] = useState<{
@@ -207,6 +232,10 @@ export function MessageThread({
   const [profilesVersion, setProfilesVersion] = useState(0);
   const [reactions, setReactions] = useState<MessageReaction[]>([]);
   const [sentTemplates, setSentTemplates] = useState<MessageTemplate[]>([]);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [contact?.avatar_url]);
   const sentTemplateNames = useMemo(
     () => templateNamesInMessages(messages).join("\n"),
     [messages],
@@ -293,20 +322,45 @@ export function MessageThread({
 
   // 24-hour session timer
   const sessionInfo = useMemo(() => {
-    if (!messages.length) return { expired: false, remaining: "" };
+    if (!messages.length) return { expired: false, remaining: "", shortRemaining: "" };
 
     // Find last customer message
     const lastCustomerMsg = [...messages]
       .reverse()
       .find((m) => m.sender_type === "customer");
 
-    if (!lastCustomerMsg) return { expired: true, remaining: tTimer("noCustomerMessages") };
+    if (!lastCustomerMsg) return { expired: true, remaining: tTimer("noCustomerMessages"), shortRemaining: "No messages" };
 
     const hoursSince = differenceInHours(new Date(), new Date(lastCustomerMsg.created_at));
+    const isSocialChannel = conversation?.channel === 'instagram' || conversation?.channel === 'facebook';
+
+    if (isSocialChannel) {
+      if (hoursSince < 24) {
+        const hoursLeft = 24 - hoursSince;
+        const remaining =
+          hoursLeft >= 1
+            ? `${Math.floor(hoursLeft)}h remaining (Standard 24h)`
+            : `${Math.floor(hoursLeft * 60)}m remaining (Standard 24h)`;
+        const shortRemaining =
+          hoursLeft >= 1 ? `${Math.floor(hoursLeft)}h left` : `${Math.floor(hoursLeft * 60)}m left`;
+        return { expired: false, remaining, shortRemaining, isHumanAgent: false };
+      } else if (hoursSince < 168) {
+        const daysLeft = Math.ceil((168 - hoursSince) / 24);
+        return {
+          expired: false,
+          remaining: `${daysLeft}d left (Human Agent Tag)`,
+          shortRemaining: `${daysLeft}d left`,
+          isHumanAgent: true,
+        };
+      } else {
+        return { expired: true, remaining: 'Window expired (>7d)', shortRemaining: 'Expired', isHumanAgent: false };
+      }
+    }
+
     const expired = hoursSince >= 24;
 
     if (expired) {
-      return { expired: true, remaining: tTimer("expired") };
+      return { expired: true, remaining: tTimer("expired"), shortRemaining: "Expired", isHumanAgent: false };
     }
 
     const hoursLeft = 24 - hoursSince;
@@ -314,9 +368,11 @@ export function MessageThread({
       hoursLeft >= 1
         ? tTimer("xhRemaining", { hours: Math.floor(hoursLeft) })
         : tTimer("xmRemaining", { minutes: Math.floor(hoursLeft * 60) });
+    const shortRemaining =
+      hoursLeft >= 1 ? `${Math.floor(hoursLeft)}h left` : `${Math.floor(hoursLeft * 60)}m left`;
 
-    return { expired, remaining };
-  }, [messages, tTimer]);
+    return { expired, remaining, shortRemaining, isHumanAgent: false };
+  }, [messages, tTimer, conversation?.channel]);
 
   // Store latest callback in a ref so fetchMessages doesn't need to
   // depend on `onMessagesLoaded` — otherwise parent re-renders cause
@@ -681,7 +737,7 @@ export function MessageThread({
           onUpdateMessage(tempId, { status: "failed" });
           // The upload never reached the recipient — GC the orphaned
           // object rather than leaving it in the public bucket forever.
-          void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => {});
+          void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => { });
           return;
         }
 
@@ -691,7 +747,7 @@ export function MessageThread({
         const reason = err instanceof Error ? err.message : t("networkError");
         toast.error(t("sendFailed", { reason }));
         onUpdateMessage(tempId, { status: "failed" });
-        void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => {});
+        void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => { });
       }
     },
     [conversation, onNewMessage, onUpdateMessage, t],
@@ -990,7 +1046,8 @@ export function MessageThread({
     );
   }
 
-  const displayName = contact.name || contactHandle(contact);
+  const isGenericName = !contact.name || contact.name === 'Instagram User' || contact.name === 'Facebook User';
+  const displayName = (!isGenericName ? contact.name : null) || (contact.ig_username ? `@${contact.ig_username.replace(/^@/, '')}` : null) || contact.fb_name || contactHandle(contact) || t("customer");
   const messageGroups = groupMessagesByDate(messages);
   const currentStatus = STATUS_OPTIONS.find(
     (s) => s.value === conversation.status
@@ -1010,11 +1067,11 @@ export function MessageThread({
     // clipped and the hover toolbar overlaps the Tags panel. Letting the
     // root shrink lets the bubbles' break-words / max-w caps apply.
     // Issue #257.
-    <div className={cn("flex min-w-0 flex-1 flex-col", DOODLE_BG_CLASSES)}>
+    <div className={cn("flex min-w-0 flex-1 flex-col", getThreadBackgroundClasses(conversation.channel))}>
       {/* Header — solid card surface sits on top of the doodle so the
           name/avatar/dropdowns stay legible. */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-card px-3 py-3 sm:px-4">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border bg-card px-3 py-2 sm:px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
           {/* Back-to-list button — mobile only. Hidden on lg+ where the
               conversation list is always visible next to the thread. */}
           {onBack && (
@@ -1022,104 +1079,127 @@ export function MessageThread({
               type="button"
               onClick={onBack}
               aria-label={t("backToConversations")}
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md border border-border bg-muted/30 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
             </button>
           )}
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">
-            {displayName.charAt(0).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
-            <p className="truncate text-xs text-muted-foreground">
-              {contactHandle(contact)}
-            </p>
-          </div>
-          {/* Session timer badge — hidden on the narrowest phones so
-              the name + back arrow keep their room. */}
-          <Badge
-            variant="outline"
-            className={cn(
-              "ml-1 hidden gap-1 border-border text-[10px] sm:inline-flex sm:ml-2",
-              sessionInfo.expired ? "text-red-400" : "text-primary"
+          <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">
+            {contact?.avatar_url && !avatarFailed ? (
+              <img
+                src={contact.avatar_url}
+                alt=""
+                className="h-9 w-9 rounded-full object-cover"
+                onError={() => setAvatarFailed(true)}
+              />
+            ) : (
+              displayName.replace(/^@/, '').charAt(0).toUpperCase()
             )}
-          >
-            <Clock className="h-3 w-3" />
-            {sessionInfo.remaining}
-          </Badge>
+            <AvatarChannelBadge channel={conversation?.channel} size="sm" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <h2 className="truncate text-sm font-semibold leading-tight text-foreground">
+                {displayName}
+              </h2>
+
+              {/* Badges: Session Window + AI Auto-Reply */}
+              <div className="hidden sm:flex shrink-0 items-center gap-1.5">
+                {sessionInfo.shortRemaining && (
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      "h-5 gap-1 rounded-md border px-1.5 text-[11px] font-medium tabular-nums shrink-0 transition-colors",
+                      sessionInfo.expired
+                        ? "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                        : sessionInfo.isHumanAgent
+                          ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                          : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    )}
+                    title={sessionInfo.remaining}
+                  >
+                    <Clock className="h-3 w-3 shrink-0" />
+                    <span>{sessionInfo.shortRemaining}</span>
+                  </Badge>
+                )}
+
+                {conversation.ai_autoreply_disabled === false && !assignedAgentId && (
+                  <span className="hidden md:inline-flex h-5 items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    AI drafting
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-0.5 flex items-center gap-2 truncate text-xs text-muted-foreground">
+              {conversation.channel === 'instagram' || contact.ig_username ? (
+                <span className="inline-flex items-center gap-1 truncate font-mono text-[11px] text-pink-600 dark:text-pink-400">
+                  @{contact.ig_username ? contact.ig_username.replace(/^@/, '') : (contact.name || 'user')}
+                </span>
+              ) : conversation.channel === 'facebook' || contact.fb_name ? (
+                <span className="inline-flex items-center gap-1 truncate text-[11px] text-blue-600 dark:text-blue-400">
+                  {contact.fb_name || contact.name}
+                </span>
+              ) : null}
+              {contact.phone && (
+                <span className="truncate font-mono text-[11px] tabular-nums">
+                  {contact.phone}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Contact-panel toggle — desktop only. The contact sidebar
-              eats a chunk of horizontal width that crowds the thread on
-              smaller laptops; this lets agents reclaim it when they just
-              want to read and reply. Hidden on mobile, where the sidebar
-              never renders as a permanent panel anyway. Issue #258. */}
-          {onToggleContactPanel && (
-            <button
-              type="button"
-              onClick={onToggleContactPanel}
-              aria-label={
-                contactPanelOpen ? t("hideContactPanel") : t("showContactPanel")
-              }
-              title={contactPanelOpen ? t("hideContact") : t("showContact")}
-              aria-pressed={contactPanelOpen}
-              className={cn(
-                "hidden h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground lg:inline-flex",
-                contactPanelOpen ? "text-primary" : "text-muted-foreground",
-              )}
-            >
-              {contactPanelOpen ? (
-                <PanelRightClose className="h-4 w-4" />
-              ) : (
-                <PanelRightOpen className="h-4 w-4" />
-              )}
-            </button>
-          )}
-
-          {/* Manual refresh — forces a refetch of the messages + the
-              conversation list (the parent bumps its resyncToken). Useful
-              when realtime missed an event or the agent just wants to be
-              sure nothing's stale. Only rendered when the parent wires
-              up `onRefresh`. */}
-          {onRefresh && (
-            <button
-              type="button"
-              onClick={handleRefreshClick}
-              disabled={isRefreshing}
-              aria-label={t("refreshConversation")}
-              title={t("refresh")}
-              className={cn(
-                "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60",
-              )}
-            >
-              <RefreshCw
-                className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")}
-              />
-            </button>
-          )}
-
+        <div className="flex shrink-0 items-center gap-1">
           {/* Status dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(
-                  "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
-                  currentStatus?.color ?? "text-muted-foreground"
-                )}>
-                {currentStatus ? t(`status${currentStatus.label}`) : t("status")}
-                <ChevronDown className="h-3 w-3" />
+              "inline-flex h-7 items-center justify-center gap-1.5 rounded-md border border-border bg-secondary/70 px-2 text-xs font-medium text-foreground transition-colors hover:bg-muted",
+              currentStatus?.color ?? "text-muted-foreground"
+            )}>
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 shrink-0 rounded-full",
+                  currentStatus?.value === "open"
+                    ? "bg-emerald-500"
+                    : currentStatus?.value === "pending"
+                      ? "bg-amber-500"
+                      : "bg-muted-foreground"
+                )}
+              />
+              <span className="hidden sm:inline">{currentStatus ? t(`status${currentStatus.label}`) : t("status")}</span>
+              <ChevronDown className="h-3 w-3 opacity-60" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="border-border bg-popover"
+              className="w-44 rounded-lg border-border bg-popover p-1 shadow-lg"
             >
+              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Conversation Status
+              </div>
+              <DropdownMenuSeparator className="bg-border" />
               {STATUS_OPTIONS.map((opt) => (
                 <DropdownMenuItem
                   key={opt.value}
                   onClick={() => handleStatusChange(opt.value)}
-                  className={cn("text-sm", opt.color)}
+                  className={cn(
+                    "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium transition-colors",
+                    opt.color
+                  )}
                 >
-                  {t(`status${opt.label}`)}
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 shrink-0 rounded-full",
+                      opt.value === "open"
+                        ? "bg-emerald-500"
+                        : opt.value === "pending"
+                          ? "bg-amber-500"
+                          : "bg-muted-foreground"
+                    )}
+                  />
+                  <span className="flex-1">{t(`status${opt.label}`)}</span>
+                  {currentStatus?.value === opt.value && <Check className="ml-auto h-3.5 w-3.5" />}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -1129,20 +1209,26 @@ export function MessageThread({
           <DropdownMenu>
             <DropdownMenuTrigger
               className={cn(
-                "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
-                assignedAgentId ? "text-primary" : "text-muted-foreground"
+                "inline-flex h-7 max-w-[120px] sm:max-w-[155px] items-center justify-center gap-1.5 rounded-md border border-border px-2 text-xs font-medium transition-colors hover:bg-muted",
+                assignedAgentId
+                  ? "bg-secondary text-foreground"
+                  : "bg-secondary/50 text-muted-foreground hover:text-foreground"
               )}
             >
-              <UserPlus className="h-3 w-3" />
-              <span className="hidden sm:inline">{assignLabel}</span>
-              <ChevronDown className="h-3 w-3" />
+              <UserPlus className="h-3 w-3 shrink-0" />
+              <span className="truncate">{assignLabel}</span>
+              <ChevronDown className="h-3 w-3 shrink-0 opacity-60" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="border-border bg-popover"
+              className="w-64 sm:w-72 rounded-lg border-border bg-popover p-1.5 shadow-xl"
             >
+              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {t("assign")} Teammate
+              </div>
+              <DropdownMenuSeparator className="bg-border" />
               {profiles.length === 0 ? (
-                <DropdownMenuItem disabled className="text-sm text-muted-foreground">
+                <DropdownMenuItem disabled className="text-xs text-muted-foreground">
                   {t("noTeammates")}
                 </DropdownMenuItem>
               ) : (
@@ -1154,8 +1240,8 @@ export function MessageThread({
                       key={p.id}
                       onClick={() => handleAssignChange(p.user_id)}
                       className={cn(
-                        "text-sm",
-                        isSelected ? "text-primary" : "text-popover-foreground"
+                        "flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-xs transition-colors",
+                        isSelected ? "bg-muted font-medium text-foreground" : "text-popover-foreground hover:bg-muted"
                       )}
                     >
                       <PresenceDot
@@ -1165,13 +1251,13 @@ export function MessageThread({
                           getRow(p.user_id)?.last_seen_at ?? null,
                           now
                         )}
-                        className="mr-2"
+                        className="shrink-0"
                       />
-                      <span className="flex-1">
+                      <span className="flex-1 truncate">
                         {p.full_name}
-                        {p.user_id === user?.id ? t("me") : ""}
+                        {p.user_id === user?.id ? ` (${t("me")})` : ""}
                       </span>
-                      {isSelected && <Check className="ml-2 h-3 w-3" />}
+                      {isSelected && <Check className="ml-auto h-3.5 w-3.5 shrink-0 text-foreground" />}
                     </DropdownMenuItem>
                   );
                 })
@@ -1181,7 +1267,7 @@ export function MessageThread({
                   <DropdownMenuSeparator className="bg-border" />
                   <DropdownMenuItem
                     onClick={() => handleAssignChange(null)}
-                    className="text-sm text-muted-foreground"
+                    className="cursor-pointer rounded-md px-2.5 py-1.5 text-xs text-muted-foreground hover:text-destructive"
                   >
                     {t("unassign")}
                   </DropdownMenuItem>
@@ -1189,12 +1275,80 @@ export function MessageThread({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {/* Manual refresh */}
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={handleRefreshClick}
+              disabled={isRefreshing}
+              aria-label={t("refreshConversation")}
+              title={t("refresh")}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-secondary/50 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60"
+            >
+              <RefreshCw
+                className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")}
+              />
+            </button>
+          )}
+
+          {/* Contact-panel toggle — desktop only. */}
+          {onToggleContactPanel && (
+            <button
+              type="button"
+              onClick={onToggleContactPanel}
+              aria-label={
+                contactPanelOpen ? t("hideContactPanel") : t("showContactPanel")
+              }
+              title={contactPanelOpen ? t("hideContact") : t("showContact")}
+              aria-pressed={contactPanelOpen}
+              className={cn(
+                "hidden h-7 w-7 items-center justify-center rounded-md border border-border transition-colors hover:bg-muted hover:text-foreground lg:inline-flex",
+                contactPanelOpen
+                  ? "bg-muted text-foreground"
+                  : "bg-secondary/50 text-muted-foreground",
+              )}
+            >
+              {contactPanelOpen ? (
+                <PanelRightClose className="h-3.5 w-3.5" />
+              ) : (
+                <PanelRightOpen className="h-3.5 w-3.5" />
+              )}
+            </button>
+          )}
+
+          {/* Conversation Actions Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label="Conversation actions"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-secondary/50 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <MoreVertical className="h-3.5 w-3.5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-lg border-border bg-popover p-1">
+              <DropdownMenuItem
+                onClick={() => setClearDialogOpen(true)}
+                className="cursor-pointer gap-2 rounded-md text-xs font-medium text-amber-600 focus:text-amber-600 dark:text-amber-400"
+              >
+                <Eraser className="h-3.5 w-3.5" />
+                Clear Chat History
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-border" />
+              <DropdownMenuItem
+                onClick={() => setDeleteDialogOpen(true)}
+                className="cursor-pointer gap-2 rounded-md text-xs font-medium text-destructive focus:text-destructive"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete Conversation
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
       {/* Messages Area */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
-        {loading ? (
+        {loading || (messages.length > 0 && messages[0].conversation_id !== conversationId) ? (
           <MessageThreadSkeleton />
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12">
@@ -1221,7 +1375,16 @@ export function MessageThread({
               <div key={group.date}>
                 {/* Date separator */}
                 <div className="mb-4 flex items-center justify-center">
-                  <span className="rounded-full bg-muted px-3 py-1 text-[10px] font-medium text-muted-foreground">
+                  <span
+                    className={cn(
+                      "rounded-full px-3 py-1 text-[10px] font-medium shadow-2xs",
+                      conversation.channel === "instagram"
+                        ? "bg-muted/80 text-foreground dark:bg-zinc-800 dark:text-zinc-200 backdrop-blur-xs"
+                        : conversation.channel === "facebook"
+                          ? "bg-white text-[#050505] dark:bg-[#242526] dark:text-[#e4e6eb] border border-border/40"
+                          : "bg-muted text-muted-foreground"
+                    )}
+                  >
                     {formatDateSeparator(group.date, t)}
                   </span>
                 </div>
@@ -1233,13 +1396,15 @@ export function MessageThread({
                       : null;
                     const reply = parent
                       ? {
-                          authorLabel:
-                            parent.sender_type === "agent" || parent.sender_type === "bot"
-                              ? t("me") 
-                              : contact?.name || contact?.phone || t("unknown"),
-                          preview: buildReplyPreview(parent, tQuote),
-                        }
+                        authorLabel:
+                          parent.sender_type === "agent" || parent.sender_type === "bot"
+                            ? t("me")
+                            : contact?.name || contact?.phone || t("unknown"),
+                        preview: buildReplyPreview(parent, tQuote),
+                      }
                       : null;
+                    const threadChannel = conversation.channel || "whatsapp";
+                    const canReact = threadChannel === "whatsapp";
                     const msgReactions = reactionsByMessageId.get(msg.id);
                     // Toggle is computed at the call site — no extra hook.
                     const handlePillToggle = (emoji: string) => {
@@ -1251,21 +1416,23 @@ export function MessageThread({
                       <MessageActions
                         key={msg.id}
                         message={msg}
+                        channel={threadChannel}
                         onReply={() => handleStartReply(msg)}
                         onReact={(emoji) => {
-                          if (emoji) void postReaction(msg.id, emoji);
+                          if (canReact && emoji) void postReaction(msg.id, emoji);
                         }}
                       >
                         <MessageBubble
                           message={msg}
+                          channel={threadChannel}
                           template={
                             msg.content_type === "template"
                               ? matchMessageTemplate(msg, sentTemplates)
                               : null
                           }
                           reply={reply}
-                          reactions={msgReactions}
-                          onToggleReaction={handlePillToggle}
+                          reactions={canReact ? msgReactions : undefined}
+                          onToggleReaction={canReact ? handlePillToggle : undefined}
                           onOpenMedia={handleMediaChange}
                         />
                       </MessageActions>
@@ -1319,6 +1486,24 @@ export function MessageThread({
         activeId={mediaMessageId}
         onActiveIdChange={handleMediaChange}
         contactLabel={contactDisplayName}
+      />
+
+      <DeleteConversationDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        conversation={conversation}
+        onDeleted={(convId, contactDeleted) => {
+          onDeleteConversation?.(convId, contactDeleted);
+        }}
+      />
+
+      <ClearChatDialog
+        open={clearDialogOpen}
+        onOpenChange={setClearDialogOpen}
+        conversation={conversation}
+        onCleared={(convId) => {
+          onClearConversation?.(convId);
+        }}
       />
     </div>
   );

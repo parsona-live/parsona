@@ -3,14 +3,21 @@ import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
 import { generateReply } from './generate'
-import { buildSystemPrompt } from './defaults'
+import { buildSystemPrompt, sanitizeAiReply, extractFlowTriggerDirective, isPureGreeting } from './defaults'
+import { buildContactContextCapsule } from './context-capsule'
+import { logContactActivity } from '@/lib/contacts/timeline'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
-import { latestUserMessage } from './query'
+import { latestUserMessage, buildContextualQuery } from './query'
+import {
+  loadActiveFlowCatalog,
+  triggerFlowForContact,
+} from '@/lib/flows/engine'
 import {
   engineSendText,
   loadAccountMetaCredentials,
 } from '@/lib/flows/meta-send'
+import { dispatchOutboundMessage } from '@/lib/channels/outbound-dispatch'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 
@@ -81,19 +88,76 @@ export async function dispatchInboundToAiReply(
       .limit(1)
     if (autoResponders && autoResponders.length > 0) return
 
+    // Active Flow Run check: if this contact is currently in an active flow run,
+    // the Flow engine owns the conversation. AI Auto-Reply must not double-text or compete with the flow.
+    const { data: activeFlowRuns } = await db
+      .from('flow_runs')
+      .select('id')
+      .eq('account_id', accountId)
+      .eq('contact_id', contactId)
+      .eq('status', 'active')
+      .limit(1)
+    if (activeFlowRuns && activeFlowRuns.length > 0) return
+
     const { data: conv, error: convErr } = await db
       .from('conversations')
-      .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count')
+      .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count, channel, last_message_at')
       .eq('id', conversationId)
       .maybeSingle()
-    if (convErr || !conv) return
-    if (conv.assigned_agent_id) return // a human owns this thread
-    if (conv.ai_autoreply_disabled) return // handed off / turned off here
-    // Cheap early-out; the authoritative cap check is the atomic claim
-    // below (this read can race a concurrent inbound).
-    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return
+    if (convErr || !conv) {
+      console.warn(`[ai auto-reply] Conversation ${conversationId} not found or query error:`, convErr)
+      return
+    }
+    if (conv.assigned_agent_id) {
+      console.log(`[ai auto-reply] Standing down: human agent assigned (${conv.assigned_agent_id}) to conversation ${conversationId}`)
+      return // a human owns this thread
+    }
+    if (conv.ai_autoreply_disabled) {
+      console.log(`[ai auto-reply] Standing down: auto-reply is disabled/paused on conversation ${conversationId}`)
+      return // handed off / turned off here
+    }
 
-    const messages = await buildConversationContext(db, conversationId)
+    // Inactivity / new session window reset:
+    // If more than 2 hours have passed since the last message, this is a new inquiry/session.
+    // Reset the AI reply count so returning customers receive an answer instead of being permanently blocked.
+    const lastMsgTime = conv.last_message_at ? new Date(conv.last_message_at).getTime() : 0
+    const hoursSinceLastMsg = lastMsgTime ? (Date.now() - lastMsgTime) / (1000 * 60 * 60) : 0
+    if (hoursSinceLastMsg >= 2 && (conv.ai_reply_count ?? 0) > 0) {
+      console.log(`[ai auto-reply] Resetting ai_reply_count for conversation ${conversationId} (${hoursSinceLastMsg.toFixed(1)}h since last message)`)
+      await db
+        .from('conversations')
+        .update({ ai_reply_count: 0 })
+        .eq('id', conversationId)
+      conv.ai_reply_count = 0
+    }
+
+    // Per-conversation auto-reply cap:
+    // When the reply limit is reached, hand off to human agent so the thread is clearly marked as paused in the UI.
+    if ((conv.ai_reply_count ?? 0) >= config.autoReplyMaxPerConversation) {
+      console.warn(
+        `[ai auto-reply] Conversation ${conversationId} reached auto-reply limit (${conv.ai_reply_count}/${config.autoReplyMaxPerConversation}). Handing off to agent.`
+      )
+      const summary = `AI reached maximum reply limit (${conv.ai_reply_count}/${config.autoReplyMaxPerConversation}). Handed off for human response.`
+      await db
+        .from('conversations')
+        .update({
+          ai_autoreply_disabled: true,
+          ai_handoff_summary: summary,
+          ...(config.handoffAgentId && !conv.assigned_agent_id
+            ? { assigned_agent_id: config.handoffAgentId }
+            : {}),
+        })
+        .eq('id', conversationId)
+      return
+    }
+
+    const messages = await buildConversationContext(
+      db,
+      conversationId,
+      undefined,
+      contactId,
+      conv.channel || 'whatsapp',
+    )
     if (messages.length === 0) return
 
     // Account-wide throttle on the shared BYO key. The per-conversation
@@ -118,22 +182,37 @@ export async function dispatchInboundToAiReply(
     // 25 s or when our reply lands, whichever is first, so there's
     // nothing to undo on the handoff / no-text path. Strictly
     // best-effort: a failed indicator must never cost us the reply.
-    if (inboundMessageId) {
+    // Restricted to WhatsApp threads because Cloud API typing endpoint requires WhatsApp wamid.
+    if (inboundMessageId && (conv.channel === 'whatsapp' || !conv.channel)) {
       await showTypingIndicator(db, accountId, inboundMessageId)
     }
 
-    // Ground the reply in the account's knowledge base (best-effort).
-    const knowledge = await retrieveKnowledge(
-      db,
-      accountId,
-      config,
-      latestUserMessage(messages),
-    )
+    // Ground the reply in the account's knowledge base using contextual retrieval query.
+    const contextualQuery = buildContextualQuery(messages)
+    const [knowledge, flows, capsule] = await Promise.all([
+      retrieveKnowledge(db, accountId, config, contextualQuery),
+      loadActiveFlowCatalog(db, accountId).catch((err) => {
+        console.warn('[ai auto-reply] Failed to load active flow catalog:', err)
+        return []
+      }),
+      buildContactContextCapsule(db, contactId, {
+        maxActivities: 8,
+        currentChannel: conv.channel || 'whatsapp',
+        conversationId,
+      }).catch((err) => {
+        console.warn('[auto-reply] Failed to build context capsule:', err)
+        return null
+      }),
+    ])
 
     const systemPrompt = buildSystemPrompt({
       userPrompt: config.systemPrompt,
       mode: 'auto_reply',
       knowledge,
+      contactName: capsule?.name || undefined,
+      capsuleContext: capsule?.renderedPromptContext || null,
+      currentChannel: conv.channel || 'whatsapp',
+      flows,
     })
 
     const { text, handoff, usage } = await generateReply({
@@ -156,7 +235,80 @@ export async function dispatchInboundToAiReply(
       usage,
     })
 
-    if (handoff || !text) {
+    // Parse flow trigger directive (e.g. [TRIGGER_FLOW: appointment_booking])
+    const { cleanText: textWithoutTrigger, triggeredFlow: rawTriggeredFlow } = extractFlowTriggerDirective(text)
+    const cleanText = sanitizeAiReply(textWithoutTrigger)
+
+    // Guard against LLM hallucinating an action flow trigger on a pure greeting ("Hi", "Hello", etc.)
+    let triggeredFlow = rawTriggeredFlow
+    if (triggeredFlow && isPureGreeting(latestUserMessage(messages))) {
+      const matchedFlow = flows.find(
+        (f) => f.id === triggeredFlow || f.name.toLowerCase() === triggeredFlow!.toLowerCase(),
+      )
+      const isGreetingFlow = Boolean(
+        matchedFlow &&
+          (/greet|welcome|intro/i.test(matchedFlow.name) ||
+            /greet|welcome/i.test(matchedFlow.intentName || '')),
+      )
+      if (!isGreetingFlow) {
+        console.log(
+          `[ai auto-reply] Suppressed AI flow trigger "${triggeredFlow}" on pure greeting "${latestUserMessage(messages)}"`,
+        )
+        triggeredFlow = null
+      }
+    }
+
+    // Autonomous Flow Triggering Path:
+    // When the LLM decides an active flow should handle the customer's request:
+    if (triggeredFlow && !handoff) {
+      console.log(`[ai auto-reply] AI autonomous flow trigger: "${triggeredFlow}" for contact ${contactId}`)
+
+      // Claim reply slot if needed
+      await db.rpc('claim_ai_reply_slot', {
+        conversation_id: conversationId,
+        max_replies: config.autoReplyMaxPerConversation,
+      })
+
+      // Send the conversational confirmation/intro text if present
+      if (cleanText) {
+        if (conv.channel === 'instagram' || conv.channel === 'facebook') {
+          await dispatchOutboundMessage({
+            db,
+            accountId,
+            userId: configOwnerUserId,
+            conversationId,
+            contactId,
+            text: cleanText,
+            aiGenerated: true,
+            senderType: 'bot',
+          }).catch((err) => console.warn('[ai auto-reply] Failed to dispatch intro text before flow:', err))
+        } else {
+          await engineSendText({
+            accountId,
+            userId: configOwnerUserId,
+            conversationId,
+            contactId,
+            text: cleanText,
+            aiGenerated: true,
+          }).catch((err) => console.warn('[ai auto-reply] Failed to send intro text before flow:', err))
+        }
+      }
+
+      // Execute the interactive flow entry node directly!
+      const flowOutcome = await triggerFlowForContact(db, {
+        accountId,
+        contactId,
+        conversationId,
+        flowIdOrName: triggeredFlow,
+        configOwnerUserId,
+        triggerSource: 'ai_intent',
+      })
+
+      console.log(`[ai auto-reply] triggerFlowForContact outcome for "${triggeredFlow}":`, flowOutcome)
+      return
+    }
+
+    if (handoff || !cleanText) {
       // The model can't (or shouldn't) answer — stop auto-replying on
       // this thread and hand it to a human. We (a) pause the bot here
       // (sticky until re-enabled), (b) route the conversation to the
@@ -213,14 +365,42 @@ export async function dispatchInboundToAiReply(
     }
     if (claimed !== true) return
 
-    await engineSendText({
+    if (conv.channel === 'instagram' || conv.channel === 'facebook') {
+      const res = await dispatchOutboundMessage({
+        db,
+        accountId,
+        userId: configOwnerUserId,
+        conversationId,
+        contactId,
+        text: cleanText,
+        aiGenerated: true,
+        senderType: 'bot',
+      })
+      console.log(`[ai auto-reply] Dispatched ${conv.channel} AI reply for ${conversationId}:`, res.success ? 'success' : res.error)
+    } else {
+      const res = await engineSendText({
+        accountId,
+        userId: configOwnerUserId,
+        conversationId,
+        contactId,
+        text: cleanText,
+        aiGenerated: true,
+      })
+      console.log(`[ai auto-reply] Dispatched whatsapp AI reply for ${conversationId}:`, res)
+    }
+
+    void logContactActivity(db, {
       accountId,
-      userId: configOwnerUserId,
-      conversationId,
       contactId,
-      text,
-      aiGenerated: true,
-    })
+      conversationId,
+      channel: (conv?.channel as any) || 'whatsapp',
+      eventType: 'message_outbound',
+      summary: `AI auto-reply: ${cleanText.slice(0, 100)}`,
+      metadata: {
+        aiGenerated: true,
+        provider: config.provider,
+      },
+    }).catch(() => null)
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
   }

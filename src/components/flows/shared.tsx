@@ -23,6 +23,9 @@ import {
   Clock,
   Contact,
   CreditCard,
+  Database,
+  DatabaseZap,
+  BellRing,
   FileText,
   Flag,
   GalleryHorizontalEnd,
@@ -199,6 +202,12 @@ export const NODE_META: Record<
     color: 'text-amber-400',
     category: 'flow',
   },
+  trigger_flow: {
+    slugSeed: 'Trigger flow',
+    icon: Zap,
+    color: 'text-purple-400',
+    category: 'flow',
+  },
   add_to_group: {
     slugSeed: 'Add to group',
     icon: UserPlus,
@@ -295,6 +304,54 @@ export const NODE_META: Record<
     color: 'text-muted-foreground',
     category: 'flow',
   },
+  ai_message: {
+    slugSeed: 'AI message',
+    icon: Sparkles,
+    color: 'text-purple-400',
+    category: 'messaging',
+  },
+  ai_extract: {
+    slugSeed: 'AI extract',
+    icon: FileText,
+    color: 'text-indigo-400',
+    category: 'logic',
+  },
+  ai_decision: {
+    slugSeed: 'AI decision',
+    icon: GitFork,
+    color: 'text-amber-400',
+    category: 'logic',
+  },
+  ai_summarize: {
+    slugSeed: 'AI summarize',
+    icon: FileText,
+    color: 'text-teal-400',
+    category: 'logic',
+  },
+  crm_fetch: {
+    slugSeed: 'Fetch CRM',
+    icon: Database,
+    color: 'text-cyan-400',
+    category: 'logic',
+  },
+  crm_mutate: {
+    slugSeed: 'Mutate CRM',
+    icon: DatabaseZap,
+    color: 'text-emerald-400',
+    category: 'logic',
+  },
+  notify_member: {
+    slugSeed: 'Notify Member',
+    icon: BellRing,
+    color: 'text-blue-400',
+    category: 'logic',
+  },
+  integration_action: {
+    slugSeed: 'External Integration',
+    icon: Globe,
+    color: 'text-indigo-400',
+    category: 'logic',
+  },
 };
 
 /**
@@ -357,6 +414,15 @@ const NODE_HUE: Record<NodeType, { l: number; c: number; h: number }> = {
   whatsapp_form: { l: 0.62, c: 0.16, h: 260 },
   create_deal: { l: 0.62, c: 0.16, h: 160 },
   close_conversation: { l: 0.55, c: 0.12, h: 150 },
+  ai_message: { l: 0.58, c: 0.22, h: 305 },
+  ai_extract: { l: 0.62, c: 0.16, h: 260 },
+  trigger_flow: { l: 0.58, c: 0.22, h: 280 },
+  ai_decision: { l: 0.70, c: 0.16, h: 55 },
+  ai_summarize: { l: 0.65, c: 0.12, h: 185 },
+  crm_fetch: { l: 0.58, c: 0.17, h: 200 },
+  crm_mutate: { l: 0.60, c: 0.18, h: 165 },
+  notify_member: { l: 0.62, c: 0.19, h: 250 },
+  integration_action: { l: 0.62, c: 0.19, h: 265 },
 };
 
 export interface NodeColors {
@@ -610,6 +676,13 @@ export function summarizeNode(
       const note = typeof cfg.note === 'string' ? cfg.note : '';
       return note.length > 0 ? truncate(note) : 'Handover to human agent';
     }
+    case 'trigger_flow': {
+      const target =
+        (typeof cfg.target_flow_name === 'string' && cfg.target_flow_name.trim()) ||
+        (typeof cfg.target_flow_id === 'string' && cfg.target_flow_id.trim()) ||
+        '';
+      return target ? `Trigger: ${truncate(target, 35)}` : 'Trigger another flow';
+    }
     case 'trigger': {
       const step = cfg.starting_step === 'new_contact' ? 'New contact' : 'Keyword match';
       return `Starting: ${step}`;
@@ -677,6 +750,26 @@ export function summarizeNode(
     }
     case 'close_conversation': {
       return 'Close conversation';
+    }
+    case 'ai_message': {
+      const prompt = typeof cfg.prompt === 'string' ? cfg.prompt : '';
+      return prompt ? truncate(prompt, 50) : 'Generate contextual AI message';
+    }
+    case 'ai_extract': {
+      const fields = Array.isArray(cfg.fields) ? cfg.fields : [];
+      return fields.length > 0
+        ? `Extract ${fields.length} field${fields.length === 1 ? '' : 's'}`
+        : 'AI entity extraction';
+    }
+    case 'ai_decision': {
+      const branches = Array.isArray(cfg.branches) ? cfg.branches : [];
+      return branches.length > 0
+        ? `AI decision (${branches.length} branches)`
+        : 'AI decision routing';
+    }
+    case 'ai_summarize': {
+      const targetVar = typeof cfg.target_var === 'string' ? cfg.target_var : 'summary';
+      return `Summarize context → vars.${targetVar}`;
     }
     default:
       return null;

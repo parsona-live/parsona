@@ -10,9 +10,12 @@ const h = vi.hoisted(() => ({
   engineSendText: vi.fn(),
   loadAccountMetaCredentials: vi.fn(),
   sendTypingIndicator: vi.fn(),
+  loadActiveFlowCatalog: vi.fn(),
+  triggerFlowForContact: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
     autoResponders: [] as { id: string }[],
+    activeFlowRuns: [] as { id: string }[],
     claim: true as boolean,
     updatePayload: null as Record<string, unknown> | null,
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
@@ -32,6 +35,10 @@ vi.mock('@/lib/flows/meta-send', () => ({
 vi.mock('@/lib/whatsapp/meta-api', () => ({
   sendTypingIndicator: h.sendTypingIndicator,
 }))
+vi.mock('@/lib/flows/engine', () => ({
+  loadActiveFlowCatalog: h.loadActiveFlowCatalog,
+  triggerFlowForContact: h.triggerFlowForContact,
+}))
 vi.mock('./admin-client', () => ({
   supabaseAdmin: () => ({
     from: (table: string) => {
@@ -43,6 +50,34 @@ vi.mock('./admin-client', () => ({
           in: () => chain,
           limit: () =>
             Promise.resolve({ data: h.state.autoResponders, error: null }),
+        }
+        return chain
+      }
+      if (table === 'flow_runs') {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          limit: () =>
+            Promise.resolve({ data: h.state.activeFlowRuns, error: null }),
+        }
+        return chain
+      }
+      if (table === 'contact_activities') {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          order: () => chain,
+          limit: () => Promise.resolve({ data: [], error: null }),
+          insert: () => ({ select: () => ({ single: () => Promise.resolve({ data: null, error: null }) }) }),
+        }
+        return chain
+      }
+      if (table === 'contacts') {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: () => Promise.resolve({ data: { id: 'contact-1', name: 'Yash' }, error: null }),
+          update: () => chain,
         }
         return chain
       }
@@ -119,6 +154,7 @@ beforeEach(() => {
     ai_reply_count: 0,
   }
   h.state.autoResponders = []
+  h.state.activeFlowRuns = []
   h.state.claim = true
   h.state.updatePayload = null
   h.state.updates = []
@@ -134,6 +170,12 @@ beforeEach(() => {
     accessToken: 'tok',
   })
   h.sendTypingIndicator.mockResolvedValue(undefined)
+  h.loadActiveFlowCatalog.mockResolvedValue([])
+  h.triggerFlowForContact.mockResolvedValue({
+    consumed: true,
+    flow_run_id: 'run-1',
+    outcome: 'started',
+  })
 })
 
 describe('dispatchInboundToAiReply — eligibility gates', () => {
@@ -217,6 +259,25 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     await dispatchInboundToAiReply(ARGS)
     expect(h.engineSendText).not.toHaveBeenCalled()
     expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+  })
+
+  it('skips when contact has an active flow run', async () => {
+    h.state.activeFlowRuns = [{ id: 'run-active-1' }]
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+
+  it('strips accidental [Via Instagram DM] prefix from generated reply before sending', async () => {
+    h.generateReply.mockResolvedValue({
+      text: '[Via Instagram DM] Thank you, Yash! Appointment confirmed.',
+      handoff: false,
+    })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: 'Thank you, Yash! Appointment confirmed.',
+      }),
+    )
   })
 
   it('skips when auto-reply was disabled on this conversation', async () => {
@@ -346,5 +407,80 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(pause?.isNull).toEqual([])
     expect(assign?.payload).toEqual({ assigned_agent_id: 'agent-7' })
     expect(assign?.isNull).toEqual(['assigned_agent_id'])
+  })
+})
+
+describe('dispatchInboundToAiReply — autonomous flow triggering', () => {
+  it('injects active flows into systemPrompt and triggers the flow when [TRIGGER_FLOW: ...] is emitted', async () => {
+    h.loadActiveFlowCatalog.mockResolvedValue([
+      {
+        id: 'flow-apt-123',
+        name: 'Appointment Booking',
+        description: 'Schedules consultation slots',
+        triggerType: 'ai_intent',
+        triggerSummary: 'AI Intent: "booking". Trigger phrases: book, slot, appointment',
+      },
+    ])
+    h.buildConversationContext.mockResolvedValue([
+      { role: 'user', content: 'Hi mujhe appointment slot chahiye tha' },
+    ])
+    h.generateReply.mockResolvedValue({
+      text: 'Bilkul! Chaliye aapka slot book karte hain. [TRIGGER_FLOW: flow-apt-123]',
+      handoff: false,
+    })
+
+    await dispatchInboundToAiReply(ARGS)
+
+    // 1. System prompt included the active flow catalog
+    const genCall = h.generateReply.mock.calls[0]?.[0]
+    expect(genCall.systemPrompt).toContain('Flow "Appointment Booking" (ID: flow-apt-123)')
+    expect(genCall.systemPrompt).toContain('[TRIGGER_FLOW:')
+
+    // 2. Clean intro text sent to customer (without the directive tag)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: 'Bilkul! Chaliye aapka slot book karte hain.',
+      }),
+    )
+
+    // 3. Flow triggered directly for the contact
+    expect(h.triggerFlowForContact).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        accountId: ARGS.accountId,
+        contactId: ARGS.contactId,
+        conversationId: ARGS.conversationId,
+        flowIdOrName: 'flow-apt-123',
+        triggerSource: 'ai_intent',
+      }),
+    )
+  })
+
+  it('suppresses [TRIGGER_FLOW: ...] when the customer only sent a pure greeting like "Hi" or "Hello"', async () => {
+    h.loadActiveFlowCatalog.mockResolvedValue([
+      {
+        id: 'flow-apt-123',
+        name: 'Appointment Booking',
+        description: 'Schedules consultation slots',
+        triggerType: 'ai_intent',
+        triggerSummary: 'AI Intent: "booking". Trigger phrases: book, slot, appointment',
+      },
+    ])
+    h.buildConversationContext.mockResolvedValue([
+      { role: 'user', content: 'Hello' },
+    ])
+    h.generateReply.mockResolvedValue({
+      text: 'Hello! How can I help you today? [TRIGGER_FLOW: flow-apt-123]',
+      handoff: false,
+    })
+
+    await dispatchInboundToAiReply(ARGS)
+
+    expect(h.triggerFlowForContact).not.toHaveBeenCalled()
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: 'Hello! How can I help you today?',
+      }),
+    )
   })
 })
