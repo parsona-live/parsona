@@ -67,23 +67,19 @@ export default function ResetPasswordPage() {
   if (status === "expired") {
     return (
       <AuthSplitShell
-        title={
-          <span className="font-light tracking-tighter text-foreground">
-            {t("expiredTitle")}
-          </span>
-        }
+        title={t("expiredTitle")}
         description={t("expiredDesc")}
       >
         <div className="flex flex-col gap-3">
           <Link
             href="/forgot-password"
-            className="animate-element animate-delay-300 flex w-full items-center justify-center rounded-2xl bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="flex h-10 w-full items-center justify-center rounded-[6px] bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             {t("requestNewLink")}
           </Link>
           <Link
             href="/login"
-            className="animate-element animate-delay-400 flex w-full items-center justify-center rounded-2xl border border-border py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            className="flex h-10 w-full items-center justify-center rounded-[6px] border border-border text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             {t("backToSignIn")}
           </Link>
@@ -95,16 +91,12 @@ export default function ResetPasswordPage() {
   if (status === "done") {
     return (
       <AuthSplitShell
-        title={
-          <span className="font-light tracking-tighter text-foreground">
-            {t("successTitle")}
-          </span>
-        }
+        title={t("successTitle")}
         description={t("successDesc")}
       >
         <button
           type="button"
-          className="animate-element animate-delay-300 w-full rounded-2xl bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          className="h-10 w-full rounded-[6px] bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
           onClick={() => {
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so the auth cookies reach the middleware
             window.location.href = "/dashboard";
@@ -118,21 +110,17 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthSplitShell
-      title={
-        <span className="font-light tracking-tighter text-foreground">
-          {t("title")}
-        </span>
-      }
+      title={t("title")}
       description={t("desc")}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="rounded-[6px] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
             {error}
           </div>
         )}
 
-        <div className="animate-element animate-delay-300 space-y-1.5">
+        <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">
             {t("passwordLabel")}
           </label>
@@ -146,7 +134,7 @@ export default function ResetPasswordPage() {
           />
         </div>
 
-        <div className="animate-element animate-delay-400 space-y-1.5">
+        <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">
             {t("confirmPasswordLabel")}
           </label>
@@ -163,7 +151,7 @@ export default function ResetPasswordPage() {
         <button
           type="submit"
           disabled={saving}
-          className="animate-element animate-delay-500 w-full rounded-2xl bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+          className="h-10 w-full rounded-[6px] bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
         >
           {saving ? t("saving") : t("submit")}
         </button>

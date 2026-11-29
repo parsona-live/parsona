@@ -1,422 +1,3 @@
-// "use client";
-
-// import Link from "next/link";
-// import { usePathname } from "next/navigation";
-// import { useEffect } from "react";
-// import { cn } from "@/lib/utils";
-// import { useAuth } from "@/hooks/use-auth";
-// import { useTotalUnread } from "@/hooks/use-total-unread";
-// import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
-// import {
-//   Bell,
-//   Bot,
-//   Building2,
-//   Crown,
-//   GitBranch,
-//   LayoutDashboard,
-//   LogOut,
-//   MessageSquare,
-//   Radio,
-//   Settings,
-//   Shield,
-//   ShieldAlert,
-//   User,
-//   UserCog,
-//   Users,
-//   UsersRound,
-//   Workflow,
-//   X,
-//   Zap,
-// } from "lucide-react";
-// import type { AccountRole } from "@/lib/auth/roles";
-
-// // Per-role chip metadata used in the sidebar's account strip + the
-// // Members tab roster. Keeping this near both consumers in a single
-// // place avoids drift between the two surfaces — when a designer
-// // wants to recolour "agent" rows, this is the one diff.
-// const ROLE_CHIP: Record<
-//   AccountRole,
-//   { icon: typeof Crown; labelKey: string; className: string }
-// > = {
-//   owner: {
-//     icon: Crown,
-//     labelKey: "roleOwner",
-//     // Amber: scarce, immutable, "the boss" — gets visual emphasis.
-//     className:
-//       "border-amber-500/40 bg-amber-500/10 text-amber-300",
-//   },
-//   admin: {
-//     icon: Shield,
-//     labelKey: "roleAdmin",
-//     // Primary-tinted: significant but not as scarce as owner.
-//     className:
-//       "border-primary/40 bg-primary/10 text-primary",
-//   },
-//   agent: {
-//     icon: UserCog,
-//     labelKey: "roleAgent",
-//     // Neutral slate: the operational default.
-//     className:
-//       "border-border bg-muted text-foreground",
-//   },
-//   viewer: {
-//     icon: User,
-//     labelKey: "roleViewer",
-//     // Muted slate: read-only role; visually quieter than agent.
-//     className:
-//       "border-border bg-card text-muted-foreground",
-//   },
-// };
-// import {
-//   Avatar,
-//   AvatarFallback,
-//   AvatarImage,
-// } from "@/components/ui/avatar";
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuSeparator,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
-
-// interface NavItem {
-//   href: string;
-//   labelKey: string;
-//   icon: typeof LayoutDashboard;
-//   /**
-//    * When true, the nav row renders a small "Beta" chip after the label.
-//    * Purely informational — doesn't affect routing or access.
-//    */
-//   beta?: boolean;
-// }
-
-// const navItems: NavItem[] = [
-//   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
-//   { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
-//   { href: "/notifications", labelKey: "notifications", icon: Bell },
-//   { href: "/contacts", labelKey: "contacts", icon: Users },
-//   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
-//   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
-//   { href: "/automations", labelKey: "automations", icon: Zap },
-//   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
-//   { href: "/business", labelKey: "businessProfile", icon: Building2 },
-//   { href: "/agents", labelKey: "aiAgents", icon: Bot },
-// ];
-
-// const bottomNavItems = [
-//   { href: "/settings", labelKey: "settings", icon: Settings },
-// ];
-
-// interface SidebarProps {
-//   /** Controlled on mobile by the Header's hamburger button. Ignored on lg+. */
-//   open?: boolean;
-//   onClose?: () => void;
-// }
-
-// import { useTranslations } from "next-intl";
-
-// export function Sidebar({ open = false, onClose }: SidebarProps) {
-//   const t = useTranslations("Sidebar");
-//   const pathname = usePathname();
-//   const { profile, profileLoading, account, accountRole, signOut, isSuperAdmin } = useAuth();
-//   const totalUnread = useTotalUnread();
-//   const unreadNotifications = useUnreadNotifications();
-//   // Only surface the account-name strip when it actually carries
-//   // information. A solo user's personal account is named after them
-//   // (the 017 signup trigger seeds it from `full_name`), so showing it
-//   // here would just duplicate the user name in the footer below. Once
-//   // the account is renamed or the user joins a shared account, the
-//   // name diverges and the strip becomes meaningful — that's the signal
-//   // we gate on. Wait for the profile fetch to settle first, otherwise
-//   // the strip flashes in once the row resolves (a layout jump).
-//   const showAccountStrip =
-//     !profileLoading &&
-//     !!account?.name &&
-//     account.name !== profile?.full_name;
-
-//   // Lock body scroll and allow Escape to close while the drawer is open on
-//   // mobile. No-ops on desktop because the sidebar isn't positioned there.
-//   useEffect(() => {
-//     if (!open) return;
-//     const prev = document.body.style.overflow;
-//     document.body.style.overflow = "hidden";
-//     const onKey = (e: KeyboardEvent) => {
-//       if (e.key === "Escape") onClose?.();
-//     };
-//     window.addEventListener("keydown", onKey);
-//     return () => {
-//       document.body.style.overflow = prev;
-//       window.removeEventListener("keydown", onKey);
-//     };
-//   }, [open, onClose]);
-
-//   return (
-//     <>
-//       {/* Backdrop — only exists on mobile and only when open. Clicking
-//           it closes the drawer. Hidden from lg+ since the sidebar is
-//           part of the main flex row there. */}
-//       <button
-//         type="button"
-//         aria-label={t("closeMenu")}
-//         onClick={onClose}
-//         className={cn(
-//           "fixed inset-0 z-30 bg-background/70 backdrop-blur-sm transition-opacity lg:hidden",
-//           open
-//             ? "pointer-events-auto opacity-100"
-//             : "pointer-events-none opacity-0",
-//         )}
-//       />
-
-//       <aside
-//         className={cn(
-//           // Mobile: fixed drawer that slides in from the left.
-//           "fixed inset-y-0 left-0 z-40 flex h-full w-64 flex-col border-r border-border bg-card",
-//           "transition-transform duration-200 ease-out will-change-transform",
-//           open ? "translate-x-0" : "-translate-x-full",
-//           // Desktop: static, always visible — reset all the mobile framing.
-//           "lg:static lg:z-0 lg:w-60 lg:translate-x-0 lg:transition-none",
-//         )}
-//         aria-label={t("primaryNav")}
-//       >
-//         {/* Logo row. On mobile we put a close button here; on desktop the
-//             close button is hidden since the sidebar is always-visible. */}
-//         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
-//           <Link href="/dashboard" onClick={onClose} className="flex items-center gap-2">
-//             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-//               <MessageSquare className="h-4 w-4" />
-//             </div>
-//             <span className="text-sm font-semibold text-foreground">
-//               {t("title")}
-//             </span>
-//           </Link>
-//           <button
-//             type="button"
-//             onClick={onClose}
-//             aria-label={t("closeMenu")}
-//             className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
-//           >
-//             <X className="h-5 w-5" />
-//           </button>
-//         </div>
-
-//         {/* Main navigation */}
-//         <nav className="flex-1 overflow-y-auto px-3 py-4">
-//           <ul className="flex flex-col gap-1">
-//             {navItems.map((item) => {
-//               const isActive =
-//                 pathname === item.href ||
-//                 (item.href !== "/dashboard" && pathname.startsWith(item.href));
-
-//               const showUnreadDot =
-//                 item.href === "/inbox" && totalUnread > 0 && !isActive;
-
-//               // Unlike the inbox dot, the notifications count stays visible
-//               // even while the page is active — it reflects unread state
-//               // (cleared by marking notifications read), not "currently
-//               // viewing this section".
-//               const showNotificationBadge =
-//                 item.href === "/notifications" && unreadNotifications > 0;
-
-//               return (
-//                 <li key={item.href}>
-//                   <Link
-//                     href={item.href}
-//                     onClick={onClose}
-//                     className={cn(
-//                       // Taller on mobile so fingers can hit the row reliably (≥44px).
-//                       "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
-//                       isActive
-//                         ? "bg-primary/10 text-primary"
-//                         : "text-muted-foreground hover:bg-muted hover:text-foreground",
-//                     )}
-//                   >
-//                     <item.icon className="h-4 w-4" />
-//                     <span className="flex-1">{t(item.labelKey as string)}</span>
-//                     {item.beta && (
-//                       <span
-//                         aria-label={t("beta")}
-//                         className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-300"
-//                       >
-//                         {t("beta")}
-//                       </span>
-//                     )}
-//                     {showUnreadDot && (
-//                       <span
-//                         aria-label={t("unreadConversations", { count: totalUnread })}
-//                         className="relative flex h-2 w-2"
-//                       >
-//                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-//                         <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-//                       </span>
-//                     )}
-//                     {showNotificationBadge && (
-//                       <span
-//                         aria-label={t("unreadNotifications", { count: unreadNotifications })}
-//                         className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
-//                       >
-//                         {unreadNotifications > 9 ? "9+" : unreadNotifications}
-//                       </span>
-//                     )}
-//                   </Link>
-//                 </li>
-//               );
-//             })}
-//           </ul>
-
-//           <div className="my-4 border-t border-border" />
-
-//           <ul className="flex flex-col gap-1">
-//             {isSuperAdmin && (
-//               <li>
-//                 <Link
-//                   href="/admin"
-//                   onClick={onClose}
-//                   className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-colors bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/30 mb-1"
-//                 >
-//                   <ShieldAlert className="h-4 w-4 text-amber-400" />
-//                   <span>Super Admin</span>
-//                 </Link>
-//               </li>
-//             )}
-//             {bottomNavItems.map((item) => {
-//               const isActive = pathname.startsWith(item.href);
-//               return (
-//                 <li key={item.href}>
-//                   <Link
-//                     href={item.href}
-//                     onClick={onClose}
-//                     className={cn(
-//                       "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",
-//                       isActive
-//                         ? "bg-primary/10 text-primary"
-//                         : "text-muted-foreground hover:bg-muted hover:text-foreground",
-//                     )}
-//                   >
-//                     <item.icon className="h-4 w-4" />
-//                     {t(item.labelKey as string)}
-//                   </Link>
-//                 </li>
-//               );
-//             })}
-//           </ul>
-//         </nav>
-
-//         {/* User section */}
-//         <div className="shrink-0 border-t border-border p-3">
-//           {/* Account name display — surfaced only when the account
-//               name differs from the user's own name (see
-//               `showAccountStrip`). For a default solo account the two
-//               match, so we hide it to avoid duplicating the user name
-//               below; for renamed or shared accounts it tells the user
-//               which account they're acting in. */}
-//           {showAccountStrip && account?.name ? (
-//             <div className="mb-2 flex items-center gap-2 px-3 text-xs text-muted-foreground">
-//               <UsersRound className="size-3.5 shrink-0" />
-//               {/* `title=` exposes the full name on hover when it
-//                   gets truncated (long account names + narrow
-//                   sidebars). Cheap a11y win. */}
-//               <span className="truncate" title={account.name}>
-//                 {account.name}
-//               </span>
-//               {accountRole ? (
-//                 // Always render the chip — owners used to be
-//                 // invisible here, which made them indistinguishable
-//                 // from admins at a glance. Now everyone sees their
-//                 // role (with a colour cue) regardless of tier.
-//                 (() => {
-//                   const meta = ROLE_CHIP[accountRole];
-//                   const Icon = meta.icon;
-//                   return (
-//                     <span
-//                       className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider ${meta.className}`}
-//                     >
-//                       <Icon className="size-3" />
-//                       {t(meta.labelKey as string)}
-//                     </span>
-//                   );
-//                 })()
-//               ) : null}
-//             </div>
-//           ) : null}
-//           <DropdownMenu>
-//             <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted/60 focus:bg-muted/60 focus:outline-none data-popup-open:bg-muted/60">
-//               <Avatar className="size-8 shrink-0">
-//                 {profile?.avatar_url ? (
-//                   <AvatarImage
-//                     src={profile.avatar_url}
-//                     alt={profile.full_name ?? t("defaultAvatar")}
-//                   />
-//                 ) : null}
-//                 <AvatarFallback className="bg-primary/10 text-sm font-medium text-primary">
-//                   {profile?.full_name?.charAt(0)?.toUpperCase() ??
-//                     profile?.email?.charAt(0)?.toUpperCase() ??
-//                     "U"}
-//                 </AvatarFallback>
-//               </Avatar>
-//               <span className="min-w-0 flex-1 block">
-//                 <span className="truncate block text-sm font-medium text-foreground">
-//                   {profile?.full_name ?? t("defaultUser")}
-//                 </span>
-//                 <span className="truncate block text-xs text-muted-foreground">
-//                   {profile?.email ?? ""}
-//                 </span>
-//               </span>
-//             </DropdownMenuTrigger>
-//             <DropdownMenuContent
-//               align="end"
-//               side="top"
-//               sideOffset={6}
-//               className="min-w-56 bg-popover text-popover-foreground ring-border"
-//             >
-//               <DropdownMenuItem
-//                 render={
-//                   <Link
-//                     href="/settings?tab=profile"
-//                     onClick={onClose}
-//                     className="text-popover-foreground focus:bg-accent focus:text-accent-foreground"
-//                   />
-//                 }
-//               >
-//                 <User className="size-4" />
-//                 {t("menuProfile")}
-//               </DropdownMenuItem>
-//               <DropdownMenuItem
-//                 render={
-//                   <Link
-//                     href="/settings?tab=whatsapp"
-//                     onClick={onClose}
-//                     className="text-popover-foreground focus:bg-accent focus:text-accent-foreground"
-//                   />
-//                 }
-//               >
-//                 <Settings className="size-4" />
-//                 {t("menuSettings")}
-//               </DropdownMenuItem>
-//               <DropdownMenuSeparator className="bg-border" />
-//               <DropdownMenuItem
-//                 onClick={signOut}
-//                 className="text-popover-foreground focus:bg-accent focus:text-accent-foreground"
-//               >
-//                 <LogOut className="size-4" />
-//                 {t("menuSignOut")}
-//               </DropdownMenuItem>
-//             </DropdownMenuContent>
-//           </DropdownMenu>
-//         </div>
-//       </aside>
-//     </>
-//   );
-// }
-
-
-
-
-
-
-
-
-
 
 "use client";
 
@@ -455,8 +36,11 @@ import {
   Blocks,
   Settings,
   Share2,
+  Sparkles,
   Shield,
   ShieldAlert,
+  
+
   Tags,
   User,
   UserCog,
@@ -468,6 +52,7 @@ import {
 } from "lucide-react";
 
 import type { AccountRole } from "@/lib/auth/roles";
+import { ParsonaLogoMark } from "@/components/ui/parsona-logo";
 
 import {
   Avatar,
@@ -1044,7 +629,7 @@ export function Sidebar({
               : "gap-2.5 px-2.5",
 
             active
-              ? "bg-muted text-foreground"
+              ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
               : "text-foreground/90 hover:bg-muted/60 hover:text-foreground"
           )}
         >
@@ -1283,10 +868,10 @@ export function Sidebar({
         className={cn(
           "inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5",
           "text-[9px] font-semibold uppercase tracking-wide",
-          meta.className
+          
         )}
       >
-        <Icon size={11} />
+       
         {t(meta.labelKey as string)}
       </span>
     );
@@ -1319,8 +904,8 @@ export function Sidebar({
               ? "justify-center px-0"
               : "gap-2.5 px-2",
             active
-              ? "!bg-zinc-100 !text-zinc-900 dark:!bg-zinc-800 dark:!text-zinc-100"
-              : "!text-foreground hover:!bg-zinc-50 dark:hover:!bg-zinc-800/50"
+              ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
+              : "text-foreground hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
           )}
         >
           <span
@@ -1359,22 +944,6 @@ export function Sidebar({
 
   return (
     <>
-      <style jsx global>{`
-        /* Keep selected primary navigation neutral regardless of the account accent. */
-        html[data-mode="light"] .sidebar-nav-link[data-nav-active="true"],
-        html:not([data-mode="dark"]) .sidebar-nav-link[data-nav-active="true"] {
-          background-color: #f4f4f5 !important;
-          color: #18181b !important;
-        }
-        html[data-mode="dark"] .sidebar-nav-link[data-nav-active="true"] {
-          background-color: #27272a !important;
-          color: #f4f4f5 !important;
-        }
-        .sidebar-nav-link[data-nav-active="true"] .sidebar-nav-label {
-          color: inherit !important;
-          font-weight: 600 !important;
-        }
-      `}</style>
       {/* Mobile backdrop */}
       <button
         type="button"
@@ -1395,7 +964,7 @@ export function Sidebar({
         data-collapsed={collapsed}
         className={cn(
           "fixed inset-y-0 left-0 z-40 flex h-dvh flex-col",
-          "border-r border-border bg-card",
+          "rounded-md",
           "transition-[width,transform] duration-200 ease-in-out",
 
           // Mobile drawer stays full width
@@ -1405,7 +974,7 @@ export function Sidebar({
             : "-translate-x-full",
 
           // Desktop sizing
-          "lg:static lg:z-0 lg:h-full lg:translate-x-0",
+          "lg:static lg:z-0 lg:m-[2px] lg:h-[calc(100%-4px)] lg:translate-x-0",
           collapsed
             ? "lg:w-[72px]"
             : "lg:w-[248px]"
@@ -1427,22 +996,15 @@ export function Sidebar({
           <Link
             href="/dashboard"
             onClick={onClose}
-            title={collapsed ? t("title") : undefined}
+            title={collapsed ? "Parsona" : undefined}
             className="flex min-w-0 items-center gap-2.5"
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <MessageSquare size={17} strokeWidth={2} />
-            </div>
+            <ParsonaLogoMark size={32} />
 
             {!collapsed && (
-              <div className="min-w-0">
-                <p className="truncate text-[14px] font-bold tracking-tight text-foreground">
-                  {t("title")}
-                </p>
-                <p className="text-[9px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                  Workspace
-                </p>
-              </div>
+              <span className="truncate [font-family:var(--font-serif),Georgia,serif] text-[22px] leading-none font-normal tracking-[-0.02em] text-foreground">
+                Parsona
+              </span>
             )}
           </Link>
 
@@ -1495,7 +1057,7 @@ export function Sidebar({
             MAIN NAVIGATION
         ============================================ */}
 
-        <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-3">
+        <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <ul className="space-y-1.5">
             {/* Main navigation */}
             {mainNavItems.map(renderNavItem)}
@@ -1541,6 +1103,39 @@ export function Sidebar({
         </nav>
 
         {/* ============================================
+            FLOW ASSIST CARD (IRIDESCENT ORB CALLOUT)
+        ============================================ */}
+
+        {!collapsed && (
+          <div className="relative mx-2 mb-2 shrink-0 overflow-hidden rounded-[8px] border border-border bg-[#D5DCE4] p-3.5 text-[#0A0A0A] dark:bg-[#1a1c22] dark:text-[#FAFAFA]">
+            <img
+              src="/images/iridescent-orb.webp"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -right-[55%] top-[60%] w-[140%] max-w-none -translate-y-1/2 rotate-[22deg] -scale-x-100 opacity-90 dark:opacity-55"
+            />
+            <div className="relative z-10">
+              <div className="flex items-center gap-1.5 text-xs font-semibold">
+                <Sparkles className="size-3.5 shrink-0" />
+                <span>Flow Assist</span>
+              </div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[#27272A] dark:text-[#D4D4D8]">
+                {totalUnread > 0
+                  ? `${totalUnread} conversation${totalUnread === 1 ? "" : "s"} waiting. Review replies?`
+                  : "AI agents & automation flows are active."}
+              </p>
+              <Link
+                href={totalUnread > 0 ? "/inbox?filter=waiting" : "/flows"}
+                onClick={onClose}
+                className="mt-2.5 inline-flex items-center justify-center rounded-[6px] bg-[#0A0A0A] px-3 py-1 text-[11px] font-medium text-white shadow-2xs transition-colors hover:bg-[#262626] dark:bg-[#FAFAFA] dark:text-[#0A0A0A] dark:hover:bg-[#E4E4E7]"
+              >
+                {totalUnread > 0 ? "Review list" : "Open flows"}
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================
             BOTTOM SETTINGS
         ============================================ */}
 
@@ -1556,28 +1151,21 @@ export function Sidebar({
             ACCOUNT FOOTER
         ============================================ */}
 
-        <div className="shrink-0 border-t border-border bg-card/80 p-2.5 space-y-1.5">
-          {/* Account strip */}
-          {showAccountStrip && account?.name && (
-            <div
-              className={cn(
-                "flex min-w-0 items-center gap-2 rounded-md border border-border/60",
-                "bg-muted/40 px-2.5 py-1.5",
-                collapsed && "lg:hidden"
-              )}
-            >
-              <UsersRound
-                size={13}
-                className="shrink-0 text-muted-foreground"
-              />
-
-              <span
-                className="min-w-0 flex-1 truncate text-[11px] font-medium text-foreground"
-                title={account.name}
-              >
-                {account.name}
-              </span>
-
+        <div className="shrink-0 mb-2 bg-card rounded-md p-2">
+          {showAccountStrip && account?.name && !collapsed && (
+            <div className="mb-1.5 flex min-w-0 items-center justify-between gap-2 border-b border-border/60 px-1.5 pb-2">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <UsersRound
+                  size={13}
+                  className="shrink-0 text-muted-foreground"
+                />
+                <span
+                  className="truncate text-[11.5px] font-medium text-foreground"
+                  title={account.name}
+                >
+                  {account.name}
+                </span>
+              </div>
               {renderAccountRole()}
             </div>
           )}
@@ -1591,17 +1179,16 @@ export function Sidebar({
                   : undefined
               }
               className={cn(
-                "group flex w-full items-center rounded-md p-1.5",
-                "border border-transparent transition-colors",
-                "hover:border-border/80 hover:bg-muted/60",
+                "group flex w-full items-center rounded-[6px] p-1.5",
+                "transition-colors hover:bg-muted/70",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                "data-popup-open:bg-muted/60 data-popup-open:border-border/80",
+                "data-popup-open:bg-muted/70",
                 collapsed
                   ? "justify-center"
                   : "gap-2.5"
               )}
             >
-              <Avatar className="size-7 shrink-0 rounded-md border border-border/60">
+              <Avatar className="size-7 shrink-0 rounded-full border border-border/60">
                 {profile?.avatar_url && (
                   <AvatarImage
                     src={profile.avatar_url}
@@ -1612,7 +1199,7 @@ export function Sidebar({
                   />
                 )}
 
-                <AvatarFallback className="rounded-md bg-muted text-[11px] font-semibold text-foreground">
+                <AvatarFallback className="rounded-full bg-muted text-[11px] font-semibold text-foreground">
                   {profile?.full_name
                     ?.charAt(0)
                     ?.toUpperCase() ??

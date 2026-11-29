@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
 import { ArrowRight, Menu, X } from 'lucide-react'
-import { BTN_PRIMARY, BTN_SECONDARY, BTN_SM, DISPLAY_FONT, MONO_FONT, ParsonaMark } from './shared'
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_SM, DISPLAY_FONT, MONO_FONT, ParsonaMark, SERIF_FONT } from './shared'
 
 const NAV_LINKS = [
   { href: '#platform', id: 'platform', label: 'Product' },
@@ -104,11 +104,11 @@ export function Navbar({ user }: { user?: User | null }) {
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }
             }}
-            className={`flex items-center gap-2.5 ${DISPLAY_FONT} text-[18px] font-bold tracking-[-0.03em] text-[#0A0A0A] shrink-0`}
+            className={`flex items-center gap-2.5 ${SERIF_FONT} text-[22px] font-normal tracking-[-0.02em] text-[#0A0A0A] shrink-0`}
             aria-label="Parsona home"
           >
             <ParsonaMark variant="dark" />
-            <span>Parsona</span>
+            <span className="leading-none">Parsona</span>
           </Link>
 
           {/* Desktop Navigation */}

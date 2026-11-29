@@ -85,11 +85,7 @@ function SignupPageInner() {
   if (success) {
     return (
       <AuthSplitShell
-        title={
-          <span className="font-light tracking-tighter text-foreground">
-            {t("checkEmailTitle")}
-          </span>
-        }
+        title={t("checkEmailTitle")}
         description={t.rich("checkEmailDesc", {
           email,
           strong: (chunks) => (
@@ -103,7 +99,7 @@ function SignupPageInner() {
               ? `/login?invite=${encodeURIComponent(inviteToken)}`
               : "/login"
           }
-          className="animate-element animate-delay-300 flex w-full items-center justify-center rounded-2xl border border-border py-3.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+          className="flex h-10 w-full items-center justify-center rounded-[6px] border border-border text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
           {t("backToSignIn")}
         </Link>
@@ -113,21 +109,17 @@ function SignupPageInner() {
 
   return (
     <AuthSplitShell
-      title={
-        <span className="font-light tracking-tighter text-foreground">
-          {inviteToken ? t("titleJoin") : t("title")}
-        </span>
-      }
+      title={inviteToken ? t("titleJoin") : t("title")}
       description={inviteToken ? t("descJoin") : t("desc")}
     >
       <form onSubmit={handleSignup} className="space-y-4">
         {error && (
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="rounded-[6px] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
             {error}
           </div>
         )}
 
-        <div className="animate-element animate-delay-300 space-y-1.5">
+        <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">
             {t("fullNameLabel")}
           </label>
@@ -139,12 +131,12 @@ function SignupPageInner() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
-              className="w-full rounded-2xl bg-transparent p-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="w-full rounded-[6px] bg-transparent px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </GlassInputWrapper>
         </div>
 
-        <div className="animate-element animate-delay-400 space-y-1.5">
+        <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">
             {t("emailLabel")}
           </label>
@@ -156,12 +148,12 @@ function SignupPageInner() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full rounded-2xl bg-transparent p-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="w-full rounded-[6px] bg-transparent px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </GlassInputWrapper>
         </div>
 
-        <div className="animate-element animate-delay-500 space-y-1.5">
+        <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">
             {t("passwordLabel")}
           </label>
@@ -175,7 +167,7 @@ function SignupPageInner() {
           />
         </div>
 
-        <div className="animate-element animate-delay-600 space-y-1.5">
+        <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">
             {t("confirmPasswordLabel")}
           </label>
@@ -192,13 +184,13 @@ function SignupPageInner() {
         <button
           type="submit"
           disabled={loading}
-          className="animate-element animate-delay-700 w-full rounded-2xl bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+          className="h-10 w-full rounded-[6px] bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
         >
           {loading ? t("creating") : t("submit")}
         </button>
       </form>
 
-      <p className="animate-element animate-delay-800 text-center text-sm text-muted-foreground">
+      <p className="text-center text-xs text-muted-foreground sm:text-sm">
         {t("haveAccount")}{" "}
         <Link
           href={
@@ -206,7 +198,7 @@ function SignupPageInner() {
               ? `/login?invite=${encodeURIComponent(inviteToken)}`
               : "/login"
           }
-          className="text-primary transition-colors hover:underline"
+          className="font-medium text-foreground transition-colors hover:underline"
         >
           {t("signIn")}
         </Link>

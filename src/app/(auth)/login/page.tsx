@@ -84,11 +84,7 @@ function LoginPageInner() {
 
   return (
     <SignInPage
-      title={
-        <span className="font-light tracking-tighter text-foreground">
-          {inviteToken ? t("titleAccept") : t("titleWelcome")}
-        </span>
-      }
+      title={inviteToken ? t("titleAccept") : t("titleWelcome")}
       description={inviteToken ? t("descAccept") : t("descWelcome")}
       email={email}
       onEmailChange={setEmail}

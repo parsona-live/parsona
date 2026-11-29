@@ -14,7 +14,7 @@ export interface ParsonaLogoMarkProps {
 
 /**
  * Official Parsona Logo Mark from `public/logo/parsona-updated logo.svg`.
- * Uses #080808 container with #CFC3FF symbol, with a subtle border on dark surfaces.
+ * Uses #080808 container with #FFFFFF symbol, with a subtle border on dark surfaces.
  */
 export function ParsonaLogoMark({
   variant = "primary",
@@ -24,25 +24,19 @@ export function ParsonaLogoMark({
   const isInverse = variant === "inverse";
 
   return (
-    <span
-      className={`inline-grid place-items-center shrink-0 rounded-[10px] overflow-hidden bg-[#080808] ${
-        isInverse ? "border border-white/15" : ""
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      fill="none"
+      aria-hidden="true"
+      className={`shrink-0 rounded ${
+        isInverse ? "ring-1 ring-white/15" : ""
       } ${className}`}
-      style={{
-        width: size,
-        height: size,
-      }}
     >
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 100 100"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path d={PARSONA_LOGO_PATH_OUTER} fill="#CFC3FF" />
-        <path d={PARSONA_LOGO_PATH_INNER} fill="#CFC3FF" />
-      </svg>
-    </span>
+      <rect width="100" height="100" fill="#080808" />
+      <path d={PARSONA_LOGO_PATH_OUTER} fill="#FFFFFF" />
+      <path d={PARSONA_LOGO_PATH_INNER} fill="#FFFFFF" />
+    </svg>
   );
 }

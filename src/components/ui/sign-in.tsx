@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
+import { ParsonaLogoMark } from '@/components/ui/parsona-logo';
 
 // --- HELPER COMPONENTS (ICONS) ---
 
@@ -87,7 +89,7 @@ interface SignInPageProps {
 // --- SUB-COMPONENTS ---
 
 export const GlassInputWrapper = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-border bg-foreground/[0.03] backdrop-blur-sm transition-colors focus-within:border-primary/70 focus-within:bg-primary/5">
+  <div className="rounded-[6px] border border-border bg-background transition-colors focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground/15">
     {children}
   </div>
 );
@@ -120,7 +122,7 @@ export const GlassPasswordInput = ({
           onChange={onChange ? (e) => onChange(e.target.value) : undefined}
           autoComplete={autoComplete}
           required={required}
-          className="w-full rounded-2xl bg-transparent p-3.5 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className="w-full rounded-[6px] bg-transparent px-3.5 py-2.5 pr-11 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
         <button
           type="button"
@@ -129,9 +131,9 @@ export const GlassPasswordInput = ({
           className="absolute inset-y-0 right-3 flex items-center"
         >
           {showPassword ? (
-            <EyeOff className="h-5 w-5 text-muted-foreground transition-colors hover:text-foreground" />
+            <EyeOff className="h-4 w-4 text-muted-foreground transition-colors hover:text-foreground" />
           ) : (
-            <Eye className="h-5 w-5 text-muted-foreground transition-colors hover:text-foreground" />
+            <Eye className="h-4 w-4 text-muted-foreground transition-colors hover:text-foreground" />
           )}
         </button>
       </div>
@@ -139,40 +141,9 @@ export const GlassPasswordInput = ({
   );
 };
 
-const TestimonialCard = ({
-  testimonial,
-  delay,
-}: {
-  testimonial: Testimonial;
-  delay: string;
-}) => (
-  <div
-    className={`animate-testimonial ${delay} flex w-64 items-start gap-3 rounded-3xl border border-white/20 bg-black/35 p-5 text-white shadow-xl backdrop-blur-xl`}
-  >
-    {testimonial.avatarSrc ? (
-      <img
-        src={testimonial.avatarSrc}
-        className="h-10 w-10 shrink-0 rounded-2xl object-cover"
-        alt={testimonial.name}
-      />
-    ) : (
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-xs font-semibold text-white">
-        {testimonial.initials ?? testimonial.name.slice(0, 2).toUpperCase()}
-      </div>
-    )}
-    <div className="text-xs leading-snug">
-      <p className="font-semibold text-white">{testimonial.name}</p>
-      <p className="text-white/70">{testimonial.handle}</p>
-      <p className="mt-1.5 text-white/90 leading-relaxed">{testimonial.text}</p>
-    </div>
-  </div>
-);
-
 export const AuthSplitShell = ({
   title,
   description,
-  heroImageSrc,
-  testimonials = [],
   children,
 }: {
   title: React.ReactNode;
@@ -182,82 +153,59 @@ export const AuthSplitShell = ({
   children: React.ReactNode;
 }) => {
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col bg-background text-foreground md:flex-row">
-      {/* Left column: auth form */}
-      <section className="flex flex-1 items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-md">
+    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-background px-4 py-12 text-foreground">
+      {/* Architectural blueprint grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-50"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(120,120,128,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,120,128,0.07) 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
+        }}
+      />
+
+      {/* Ambient Iridescent Gradient Orb */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none"
+      >
+        <img
+          src="/images/iridescent-orb.webp"
+          alt=""
+          className="h-[660px] w-[660px] max-w-none object-contain opacity-50 blur-[1px] saturate-110 sm:h-[860px] sm:w-[860px] dark:opacity-40"
+        />
+      </div>
+
+      {/* Centered Brand + Auth Card */}
+      <div className="relative z-10 flex w-full max-w-[460px] flex-col items-center gap-6">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2.5 [font-family:var(--font-serif),Georgia,serif] text-[24px] leading-none font-normal tracking-[-0.02em] text-foreground transition-opacity hover:opacity-80"
+          aria-label="Parsona home"
+        >
+          <ParsonaLogoMark size={30} />
+          <span className="leading-none">Parsona</span>
+        </Link>
+
+        <div className="w-full rounded-xl border border-border bg-card/95 p-6 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-8">
           <div className="flex flex-col gap-5">
-            <h1 className="animate-element animate-delay-100 text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
-              {title}
-            </h1>
-            <p className="animate-element animate-delay-200 text-sm text-muted-foreground">
-              {description}
-            </p>
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground">
+                <span className="size-1.5 shrink-0 bg-[#2563EB]" aria-hidden="true" />
+                <span>Parsona · Account</span>
+              </div>
+              <h1 className="[font-family:var(--font-serif),Georgia,serif] text-[30px] leading-[1.1] font-normal tracking-[-0.02em] text-foreground sm:text-[34px]">
+                {title}
+              </h1>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {description}
+              </p>
+            </div>
             {children}
           </div>
         </div>
-      </section>
-
-      {/* Right column: vibrant abstract hero + glassmorphic testimonials */}
-      <section className="relative hidden flex-1 p-4 md:block">
-        <div
-          className="animate-slide-right animate-delay-300 relative h-full min-h-[560px] w-full overflow-hidden rounded-3xl bg-cover bg-center"
-          style={
-            heroImageSrc
-              ? { backgroundImage: `url(${heroImageSrc})` }
-              : {
-                  background:
-                    'radial-gradient(circle at 20% 20%, #818cf8 0%, transparent 45%), radial-gradient(circle at 80% 30%, #f43f5e 0%, transparent 50%), radial-gradient(circle at 50% 80%, #6366f1 0%, #0f172a 75%)',
-                }
-          }
-        >
-          {/* Abstract flowing wave ribbons */}
-          {!heroImageSrc && (
-            <svg
-              viewBox="0 0 800 900"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-80 mix-blend-screen"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="ribbon1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#c7d2fe" stopOpacity="0.9" />
-                  <stop offset="50%" stopColor="#6366f1" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#fb7185" stopOpacity="0.85" />
-                </linearGradient>
-                <linearGradient id="ribbon2" x1="100%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#e0e7ff" stopOpacity="0.85" />
-                  <stop offset="100%" stopColor="#f97316" stopOpacity="0.55" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M-120,250 C140,80 340,420 920,120 L920,380 C420,620 180,260 -120,480 Z"
-                fill="url(#ribbon1)"
-              />
-              <path
-                d="M-100,560 C220,320 480,680 920,360 L920,640 C480,880 180,520 -100,760 Z"
-                fill="url(#ribbon2)"
-              />
-            </svg>
-          )}
-
-          {testimonials.length > 0 && (
-            <div className="absolute bottom-8 left-1/2 flex w-full -translate-x-1/2 justify-center gap-4 px-8">
-              <TestimonialCard testimonial={testimonials[0]} delay="animate-delay-1000" />
-              {testimonials[1] && (
-                <div className="hidden xl:flex">
-                  <TestimonialCard testimonial={testimonials[1]} delay="animate-delay-1200" />
-                </div>
-              )}
-              {testimonials[2] && (
-                <div className="hidden 2xl:flex">
-                  <TestimonialCard testimonial={testimonials[2]} delay="animate-delay-1400" />
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+      </div>
     </div>
   );
 };
@@ -265,10 +213,8 @@ export const AuthSplitShell = ({
 // --- MAIN COMPONENT ---
 
 export const SignInPage: React.FC<SignInPageProps> = ({
-  title = <span className="font-light tracking-tighter text-foreground">Welcome</span>,
+  title = 'Welcome back',
   description = 'Access your account and continue your journey with us',
-  heroImageSrc,
-  testimonials = [],
   onSignIn,
   onGoogleSignIn,
   onResetPassword,
@@ -291,25 +237,20 @@ export const SignInPage: React.FC<SignInPageProps> = ({
   createAccountLabel = 'Create Account',
 }) => {
   return (
-    <AuthSplitShell
-      title={title}
-      description={description}
-      heroImageSrc={heroImageSrc}
-      testimonials={testimonials}
-    >
+    <AuthSplitShell title={title} description={description}>
       <form className="space-y-4" onSubmit={onSignIn}>
         {warning && (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
+          <div className="rounded-[6px] border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-700 dark:text-amber-300">
             {warning}
           </div>
         )}
         {error && (
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="rounded-[6px] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
             {error}
           </div>
         )}
 
-        <div className="animate-element animate-delay-300 space-y-1.5">
+        <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">{emailLabel}</label>
           <GlassInputWrapper>
             <input
@@ -320,12 +261,12 @@ export const SignInPage: React.FC<SignInPageProps> = ({
               value={email}
               onChange={onEmailChange ? (e) => onEmailChange(e.target.value) : undefined}
               placeholder={emailPlaceholder}
-              className="w-full rounded-2xl bg-transparent p-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="w-full rounded-[6px] bg-transparent px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </GlassInputWrapper>
         </div>
 
-        <div className="animate-element animate-delay-400 space-y-1.5">
+        <div className="space-y-1.5">
           <label className="text-xs font-medium text-muted-foreground">{passwordLabel}</label>
           <GlassPasswordInput
             name="password"
@@ -337,10 +278,10 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           />
         </div>
 
-        <div className="animate-element animate-delay-500 flex items-center justify-between text-sm">
-          <label className="flex cursor-pointer items-center gap-2.5">
+        <div className="flex items-center justify-between text-xs sm:text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
             <input type="checkbox" name="rememberMe" className="custom-checkbox" />
-            <span className="text-foreground/90">Keep me signed in</span>
+            <span className="text-muted-foreground">Keep me signed in</span>
           </label>
           <a
             href="/forgot-password"
@@ -350,7 +291,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
                 onResetPassword();
               }
             }}
-            className="text-primary transition-colors hover:underline"
+            className="font-medium text-foreground transition-colors hover:underline"
           >
             {forgotPasswordLabel}
           </a>
@@ -359,7 +300,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
         <button
           type="submit"
           disabled={loading}
-          className="animate-element animate-delay-600 w-full rounded-2xl bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+          className="h-10 w-full rounded-[6px] bg-primary text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
         >
           {loading ? loadingLabel : submitLabel}
         </button>
@@ -367,9 +308,9 @@ export const SignInPage: React.FC<SignInPageProps> = ({
 
       {onGoogleSignIn && (
         <>
-          <div className="animate-element animate-delay-700 relative flex items-center justify-center py-1">
+          <div className="relative flex items-center justify-center py-1">
             <span className="w-full border-t border-border" />
-            <span className="absolute bg-background px-4 text-xs text-muted-foreground">
+            <span className="absolute bg-card px-3 text-xs text-muted-foreground">
               Or continue with
             </span>
           </div>
@@ -377,7 +318,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
           <button
             type="button"
             onClick={onGoogleSignIn}
-            className="animate-element animate-delay-800 flex w-full items-center justify-center gap-3 rounded-2xl border border-border py-3.5 text-sm font-medium transition-colors hover:bg-secondary"
+            className="flex h-10 w-full items-center justify-center gap-2.5 rounded-[6px] border border-border bg-card text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             <GoogleIcon />
             Continue with Google
@@ -385,7 +326,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
         </>
       )}
 
-      <p className="animate-element animate-delay-900 text-center text-sm text-muted-foreground">
+      <p className="text-center text-xs text-muted-foreground sm:text-sm">
         {noAccountLabel}{' '}
         <a
           href="/signup"
@@ -395,7 +336,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({
               onCreateAccount();
             }
           }}
-          className="text-primary transition-colors hover:underline"
+          className="font-medium text-foreground transition-colors hover:underline"
         >
           {createAccountLabel}
         </a>
