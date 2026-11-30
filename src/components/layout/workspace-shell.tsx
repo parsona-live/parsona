@@ -53,7 +53,7 @@ export function WorkspaceShell({
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="-m-4 sm:-m-6 lg:-m-7 flex min-h-[calc(100vh-3.5rem)] flex-col md:flex-row bg-background text-foreground">
+    <div className="-m-4 sm:-m-6 min-w-0 overflow-x-hidden flex min-h-[calc(100vh-5rem)] flex-col md:flex-row bg-card  text-foreground">
       {/* Secondary Left Sidebar — solid bg-card matching main Sidebar */}
       <aside
         className={cn(
@@ -175,8 +175,8 @@ export function WorkspaceShell({
         </div>
       </aside>
 
-      {/* Main Workspace Area — no inner header, content starts directly at the top */}
-      <div className="flex-1 flex flex-col min-w-0 bg-background">
+      {/* Main Workspace Area — subtle architectural surface matching bg-card shell */}
+      <div className="flex-1 flex flex-col min-w-0 bg-zinc-50/70 dark:bg-zinc-950/35">
         <div className={cn('flex-1 min-w-0', noPadding ? 'flex flex-col' : 'p-4 sm:p-5 space-y-4 overflow-x-hidden')}>
           {children}
         </div>

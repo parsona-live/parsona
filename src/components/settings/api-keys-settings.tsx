@@ -127,12 +127,17 @@ export function ApiKeysSettings() {
     }
   }
 
+  const description = t.rich('description', {
+    apiCode: (chunks: React.ReactNode) => <code className="text-xs">{chunks}</code>,
+    headerCode: (chunks: React.ReactNode) => <code className="text-xs">{chunks}</code>,
+  });
+
   if (loading) {
     return (
       <section className="animate-in fade-in-50 space-y-6 duration-200">
         <SettingsPanelHead
           title={t('title')}
-          description={t('description')}
+          description={description}
         />
         <div className="flex justify-end">
           <Skeleton className="h-9 w-36 rounded-lg" />
@@ -158,12 +163,7 @@ export function ApiKeysSettings() {
     <section className="animate-in fade-in-50 space-y-6 duration-200">
       <SettingsPanelHead
         title={t('title')}
-        description={
-          t.rich('description', {
-            apiCode: (chunks: React.ReactNode) => <code className="text-xs">{chunks}</code>,
-            headerCode: (chunks: React.ReactNode) => <code className="text-xs">{chunks}</code>
-          })
-        }
+        description={description}
         action={
           <RequireRole min="admin">
             <Button onClick={() => setCreateOpen(true)}>
