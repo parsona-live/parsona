@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { Mail, Phone } from 'lucide-react'
-import { DISPLAY_FONT, MONO_FONT, ParsonaMark } from './shared'
+import { MONO_FONT, ParsonaMark, SERIF_FONT } from './shared'
 
 const FOOTER_COLUMNS = [
   {
@@ -42,9 +42,9 @@ export function Footer() {
           <div className="min-w-0 max-[720px]:col-span-2">
             <Link
               href="/"
-              className={`inline-flex items-center gap-2.5 ${DISPLAY_FONT} text-[18px] font-bold tracking-[-0.03em] text-white`}
+              className={`inline-flex items-center gap-2.5 ${SERIF_FONT} text-[22px] font-normal tracking-[-0.025em] text-white`}
             >
-              <ParsonaMark variant="inverse" />
+              <ParsonaMark variant="inverse" className="!rounded-full" />
               <span>Parsona</span>
             </Link>
             <p className="text-[#A1A1AA] mt-3.5 max-w-[300px] text-[14px] leading-[1.6]">

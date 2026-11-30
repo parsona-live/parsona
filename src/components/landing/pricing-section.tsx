@@ -7,7 +7,6 @@ import {
   BlueprintFrame,
   BTN_PRIMARY,
   BTN_SECONDARY,
-  DISPLAY_FONT,
   MONO_FONT,
   SectionEyebrow,
   SERIF_FONT,
@@ -168,7 +167,7 @@ export function PricingSection() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className={`${DISPLAY_FONT} text-[18px] font-semibold text-[#0A0A0A]`}>
+                    <h3 className={`${SERIF_FONT} text-[24px] font-normal tracking-[-0.02em] text-[#0A0A0A]`}>
                       {tier.name}
                     </h3>
                     {tier.popular && (
@@ -190,7 +189,7 @@ export function PricingSection() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.16, ease: EASE }}
-                            className={`${DISPLAY_FONT} text-[38px] font-bold tracking-[-0.03em] leading-none text-[#0A0A0A] tabular-nums inline-block`}
+                            className={`${SERIF_FONT} text-[42px] font-normal tracking-[-0.025em] leading-none text-[#0A0A0A] tabular-nums inline-block`}
                           >
                             {price}
                           </motion.span>
@@ -206,7 +205,7 @@ export function PricingSection() {
                       </>
                     ) : (
                       <span
-                        className={`${DISPLAY_FONT} text-[30px] font-bold tracking-[-0.025em] leading-[1.1] text-[#0A0A0A]`}
+                        className={`${SERIF_FONT} text-[36px] font-normal tracking-[-0.025em] leading-[1.1] text-[#0A0A0A]`}
                       >
                         {tier.customHeadline}
                       </span>

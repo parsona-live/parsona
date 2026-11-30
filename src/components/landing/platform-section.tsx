@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   BlueprintFrame,
   BTN_PRIMARY,
@@ -20,7 +20,6 @@ interface CarouselSlide {
   image: string
   alt: string
   accent: string
-  bgTint: string
 }
 
 const SLIDE_DURATION_MS = 5000
@@ -29,62 +28,61 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
   {
     id: 'inbox',
     kicker: 'Team Inbox',
-    image: '/images/landing/corosol1.webp',
+    image: '/images/landing/corosol/corosol1.png',
     alt: 'Parsona shared team inbox preview',
     accent: '#10B981',
-    bgTint: '#ECFDF5',
   },
   {
     id: 'broadcasts',
     kicker: 'Broadcasts',
-    image: '/images/landing/corosol2.webp',
+    image: '/images/landing/corosol/corosol2.png',
     alt: 'Parsona broadcast campaigns preview',
     accent: '#2563EB',
-    bgTint: '#EFF6FF',
   },
   {
     id: 'crm',
     kicker: 'Built-in CRM',
-    image: '/images/landing/corosol3.webp',
+    image: '/images/landing/corosol/corosol3.png',
     alt: 'Parsona built-in CRM preview',
     accent: '#0A0A0A',
-    bgTint: '#F4F4F5',
   },
   {
     id: 'flows',
     kicker: 'Flow Builder',
-    image: '/images/landing/corosol4.webp',
+    image: '/images/landing/corosol/corosol4.png',
     alt: 'Parsona visual flow builder preview',
     accent: '#F59E0B',
-    bgTint: '#FFFBEB',
   },
   {
     id: 'ai',
     kicker: 'AI Agents',
-    image: '/images/landing/corosol5.webp',
+    image: '/images/landing/corosol/corosol5.png',
     alt: 'Parsona AI agents preview',
     accent: '#7C3AED',
-    bgTint: '#F5F3FF',
   },
 ]
 
 export function PlatformSection() {
   const [activeIndex, setActiveIndex] = useState(0)
-  const [progress, setProgress] = useState(0)
   const startRef = useRef<number>(0)
+  const activeBarRef = useRef<HTMLSpanElement | null>(null)
 
   useEffect(() => {
     startRef.current = performance.now()
+    if (activeBarRef.current) {
+      activeBarRef.current.style.transform = 'scaleX(0)'
+    }
     let rafId = 0
 
     const tick = (now: number) => {
-      const pct = Math.min(100, ((now - startRef.current) / SLIDE_DURATION_MS) * 100)
-      if (pct >= 100) {
-        setProgress(0)
+      const ratio = Math.min(1, (now - startRef.current) / SLIDE_DURATION_MS)
+      if (activeBarRef.current) {
+        activeBarRef.current.style.transform = `scaleX(${ratio})`
+      }
+      if (ratio >= 1) {
         setActiveIndex((idx) => (idx + 1) % CAROUSEL_SLIDES.length)
         return
       }
-      setProgress(pct)
       rafId = window.requestAnimationFrame(tick)
     }
 
@@ -93,11 +91,8 @@ export function PlatformSection() {
   }, [activeIndex])
 
   const goToSlide = (idx: number) => {
-    setProgress(0)
     setActiveIndex(idx)
   }
-
-  const current = CAROUSEL_SLIDES[activeIndex]
 
   return (
     <section id="platform">
@@ -137,29 +132,34 @@ export function PlatformSection() {
 
         {/* Flush Auto-Advancing Image Carousel with Top-Border Progress Bar on Attached Bottom Tabs */}
         <div className="border border-[#E5E5E5] rounded-[10px] overflow-hidden bg-white shadow-[var(--shadow-card)]">
-          {/* Subtle Tinted Image Viewport with Margin */}
-          <div
-            className="p-6 max-[720px]:p-3 transition-colors duration-300"
-            style={{ backgroundColor: current.bgTint }}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={current.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2, ease: EASE }}
-                className="relative aspect-[16/9] w-full rounded-[8px] overflow-hidden bg-transparent"
-              >
-                <Image
-                  src={current.image}
-                  alt={current.alt}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              </motion.div>
-            </AnimatePresence>
+          {/* Full-bleed Image Viewport — all slides stay mounted for zero-flicker crossfade */}
+          <div className="relative aspect-[16/9] w-full overflow-hidden">
+            {CAROUSEL_SLIDES.map((slide, idx) => {
+              const isActive = idx === activeIndex
+              return (
+                <motion.div
+                  key={slide.id}
+                  initial={false}
+                  animate={{
+                    opacity: isActive ? 1 : 0,
+                    scale: isActive ? 1 : 1.015,
+                  }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  aria-hidden={!isActive}
+                  className={`absolute inset-0 ${isActive ? 'z-10' : 'z-0 pointer-events-none'}`}
+                >
+                  <Image
+                    src={slide.image}
+                    alt={slide.alt}
+                    fill
+                    unoptimized
+                    loading="eager"
+                    priority={idx === 0}
+                    className="object-cover"
+                  />
+                </motion.div>
+              )
+            })}
           </div>
 
           {/* Attached Bottom Tabs with Progress Bar Connected to Top Border */}
@@ -183,11 +183,13 @@ export function PlatformSection() {
                 >
                   {/* Top-border connected progress bar */}
                   <span
+                    ref={isActive ? activeBarRef : null}
                     aria-hidden="true"
-                    className="absolute top-0 left-0 h-[2.5px]"
+                    className="absolute top-0 left-0 right-0 h-[2.5px] origin-left will-change-transform"
                     style={{
-                      width: isActive ? `${progress}%` : '0%',
+                      transform: 'scaleX(0)',
                       backgroundColor: slide.accent,
+                      opacity: isActive ? 1 : 0,
                     }}
                   />
 

@@ -20,6 +20,7 @@ interface UseCaseCard {
   badgeText: string
   title: string
   description: string
+  image?: string
   slot: string
   chips: string[]
 }
@@ -31,6 +32,7 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#166534',
     title: 'D2C & retail',
     description: 'WhatsApp catalogues, cart recovery, COD verification and live shipping updates.',
+    image: '/images/use-cases/d2c-retail.jpg',
     slot: 'Image · D2C Store',
     chips: ['Cart recovery', 'COD verify'],
   },
@@ -40,6 +42,7 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#5B21B6',
     title: 'Real estate',
     description: 'Qualify Meta ad leads by budget & BHK, drop brochures and book site visits.',
+    image: '/images/use-cases/real-estate.jpg',
     slot: 'Image · Real Estate',
     chips: ['Site visits', 'Lead scoring'],
   },
@@ -49,6 +52,7 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#1E40AF',
     title: 'Clinics & services',
     description: 'Bookings, reschedules and appointment reminders on autopilot with 1-tap handoff.',
+    image: '/images/use-cases/clinics-services.jpg',
     slot: 'Image · Clinic Desk',
     chips: ['Appointments', 'Reminders'],
   },
@@ -58,6 +62,7 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#92400E',
     title: 'Agencies',
     description: 'Manage multiple client brands from one login with separate numbers and roles.',
+    image: '/images/use-cases/agencies.jpg',
     slot: 'Image · Agency Team',
     chips: ['Multi-brand', 'Roles'],
   },
@@ -67,17 +72,9 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#9F1239',
     title: 'Coaching & courses',
     description: 'Answer course FAQs instantly, book counselling calls and send batch reminders.',
+    image: '/images/use-cases/coaching-education.jpg',
     slot: 'Image · Coaching',
     chips: ['Admissions', 'Fee alerts'],
-  },
-  {
-    badge: 'Local',
-    badgeBg: '#ECFDF5',
-    badgeText: '#166534',
-    title: 'Salons & automotive',
-    description: 'Confirm bookings, schedule test drives and collect Google reviews automatically.',
-    slot: 'Image · Local Studio',
-    chips: ['Rebooking', 'Reviews'],
   },
 ]
 
@@ -110,13 +107,25 @@ const QUOTES = [
 
 function CompactUseCaseCard({ card }: { card: UseCaseCard }) {
   return (
-    <article className="w-[300px] shrink-0 bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 shadow-[var(--shadow-card)] hover:border-[#0A0A0A] transition-colors flex flex-col">
-      <MediaPlaceholder
-        type="image"
-        label={card.slot}
-        aspectClass="aspect-[16/10]"
-        className="mb-3"
-      />
+    <article className="group w-[300px] shrink-0 bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 shadow-[var(--shadow-card)] hover:border-[#0A0A0A] transition-colors flex flex-col">
+      {card.image ? (
+        <div className="relative aspect-[16/10] w-full rounded-[7px] overflow-hidden border border-[#E5E5E5] bg-[#FAFAFA] mb-3">
+          <Image
+            src={card.image}
+            alt={card.title}
+            fill
+            unoptimized
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        </div>
+      ) : (
+        <MediaPlaceholder
+          type="image"
+          label={card.slot}
+          aspectClass="aspect-[16/10]"
+          className="mb-3"
+        />
+      )}
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span
           className={`${MONO_FONT} font-medium text-[10px] uppercase tracking-[0.06em] px-2 py-0.5 rounded-[4px]`}

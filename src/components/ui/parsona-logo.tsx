@@ -14,7 +14,7 @@ export interface ParsonaLogoMarkProps {
 
 /**
  * Official Parsona Logo Mark from `public/logo/parsona-updated logo.svg`.
- * Uses #080808 container with #36FE32 symbol, with a subtle border on dark surfaces.
+ * Uses #080808 container with #FFFFFF symbol, with a subtle border on dark surfaces.
  */
 export function ParsonaLogoMark({
   variant = "primary",
@@ -40,8 +40,8 @@ export function ParsonaLogoMark({
         fill="none"
         aria-hidden="true"
       >
-        <path d={PARSONA_LOGO_PATH_OUTER} fill="#36FE32" />
-        <path d={PARSONA_LOGO_PATH_INNER} fill="#36FE32" />
+        <path d={PARSONA_LOGO_PATH_OUTER} fill="#FFFFFF" />
+        <path d={PARSONA_LOGO_PATH_INNER} fill="#FFFFFF" />
       </svg>
     </span>
   );

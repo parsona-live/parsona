@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import Image from 'next/image'
-import { ArrowRight, MessageCircle, MessagesSquare, Phone } from 'lucide-react'
+import { ArrowRight, Phone } from 'lucide-react'
 import {
   BlueprintFrame,
   BTN_PRIMARY,
@@ -21,7 +21,8 @@ const CHANNELS: {
   name: ChannelName
   description: string
   color: string
-  softBg: string
+  brandBg: string
+  brandBorder: string
   soon?: boolean
   icon: React.ReactNode
 }[] = [
@@ -29,24 +30,29 @@ const CHANNELS: {
     name: 'WhatsApp',
     description:
       'Official Business API with approved templates, appointment reminders, service lists and click-to-chat links.',
-    color: '#16A34A',
-    softBg: '#ECFDF5',
-    icon: <MessageCircle className="w-4 h-4" />,
+    color: '#25D366',
+    brandBg: '#25D366',
+    brandBorder: '#1EBE5D',
+    icon: (
+      <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.03 2a9.95 9.95 0 0 0-8.46 15.22L2 22l4.93-1.54A9.96 9.96 0 1 0 12.03 2Zm5.8 14.12c-.25.7-1.44 1.34-1.99 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.22-1.62-1.22-3.09s.77-2.19 1.04-2.49c.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.07.13.07.73-.18 1.43Z" />
+      </svg>
+    ),
   },
   {
     name: 'Instagram',
     description:
       'DMs, story replies and comment-to-DM flows that start the moment someone types a keyword.',
     color: '#E11D48',
-    softBg: '#FFF1F2',
+    brandBg: 'linear-gradient(135deg, #F58529 0%, #DD2A7B 52%, #8134AF 100%)',
+    brandBorder: 'rgba(221, 42, 123, 0.45)',
     icon: (
       <svg
-        width="16"
-        height="16"
+        className="w-[17px] h-[17px]"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -61,18 +67,24 @@ const CHANNELS: {
     name: 'Facebook',
     description:
       'Messenger, page comments and click-to-Messenger ad replies, routed to the right teammate.',
-    color: '#2563EB',
-    softBg: '#EFF6FF',
-    icon: <MessagesSquare className="w-4 h-4" />,
+    color: '#1877F2',
+    brandBg: '#1877F2',
+    brandBorder: '#1565D8',
+    icon: (
+      <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.9 1.44 5.49 3.7 7.18V22l3.4-1.87c.91.25 1.88.39 2.9.39 5.52 0 10-4.14 10-9.27S17.52 2 12 2Zm1 12.46-2.55-2.72-4.98 2.72 5.48-5.82 2.61 2.72 4.92-2.72-5.48 5.82Z" />
+      </svg>
+    ),
   },
   {
     name: 'Voice',
     description:
       'A voice AI agent that answers calls, books and reschedules, then hands off to your team on the same customer record.',
     color: '#7C3AED',
-    softBg: '#F5F3FF',
+    brandBg: '#7C3AED',
+    brandBorder: '#6D28D9',
     soon: true,
-    icon: <Phone className="w-4 h-4" />,
+    icon: <Phone className="w-[17px] h-[17px]" strokeWidth={2} />,
   },
 ]
 
@@ -172,10 +184,20 @@ export function ChannelsSection() {
           </div>
         </FadeUp>
 
-        <div className="grid grid-cols-[1fr_1.05fr] gap-8 max-[980px]:grid-cols-1 items-start">
-          {/* Channel selector list */}
-          <div>
-            <ul className="grid gap-2.5">
+        {/* Unified Architectural Blueprint Split Panel */}
+        <div className="border border-[#E5E5E5] rounded-[10px] overflow-hidden bg-white shadow-[var(--shadow-card)] grid grid-cols-[0.92fr_1.08fr] max-[980px]:grid-cols-1">
+          {/* Left: Flush Channel Selector Rail */}
+          <div className="flex flex-col border-r max-[980px]:border-r-0 max-[980px]:border-b border-[#E5E5E5] bg-white">
+            <div className="px-5 py-3.5 border-b border-[#E5E5E5] bg-[#FAFAFA] flex items-center justify-between gap-2">
+              <span className={`${MONO_FONT} text-[11px] font-medium uppercase tracking-[0.08em] text-[#52525B]`}>
+                Connected Channels
+              </span>
+              <span className={`${MONO_FONT} text-[11px] text-[#71717A]`}>
+                {focus ? `Filter: ${focus}` : 'All 4'}
+              </span>
+            </div>
+
+            <ul className="divide-y divide-[#E5E5E5] flex-1">
               {CHANNELS.map((ch) => {
                 const active = focus === ch.name
                 return (
@@ -188,25 +210,33 @@ export function ChannelsSection() {
                       onMouseLeave={() => setFocus(null)}
                       onFocus={() => setFocus(ch.name)}
                       onBlur={() => setFocus(null)}
-                      className={`w-full text-left p-4 rounded-[8px] border grid grid-cols-[38px_1fr] gap-3.5 items-start cursor-pointer transition-all ${
-                        active
-                          ? 'bg-[#FAFAFA] border-[#0A0A0A] shadow-[var(--shadow-card)]'
-                          : 'bg-white border-[#E5E5E5] hover:border-[#A1A1AA]'
+                      className={`relative w-full text-left px-5 py-4 grid grid-cols-[36px_1fr] gap-3.5 items-start cursor-pointer transition-colors duration-150 ${
+                        active ? 'bg-[#FAFAFA]' : 'bg-white hover:bg-[#FAFAFA]/70'
                       }`}
                     >
+                      {/* Left active accent bar */}
                       <span
-                        className="w-9 h-9 rounded-[7px] border grid place-items-center shrink-0 transition-colors"
+                        aria-hidden="true"
+                        className="absolute left-0 top-0 bottom-0 w-[2.5px] transition-opacity duration-150"
                         style={{
-                          backgroundColor: active ? ch.color : ch.softBg,
-                          borderColor: active ? ch.color : '#E5E5E5',
-                          color: active ? '#FFFFFF' : ch.color,
+                          backgroundColor: ch.color,
+                          opacity: active ? 1 : 0,
+                        }}
+                      />
+
+                      <span
+                        className="w-9 h-9 rounded-[8px] border grid place-items-center shrink-0 text-white shadow-xs transition-transform duration-150"
+                        style={{
+                          background: ch.brandBg,
+                          borderColor: ch.brandBorder,
                         }}
                       >
                         {ch.icon}
                       </span>
+
                       <span className="block min-w-0">
                         <span className="flex items-center gap-2 flex-wrap">
-                          <span className={`${DISPLAY_FONT} text-[16px] font-semibold text-[#0A0A0A]`}>
+                          <span className={`${DISPLAY_FONT} text-[15.5px] font-semibold text-[#0A0A0A]`}>
                             {ch.name}
                           </span>
                           {ch.soon && (
@@ -217,7 +247,7 @@ export function ChannelsSection() {
                             </span>
                           )}
                         </span>
-                        <span className="block text-[14px] text-[#52525B] mt-1 leading-[1.5]">
+                        <span className="block text-[13.5px] text-[#52525B] mt-1 leading-[1.5]">
                           {ch.description}
                         </span>
                       </span>
@@ -226,66 +256,86 @@ export function ChannelsSection() {
                 )
               })}
             </ul>
-            <p className={`mt-3 ${MONO_FONT} text-[11.5px] text-[#71717A]`}>
-              Hover or tap a channel to filter its events in the timeline.
-            </p>
+
+            <div className="px-5 py-3 border-t border-[#E5E5E5] bg-[#FAFAFA] flex items-center justify-between gap-2">
+              <p className={`${MONO_FONT} text-[11px] text-[#71717A]`}>
+                Hover or tap a channel to filter its events.
+              </p>
+              {focus && (
+                <button
+                  type="button"
+                  onClick={() => setFocus(null)}
+                  className={`${MONO_FONT} text-[11px] font-medium text-[#0A0A0A] underline underline-offset-4 cursor-pointer shrink-0`}
+                >
+                  Show all
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Unified customer timeline */}
-          <div
-            ref={tlRef}
-            className="bg-[#FAFAFA] border border-[#E5E5E5] rounded-[10px] p-6 max-[720px]:p-4"
-          >
-            <div className="flex justify-between items-center gap-3 flex-wrap pb-4 border-b border-[#E5E5E5]">
-              <div>
-                <h3 className={`${DISPLAY_FONT} text-[18px] font-semibold text-[#0A0A0A]`}>
-                  Aanya Sharma
-                </h3>
-                <p className={`${MONO_FONT} text-[11px] text-[#71717A] mt-0.5`}>
-                  Unified contact record
-                </p>
+          {/* Right: Unified Customer Timeline */}
+          <div ref={tlRef} className="bg-white flex flex-col">
+            <div className="px-6 max-[720px]:px-4 py-4 border-b border-[#E5E5E5] bg-[#FAFAFA] flex justify-between items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className={`w-9 h-9 rounded-full bg-[#0A0A0A] text-white grid place-items-center ${DISPLAY_FONT} text-[12.5px] font-semibold shrink-0`}
+                >
+                  AS
+                </span>
+                <div className="min-w-0">
+                  <h3 className={`${DISPLAY_FONT} text-[16px] font-semibold text-[#0A0A0A] leading-tight`}>
+                    Aanya Sharma
+                  </h3>
+                  <p className={`${MONO_FONT} text-[11px] text-[#71717A] mt-0.5`}>
+                    Unified contact record
+                  </p>
+                </div>
               </div>
               <span
-                className={`inline-flex items-center gap-1.5 ${MONO_FONT} font-medium text-[11px] px-2.5 py-1 rounded-[4px] bg-white border border-[#E5E5E5] text-[#0A0A0A]`}
+                className={`inline-flex items-center gap-1.5 ${MONO_FONT} font-medium text-[11px] px-2.5 py-1 rounded-[5px] bg-white border border-[#E5E5E5] text-[#0A0A0A]`}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
                 3 apps + voice · 1 history
               </span>
             </div>
 
-            <ol className="list-none relative pt-3 pb-1">
+            <ol className="list-none relative px-6 max-[720px]:px-4 py-4 flex-1">
               <span
                 aria-hidden="true"
-                className={`absolute left-[8px] top-6 bottom-6 w-px bg-[#D4D4D4] transition-opacity duration-500 ${
+                className={`absolute left-[31px] max-[720px]:left-[23px] top-7 bottom-7 w-px bg-[#E5E5E5] transition-opacity duration-500 ${
                   tlIn ? 'opacity-100' : 'opacity-0'
                 }`}
               />
               {TIMELINE_EVENTS.map((ev, idx) => {
+                const isHighlighted = focus !== null && focus === ev.channel
                 const dim = focus !== null && focus !== ev.channel
                 const badge = CHANNEL_BADGE[ev.channel]
                 return (
                   <li key={idx}>
                     <div
-                      className={`relative py-3 pl-7 transition-opacity duration-200 ${
-                        dim ? 'opacity-25' : 'opacity-100'
+                      className={`relative py-2.5 pl-7 pr-3 rounded-[6px] transition-all duration-200 ${
+                        dim ? 'opacity-25' : isHighlighted ? 'bg-[#FAFAFA] opacity-100' : 'opacity-100'
                       }`}
                     >
                       <span
-                        className="absolute left-[3px] top-[19px] w-[11px] h-[11px] rounded-full border-2 border-white ring-1 ring-[#E5E5E5]"
+                        className="absolute left-[2px] top-[17px] w-[11px] h-[11px] rounded-full border-2 border-white ring-1 ring-[#E5E5E5]"
                         style={{ backgroundColor: badge.dot }}
                         aria-hidden="true"
                       />
-                      <time className={`${MONO_FONT} text-[11px] text-[#71717A]`}>
-                        {ev.time}
-                        {ev.preview && ' · Preview'}
-                      </time>
-                      <p className="text-[14px] text-[#3F3F46] mt-0.5 leading-[1.55]">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className={`inline-block ${MONO_FONT} font-medium text-[10.5px] px-1.5 py-[1px] rounded-[4px] mr-2`}
+                          className={`inline-block ${MONO_FONT} font-medium text-[10px] uppercase tracking-[0.04em] px-1.5 py-[1px] rounded-[4px]`}
                           style={{ backgroundColor: badge.bg, color: badge.text }}
                         >
                           {ev.channel}
                         </span>
+                        <time className={`${MONO_FONT} text-[11px] text-[#71717A]`}>
+                          {ev.time}
+                          {ev.preview && ' · Preview'}
+                        </time>
+                      </div>
+                      <p className="text-[13.5px] text-[#27272A] mt-1 leading-[1.55]">
                         {ev.body}
                       </p>
                     </div>

@@ -18,9 +18,15 @@ export const BTN_OUTLINE = BTN_SECONDARY
 export const BTN_GREEN = `${BTN_BASE} bg-white text-[#0A0A0A] border-white hover:bg-[#F4F4F5] font-medium`
 export const BTN_SM = '!h-9 !px-3.5 !text-[13.5px]'
 
-export function ParsonaMark({ variant = 'dark' }: { variant?: 'dark' | 'green' | 'inverse' }) {
+export function ParsonaMark({
+  variant = 'dark',
+  className = '',
+}: {
+  variant?: 'dark' | 'green' | 'inverse'
+  className?: string
+}) {
   const isInverse = variant === 'green' || variant === 'inverse'
-  return <ParsonaLogoMark variant={isInverse ? 'inverse' : 'primary'} size={30} />
+  return <ParsonaLogoMark variant={isInverse ? 'inverse' : 'primary'} size={30} className={className} />
 }
 
 interface SectionEyebrowProps {
