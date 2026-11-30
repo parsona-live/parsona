@@ -45,7 +45,7 @@ const PAGE_ENTRIES: SearchEntry[] = [
   { id: 'page-context', label: 'Context Hub', description: 'Customer memories, timelines, and linked identities', group: 'Pages', href: '/context', icon: Layers, keywords: 'memory timeline identity' },
   { id: 'page-pipelines', label: 'Pipelines', description: 'Track deals and sales stages', group: 'Pages', href: '/pipelines', icon: GitBranch, keywords: 'deals sales kanban' },
   { id: 'page-broadcasts', label: 'Broadcasts', description: 'Send and monitor template campaigns', group: 'Pages', href: '/broadcasts', icon: Megaphone, keywords: 'campaigns bulk templates' },
-  { id: 'page-automations', label: 'Automations', description: 'Rules, triggers, and comment-to-DM', group: 'Pages', href: '/automations', icon: Zap, keywords: 'rules triggers' },
+  { id: 'page-quick-replies', label: 'Quick Replies', description: 'Reusable text and interactive message snippets', group: 'Pages', href: '/quick-replies', icon: Zap, keywords: 'quick replies snippets shortcuts' },
   { id: 'page-flows', label: 'Flows', description: 'Visual multi-step workflow builder', group: 'Pages', href: '/flows', icon: Workflow, keywords: 'builder bot workflows' },
   { id: 'page-business', label: 'Business Profile', description: 'Business identity, booking links, and knowledge docs', group: 'Pages', href: '/business', icon: Building2, keywords: 'knowledge rag hours' },
   { id: 'page-agents', label: 'AI Agents', description: 'Configure AI replies, models, and playground', group: 'Pages', href: '/agents', icon: Bot, keywords: 'llm model prompt' },

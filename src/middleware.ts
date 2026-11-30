@@ -19,7 +19,7 @@ export async function middleware(request: NextRequest) {
     '/crm',
     '/pipelines',
     '/broadcasts',
-    '/automations',
+    '/quick-replies',
     '/flows',
     '/business',
     '/agents',

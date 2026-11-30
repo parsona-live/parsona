@@ -320,10 +320,10 @@ const expandableGroups: NavGroup[] = [
     colors: ICON_COLORS.automations,
     children: [
       {
-        href: "/automations",
-        labelKey: "automations",
+        href: "/quick-replies",
+        label: "Quick Replies",
         icon: Zap,
-        colors: ICON_COLORS.automations,
+        colors: ICON_COLORS.settingsQuickReplies,
       },
       {
         href: "/flows",
@@ -401,12 +401,6 @@ const expandableGroups: NavGroup[] = [
         label: "Templates",
         icon: FileText,
         colors: ICON_COLORS.settingsTemplates,
-      },
-      {
-        href: "/settings?tab=quick-replies",
-        label: "Quick Replies",
-        icon: Zap,
-        colors: ICON_COLORS.settingsQuickReplies,
       },
       {
         href: "/settings?tab=inbox",

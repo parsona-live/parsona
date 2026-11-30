@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { SettingsPanelHead } from "./settings-panel-head";
+import { PageHeader } from "@/components/layout/page-header";
 import {
   InteractiveBuilder,
   blankButtonsPayload,
@@ -127,11 +127,12 @@ export function QuickRepliesManager() {
   );
 
   return (
-    <div>
-      <SettingsPanelHead
+    <div className="space-y-5">
+      <PageHeader
+        eyebrow="Workspace · Automation"
         title={t("title")}
         description={t("description")}
-        action={
+        actions={
           <Button onClick={openCreate}>
             <Plus className="mr-1 h-4 w-4" />
             {t("new")}
