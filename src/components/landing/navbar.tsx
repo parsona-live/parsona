@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
 import { ArrowRight, Menu, X } from 'lucide-react'
-import { BTN_PRIMARY, BTN_SECONDARY, BTN_SM, DISPLAY_FONT, MONO_FONT, ParsonaMark } from './shared'
+import { BTN_PRIMARY, BTN_SM, DISPLAY_FONT, MONO_FONT, ParsonaMark } from './shared'
 
 const NAV_LINKS = [
   { href: '#platform', id: 'platform', label: 'Product' },
@@ -16,7 +16,8 @@ const NAV_LINKS = [
   { href: '#faq', id: 'faq', label: 'FAQ' },
 ]
 
-export function Navbar({ user }: { user?: User | null }) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function Navbar({ user: _user }: { user?: User | null }) {
   const [bannerVisible, setBannerVisible] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState<string>('')
@@ -72,8 +73,8 @@ export function Navbar({ user }: { user?: User | null }) {
             href="#waitlist"
             className={`relative z-10 inline-flex items-center justify-center gap-2 ${MONO_FONT} text-[11.5px] tracking-[0.02em] text-[#27272A] hover:text-[#0A0A0A] transition-colors`}
           >
-            <span>Early access opening soon for founding teams — Priority onboarding included</span>
-            <span className="underline underline-offset-4 text-[#0A0A0A] font-semibold">Join waitlist</span>
+            <span>Early access opening soon for founding teams — Priority onboarding included.</span>
+            <span className="underline underline-offset-4 text-[#0A0A0A] font-semibold">Join the waitlist</span>
             <ArrowRight className="w-3 h-3" />
           </a>
           <button
@@ -134,21 +135,13 @@ export function Navbar({ user }: { user?: User | null }) {
 
           {/* Desktop Actions */}
           <div className="hidden min-[981px]:flex items-center gap-2 shrink-0">
-            {user ? (
-              <Link href="/inbox" className={`${BTN_PRIMARY} ${BTN_SM}`}>
-                <span>Open workspace</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className={`${BTN_SECONDARY} ${BTN_SM}`}>
-                  Sign in
-                </Link>
-                <a href="#waitlist" className={`${BTN_PRIMARY} ${BTN_SM}`}>
-                  Join waitlist
-                </a>
-              </>
-            )}
+            <a
+              href="#waitlist"
+              className={`${BTN_PRIMARY} ${BTN_SM} !bg-[#0A0A0A] !text-white !border-[#0A0A0A] hover:!bg-[#0A0A0A] hover:!text-white`}
+            >
+              <span>Join waitlist</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
           </div>
 
           {/* Mobile Toggle */}
@@ -187,32 +180,14 @@ export function Navbar({ user }: { user?: User | null }) {
               ))}
             </div>
             <div className="mt-5 flex flex-col gap-2.5">
-              {user ? (
-                <Link
-                  href="/inbox"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`${BTN_PRIMARY} w-full`}
-                >
-                  Open workspace
-                </Link>
-              ) : (
-                <>
-                  <a
-                    href="#waitlist"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`${BTN_PRIMARY} w-full`}
-                  >
-                    Join waitlist
-                  </a>
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`${BTN_SECONDARY} w-full`}
-                  >
-                    Sign in
-                  </Link>
-                </>
-              )}
+              <a
+                href="#waitlist"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`${BTN_PRIMARY} w-full !bg-[#0A0A0A] !text-white !border-[#0A0A0A] hover:!bg-[#0A0A0A] hover:!text-white`}
+              >
+                <span>Join waitlist</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
             </div>
           </nav>
         )}

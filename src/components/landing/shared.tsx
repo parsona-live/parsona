@@ -11,7 +11,7 @@ export const MONO_FONT = '[font-family:var(--font-lmono)]'
 export const BTN_BASE =
   'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[6px] font-medium text-[14px] border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55'
 
-export const BTN_PRIMARY = `${BTN_BASE} bg-[#0A0A0A] text-white border-[#0A0A0A] hover:bg-[#262626] active:bg-black`
+export const BTN_PRIMARY = `${BTN_BASE} bg-[#0A0A0A] text-white border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white active:bg-black`
 export const BTN_DARK = BTN_PRIMARY
 export const BTN_SECONDARY = `${BTN_BASE} bg-white text-[#0A0A0A] border-[#E5E5E5] hover:bg-[#F7F7F7] hover:border-[#D4D4D4]`
 export const BTN_OUTLINE = BTN_SECONDARY
@@ -86,11 +86,11 @@ export function BlueprintFrame({
           <>
             <span
               aria-hidden="true"
-              className="hidden min-[1220px]:block absolute -top-[3px] -left-[3px] w-[6px] h-[6px] bg-[#2563EB]"
+              className="hidden min-[1220px]:block absolute -top-[3px] -left-[3px] w-[6px] h-[6px] bg-[#10B981]"
             />
             <span
               aria-hidden="true"
-              className="hidden min-[1220px]:block absolute -top-[3px] -right-[3px] w-[6px] h-[6px] bg-[#2563EB]"
+              className="hidden min-[1220px]:block absolute -top-[3px] -right-[3px] w-[6px] h-[6px] bg-[#10B981]"
             />
           </>
         )}
