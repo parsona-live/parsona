@@ -53,7 +53,7 @@ export function WorkspaceShell({
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="-m-4 sm:-m-6 flex min-h-[calc(100vh-3.5rem)] flex-col md:flex-row bg-background text-foreground">
+    <div className="-m-4 sm:-m-6 lg:-m-7 flex min-h-[calc(100vh-3.5rem)] flex-col md:flex-row bg-background text-foreground">
       {/* Secondary Left Sidebar — solid bg-card matching main Sidebar */}
       <aside
         className={cn(

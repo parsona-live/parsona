@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Bot, Settings2, BarChart3 } from 'lucide-react';
+import { Settings2, BarChart3 } from 'lucide-react';
+import { PageHeader } from '@/components/layout/page-header';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { AiPlayground } from '@/components/agents/ai-playground';
 import { AiUsageCard } from '@/components/agents/ai-usage';
@@ -30,31 +31,23 @@ export default function AgentsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 border-b border-border pb-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground">
-          <Bot className="h-4 w-4" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            {t('title')}
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {t('description')}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Workspace · AI Agents"
+        title={t('title')}
+        description={t('description')}
+      />
 
       <Tabs
         value={tab}
         onValueChange={(v) => setTab(v as Tab)}
         className="space-y-5"
       >
-        <TabsList className="h-9 rounded-md border border-border bg-muted/40 p-0.5">
-          <TabsTrigger value="setup" className="rounded-sm px-3 text-xs font-medium">
+        <TabsList className="h-9 rounded-[6px] border border-border bg-card p-0.5 shadow-2xs">
+          <TabsTrigger value="setup" className="rounded-[4px] px-3 text-xs font-medium">
             <Settings2 className="mr-1.5 h-3.5 w-3.5" /> {t('tabSetup')}
           </TabsTrigger>
           {canViewUsage && (
-            <TabsTrigger value="usage" className="rounded-sm px-3 text-xs font-medium">
+            <TabsTrigger value="usage" className="rounded-[4px] px-3 text-xs font-medium">
               <BarChart3 className="mr-1.5 h-3.5 w-3.5" /> {t('tabUsage')}
             </TabsTrigger>
           )}

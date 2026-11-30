@@ -16,7 +16,8 @@ import {
 import { Radio, Plus, Search, Send, CheckCheck, Eye, Users, ChevronRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useCan } from '@/hooks/use-can';
-import { GatedButton } from '@/components/ui/gated-button';
+import { GatedButton } from '@/components/ui/gated-button'
+import { PageHeader } from '@/components/layout/page-header';
 import { getBroadcastStatus } from '@/lib/broadcast-status';
 import { BroadcastsPageSkeleton } from "@/components/skeletons/page-skeletons";
 import { cn } from '@/lib/utils';
@@ -214,24 +215,23 @@ export default function BroadcastsPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t('title')}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {t('subtitle')}
-          </p>
-        </div>
-        <GatedButton
-          size="sm"
-          canAct={canCreate}
-          gateReason={tGate('reasons.createBroadcasts')}
-          onClick={() => router.push('/broadcasts/new')}
-          className="h-8 gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-zinc-50 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          {t('newBroadcast')}
-        </GatedButton>
-      </div>
+      <PageHeader
+        eyebrow="Workspace · Broadcasts"
+        title={t('title')}
+        description={t('subtitle')}
+        actions={
+          <GatedButton
+            size="sm"
+            canAct={canCreate}
+            gateReason={tGate('reasons.createBroadcasts')}
+            onClick={() => router.push('/broadcasts/new')}
+            className="h-9 gap-1.5 rounded-[6px] bg-primary px-3.5 text-xs font-medium text-primary-foreground hover:bg-primary-hover"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {t('newBroadcast')}
+          </GatedButton>
+        }
+      />
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

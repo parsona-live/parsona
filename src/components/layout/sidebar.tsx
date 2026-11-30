@@ -7,9 +7,13 @@ import { Suspense, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
+import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
+import { ModeToggle } from "@/components/layout/mode-toggle";
+import { NotificationsSheet } from "@/components/notifications/notifications-sheet";
 import { useTranslations } from "next-intl";
 
 import {
+  Bell,
   Bot,
   Building2,
   ChevronDown,
@@ -482,6 +486,8 @@ export function Sidebar({
   } = useAuth();
 
   const totalUnread = useTotalUnread();
+  const unreadNotifications = useUnreadNotifications();
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   // Desktop collapse
   const [collapsed, setCollapsed] = useState(false);
@@ -629,31 +635,26 @@ export function Sidebar({
               : "gap-2.5 px-2.5",
 
             active
-              ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
-              : "text-foreground/90 hover:bg-muted/60 hover:text-foreground"
+              ? "bg-black/5 text-zinc-950  dark:bg-zinc-800/80 dark:text-zinc-50 "
+              : "text-foreground/80 hover:bg-muted/70 hover:text-foreground"
           )}
         >
-          {/* Neutral active indicator */}
-          {active && (
-            <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r bg-foreground" />
-          )}
-
-          {/* Clean monochrome icon */}
+          {/* Clean icon */}
           <span className="relative flex size-5 shrink-0 items-center justify-center">
             <Icon
               size={16}
-              strokeWidth={active ? 2 : 1.75}
+              strokeWidth={active ? 2.1 : 1.75}
               className={cn(
                 "transition-colors",
                 active
-                  ? "text-foreground"
-                  : "text-foreground/90 group-hover:text-foreground"
+                  ? "text-zinc-950 dark:text-zinc-50"
+                  : "text-muted-foreground group-hover:text-foreground"
               )}
             />
 
             {/* Collapsed inbox dot */}
             {collapsed && showUnreadDot && (
-              <span className="absolute -right-1 -top-1 size-2 rounded-full border-2 border-card bg-primary" />
+              <span className="absolute -right-1 -top-1 size-2 rounded-full border-2 border-card bg-foreground" />
             )}
           </span>
 
@@ -663,8 +664,8 @@ export function Sidebar({
               className={cn(
                 "sidebar-nav-label min-w-0 flex-1 truncate text-[13.5px]",
                 active
-                  ? "font-semibold text-foreground"
-                  : "font-medium text-foreground/90 group-hover:text-foreground"
+                  ? "font-semibold text-zinc-950 dark:text-zinc-50"
+                  : "font-medium text-foreground/80 group-hover:text-foreground"
               )}
             >
               {getLabel(item)}
@@ -673,7 +674,14 @@ export function Sidebar({
 
           {/* Beta badge */}
           {!collapsed && item.beta && (
-            <span className="rounded bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase text-muted-foreground">
+            <span
+              className={cn(
+                "rounded px-1.5 py-0.5 text-[9px] font-medium uppercase",
+                active
+                  ? "bg-zinc-200/80 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200"
+                  : "bg-muted text-muted-foreground"
+              )}
+            >
               {t("beta")}
             </span>
           )}
@@ -804,20 +812,20 @@ export function Sidebar({
                           "gap-2.5 rounded-md px-2.5",
                           "transition-colors duration-150",
                           active
-                            ? "bg-muted text-foreground"
-                            : "text-foreground/90 hover:bg-muted/60 hover:text-foreground"
+                            ? "bg-zinc-100/90 text-zinc-950 ring-1 ring-zinc-200/90 dark:bg-zinc-800/80 dark:text-zinc-50 dark:ring-zinc-700/70"
+                            : "text-foreground/80 hover:bg-muted/70 hover:text-foreground"
                         )}
                       >
-                        {/* Clean monochrome icon */}
+                        {/* Clean icon */}
                         <span className="flex size-4 shrink-0 items-center justify-center">
                           <ChildIcon
                             size={15}
-                            strokeWidth={active ? 2 : 1.75}
+                            strokeWidth={active ? 2.1 : 1.75}
                             className={cn(
                               "transition-colors",
                               active
-                                ? "text-foreground"
-                                : "text-foreground/90 group-hover/submenu:text-foreground"
+                                ? "text-zinc-950 dark:text-zinc-50"
+                                : "text-muted-foreground group-hover/submenu:text-foreground"
                             )}
                           />
                         </span>
@@ -827,8 +835,8 @@ export function Sidebar({
                           className={cn(
                             "min-w-0 flex-1 truncate text-[13px]",
                             active
-                              ? "font-semibold text-foreground"
-                              : "font-medium text-foreground/90 group-hover/submenu:text-foreground"
+                              ? "font-semibold text-zinc-950 dark:text-zinc-50"
+                              : "font-medium text-foreground/80 group-hover/submenu:text-foreground"
                           )}
                         >
                           {getLabel(child)}
@@ -904,8 +912,8 @@ export function Sidebar({
               ? "justify-center px-0"
               : "gap-2.5 px-2",
             active
-              ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
-              : "text-foreground hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+              ? "bg-zinc-100/90 text-zinc-950 ring-1 ring-zinc-200/90 dark:bg-zinc-800/80 dark:text-zinc-50 dark:ring-zinc-700/70"
+              : "text-foreground hover:bg-muted/70"
           )}
         >
           <span
@@ -926,8 +934,8 @@ export function Sidebar({
               className={cn(
                 "sidebar-nav-label text-[14px]",
                 active
-                  ? "!font-semibold !text-zinc-900 dark:!text-zinc-100"
-                  : "!font-medium !text-foreground"
+                  ? "font-semibold text-zinc-950 dark:text-zinc-50"
+                  : "font-medium text-foreground"
               )}
             >
               {getLabel(item)}
@@ -963,8 +971,8 @@ export function Sidebar({
         aria-label={t("primaryNav")}
         data-collapsed={collapsed}
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex h-dvh flex-col",
-          "rounded-md",
+          "fixed inset-y-0 left-0 z-40  flex h-dvh flex-col",
+          "rounded-2xl",
           "transition-[width,transform] duration-200 ease-in-out",
 
           // Mobile drawer stays full width
@@ -997,61 +1005,72 @@ export function Sidebar({
             href="/dashboard"
             onClick={onClose}
             title={collapsed ? "Parsona" : undefined}
-            className="flex min-w-0 items-center gap-2.5"
+            className="flex min-w-0 items-center gap-2"
           >
-            <ParsonaLogoMark size={32} />
+            <ParsonaLogoMark size={28} />
 
             {!collapsed && (
-              <span className="truncate [font-family:var(--font-serif),Georgia,serif] text-[22px] leading-none font-normal tracking-[-0.02em] text-foreground">
+              <span className="truncate [font-family:var(--font-serif),Georgia,serif] text-[20px] leading-none font-normal tracking-[-0.02em] text-foreground">
                 Parsona
               </span>
             )}
           </Link>
 
-          {/* Desktop collapse toggle */}
-          <button
-            type="button"
-            onClick={() =>
-              setCollapsed((previous) => !previous)
-            }
-            aria-label={
-              collapsed
-                ? "Expand sidebar"
-                : "Collapse sidebar"
-            }
-            aria-expanded={!collapsed}
-            title={
-              collapsed
-                ? "Expand sidebar"
-                : "Collapse sidebar"
-            }
-            className={cn(
-              "hidden size-7 shrink-0 items-center justify-center",
-              "rounded-md text-muted-foreground transition-colors",
-              "hover:bg-muted hover:text-foreground",
-              "focus-visible:outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40",
-              "lg:flex",
-              collapsed &&
-              "absolute -right-3.5 top-9 z-50 border rounded-full cursor-pointer border-border bg-card shadow-sm"
-            )}
-          >
-            {collapsed ? (
-              <ChevronRight size={15} />
-            ) : (
-                <Menu size={15} />
-            )}
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+           
 
-          {/* Mobile close */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("closeMenu")}
-            className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted lg:hidden"
-          >
-            <X size={17} />
-          </button>
+            {/* Desktop collapse toggle */}
+            <button
+              type="button"
+              onClick={() =>
+                setCollapsed((previous) => !previous)
+              }
+              aria-label={
+                collapsed
+                  ? "Expand sidebar"
+                  : "Collapse sidebar"
+              }
+              aria-expanded={!collapsed}
+              title={
+                collapsed
+                  ? "Expand sidebar"
+                  : "Collapse sidebar"
+              }
+              className={cn(
+                "hidden size-7 shrink-0 items-center justify-center",
+                "rounded-md text-muted-foreground transition-colors",
+                "hover:bg-muted hover:text-foreground",
+                "focus-visible:outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/40",
+                "lg:flex",
+                collapsed &&
+                "absolute -right-3.5 top-9 z-50 border rounded-full cursor-pointer border-border bg-card shadow-sm"
+              )}
+            >
+              {collapsed ? (
+                <ChevronRight size={15} />
+              ) : (
+                <Menu size={15} />
+              )}
+            </button>
+
+            {/* Mobile close */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("closeMenu")}
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted lg:hidden"
+            >
+              <X size={17} />
+            </button>
+          </div>
         </div>
+
+     
+
+        <NotificationsSheet
+          open={notificationsOpen}
+          onOpenChange={setNotificationsOpen}
+        />
 
         {/* ============================================
             MAIN NAVIGATION
@@ -1188,7 +1207,7 @@ export function Sidebar({
                   : "gap-2.5"
               )}
             >
-              <Avatar className="size-7 shrink-0 rounded-full border border-border/60">
+              <Avatar className="size-10 shrink-0 rounded-full">
                 {profile?.avatar_url && (
                   <AvatarImage
                     src={profile.avatar_url}

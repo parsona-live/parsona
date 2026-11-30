@@ -51,6 +51,7 @@ import {
 } from '@/lib/integrations/catalog';
 import type { SanitizedIntegration } from '@/lib/integrations/service';
 import { ProviderLogo } from '@/components/integrations/provider-logo';
+import { PageHeader } from '@/components/layout/page-header';
 
 interface CardItem {
   provider: IntegrationProviderDef;
@@ -308,36 +309,34 @@ export default function IntegrationsPage() {
   )!;
 
   return (
-    <div className="min-h-full bg-background text-foreground px-6 py-6">
-      <div className="max-w-[1600px] mx-auto space-y-5">
-        {/* Header & Controls */}
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">External Integrations</h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Connect credentials once and use them across Flows, Public API, and MCP tools.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-64">
-              <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search integrations..."
-                className="pl-8 bg-card border-border text-foreground placeholder:text-muted-foreground h-8 text-xs"
-              />
-            </div>
-            <Button
-              size="sm"
-              onClick={() => openSetupPanel({ provider: customApiProvider, cardKey: 'new_custom' }, true)}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground h-8 text-xs gap-1.5"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Custom API Tool
-            </Button>
-          </div>
-        </div>
+    <div className="space-y-5">
+      <div className="space-y-5">
+        <PageHeader
+          eyebrow="Workspace · Integrations"
+          title="External Integrations"
+          description="Connect credentials once and use them across Flows, Public API, and MCP tools."
+          actions={
+            <>
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search integrations..."
+                  className="pl-8 bg-card border-border text-foreground placeholder:text-muted-foreground h-9 rounded-[6px] text-xs"
+                />
+              </div>
+              <Button
+                size="sm"
+                onClick={() => openSetupPanel({ provider: customApiProvider, cardKey: 'new_custom' }, true)}
+                className="bg-primary hover:bg-primary-hover text-primary-foreground h-9 rounded-[6px] px-3.5 text-xs font-medium gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Custom API Tool
+              </Button>
+            </>
+          }
+        />
 
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3">

@@ -44,6 +44,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { PageHeader } from "@/components/layout/page-header";
 import { cn } from "@/lib/utils";
 
 interface FlowRow {
@@ -386,31 +387,29 @@ export default function FlowsPage() {
   }
 
   return (
-    <div className="space-y-6 p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-foreground tracking-tight">{t("title")}</h1>
-            <span className="text-[11px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-              {t("beta")}
-            </span>
-          </div>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t("description")}</p>
-        </div>
-
-        <div className="flex items-center gap-2">
+    <div className="space-y-5">
+      <PageHeader
+        eyebrow="Workspace · Flows"
+        title={t("title")}
+        badge={
+          <span className="rounded-[4px] border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            {t("beta")}
+          </span>
+        }
+        description={t("description")}
+        actions={
           <GatedButton
+            size="sm"
             canAct={canCreate}
             gateReason={tGate("reasons.createFlows")}
             onClick={() => setCreateOpen(true)}
-            className="rounded-md"
+            className="h-9 rounded-[6px] bg-primary px-3.5 text-xs font-medium text-primary-foreground hover:bg-primary-hover"
           >
-            <Plus className="h-4 w-4 mr-1.5" />
+            <Plus className="h-3.5 w-3.5 mr-1.5" />
             {t("newFlow")}
           </GatedButton>
-        </div>
-      </header>
+        }
+      />
 
       {/* Tabs: My Flows | Prebuilt Flows */}
       <Tabs
@@ -423,8 +422,8 @@ export default function FlowsPage() {
         className="space-y-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList className="bg-muted/70 p-1 rounded-md border border-border">
-            <TabsTrigger value="my_flows" className="flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded">
+          <TabsList className="h-9 rounded-[6px] border border-border bg-card p-0.5 shadow-2xs">
+            <TabsTrigger value="my_flows" className="flex items-center gap-2 rounded-[4px] px-3 text-xs font-medium">
               My Flows
               <span className="text-[11px] text-muted-foreground font-mono">
                 {myFlows.length}

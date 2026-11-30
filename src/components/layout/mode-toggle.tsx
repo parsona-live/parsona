@@ -43,50 +43,25 @@ export function ModeToggle({ className }: { className?: string }) {
   // render the same active state. After mount, switch to the real mode.
   const displayMode = isClient ? mode : DEFAULT_MODE;
 
-  const lightLabel = t("switchMode", { mode: "light" });
-  const darkLabel = t("switchMode", { mode: "dark" });
+  const nextMode = displayMode === "dark" ? "light" : "dark";
+  const label = t("switchMode", { mode: nextMode });
 
   return (
-    <div
-      role="group"
-      aria-label={t("switchMode", {
-        mode: displayMode === "dark" ? "light" : "dark",
-      })}
+    <button
+      type="button"
+      onClick={() => setMode(nextMode)}
+      aria-label={label}
+      title={label}
       className={cn(
-        "inline-flex h-8 items-center rounded-md border border-border bg-muted/40 p-0.5",
+        "inline-flex size-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
         className,
       )}
     >
-      <button
-        type="button"
-        onClick={() => setMode("light")}
-        aria-label={lightLabel}
-        aria-pressed={displayMode === "light"}
-        title={lightLabel}
-        className={cn(
-          "flex h-7 w-7 items-center justify-center rounded-sm transition-colors",
-          displayMode === "light"
-            ? "bg-background text-foreground shadow-xs"
-            : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        <Sun className="h-3.5 w-3.5" />
-      </button>
-      <button
-        type="button"
-        onClick={() => setMode("dark")}
-        aria-label={darkLabel}
-        aria-pressed={displayMode === "dark"}
-        title={darkLabel}
-        className={cn(
-          "flex h-7 w-7 items-center justify-center rounded-sm transition-colors",
-          displayMode === "dark"
-            ? "bg-background text-foreground shadow-xs"
-            : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        <Moon className="h-3.5 w-3.5" />
-      </button>
-    </div>
+      {displayMode === "dark" ? (
+        <Moon className="size-3.5" />
+      ) : (
+        <Sun className="size-3.5" />
+      )}
+    </button>
   );
 }

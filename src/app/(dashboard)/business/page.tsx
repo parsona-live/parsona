@@ -13,6 +13,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BusinessProfileForm } from '@/components/business/business-profile-form'
 import { AiKnowledgeCard } from '@/components/settings/ai-knowledge'
+import { PageHeader } from '@/components/layout/page-header'
 import { useAuth } from '@/hooks/use-auth'
 import { canEditSettings } from '@/lib/auth/roles'
 import {
@@ -45,34 +46,25 @@ export default function BusinessProfilePage() {
   }, [])
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      {/* Header */}
-      <div className="flex items-start gap-3 border-b border-border pb-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground">
-          <Building2 className="h-4 w-4" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            Business Profile & Knowledge
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Manage your business identity, appointment booking links, working hours, and knowledge documentation for Flows and AI.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        eyebrow="Workspace · Business"
+        title="Business Profile & Knowledge"
+        description="Manage your business identity, appointment booking links, working hours, and knowledge documentation for Flows and AI."
+      />
 
       {/* Tabs */}
       <Tabs defaultValue="profile" className="space-y-5">
-        <TabsList className="h-9 rounded-md border border-border bg-muted/40 p-0.5">
-          <TabsTrigger value="profile" className="flex items-center gap-1.5 rounded-sm px-3 text-xs font-medium">
+        <TabsList className="h-9 rounded-[6px] border border-border bg-card p-0.5 shadow-2xs">
+          <TabsTrigger value="profile" className="flex items-center gap-1.5 rounded-[4px] px-3 text-xs font-medium">
             <Building2 className="h-3.5 w-3.5" />
             Company Details
           </TabsTrigger>
-          <TabsTrigger value="docs" className="flex items-center gap-1.5 rounded-sm px-3 text-xs font-medium">
+          <TabsTrigger value="docs" className="flex items-center gap-1.5 rounded-[4px] px-3 text-xs font-medium">
             <BookOpen className="h-3.5 w-3.5" />
             Knowledge Docs & FAQs
           </TabsTrigger>
-          <TabsTrigger value="integration" className="flex items-center gap-1.5 rounded-sm px-3 text-xs font-medium">
+          <TabsTrigger value="integration" className="flex items-center gap-1.5 rounded-[4px] px-3 text-xs font-medium">
             <Workflow className="h-3.5 w-3.5" />
             Flows & AI Guide
           </TabsTrigger>

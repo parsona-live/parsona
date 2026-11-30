@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import { useCan } from "@/hooks/use-can";
 import { useAuth } from "@/hooks/use-auth";
 import { GatedButton } from "@/components/ui/gated-button";
+import { PageHeader } from "@/components/layout/page-header";
 import { useTranslations } from "next-intl";
 
 // Pipeline creation is admin-class (settings-tier write under
@@ -306,19 +307,16 @@ export default function PipelinesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          {/* Pipeline selector dropdown */}
+    <div className="space-y-5">
+      <PageHeader
+        eyebrow="Workspace · Pipelines"
+        title={
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors data-[popup-open]:bg-muted"
+              className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-card px-3 py-1.5 text-base font-semibold tracking-tight text-foreground transition-colors hover:bg-muted data-[popup-open]:bg-muted"
             >
-              <GitBranch className="h-4 w-4 text-primary" />
-              <span className="font-semibold">
-                {selectedPipeline?.name ?? t("selectPipeline")}
-              </span>
+              <GitBranch className="h-4 w-4 text-foreground" />
+              <span>{selectedPipeline?.name ?? t("selectPipeline")}</span>
               <ChevronDown className="h-4 w-4 text-muted-foreground" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -336,7 +334,7 @@ export default function PipelinesPage() {
                   onClick={() => setSelectedPipelineId(p.id)}
                   className={
                     p.id === selectedPipelineId
-                      ? "text-primary"
+                      ? "font-medium text-foreground"
                       : "text-popover-foreground"
                   }
                 >
@@ -356,31 +354,34 @@ export default function PipelinesPage() {
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <GatedButton
-            variant="outline"
-            canAct={canEditSettings}
-            gateReason={tGate("reasons.createPipelines")}
-            onClick={() => setNewPipelineOpen(true)}
-            className="border-border bg-card text-foreground hover:bg-muted"
-          >
-            <Plus className="mr-1 h-4 w-4" />
-            {t("addPipeline")}
-          </GatedButton>
-          <GatedButton
-            canAct={canCreateDeals}
-            gateReason={tGate("reasons.createDeals")}
-            disabled={!selectedPipelineId || stages.length === 0}
-            onClick={() => handleAddDeal()}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="mr-1 h-4 w-4" />
-            {t("addDeal")}
-          </GatedButton>
-        </div>
-      </div>
+        }
+        actions={
+          <>
+            <GatedButton
+              variant="outline"
+              size="sm"
+              canAct={canEditSettings}
+              gateReason={tGate("reasons.createPipelines")}
+              onClick={() => setNewPipelineOpen(true)}
+              className="h-9 rounded-[6px] border-border bg-card px-3.5 text-xs font-medium text-foreground hover:bg-muted"
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              {t("addPipeline")}
+            </GatedButton>
+            <GatedButton
+              size="sm"
+              canAct={canCreateDeals}
+              gateReason={tGate("reasons.createDeals")}
+              disabled={!selectedPipelineId || stages.length === 0}
+              onClick={() => handleAddDeal()}
+              className="h-9 rounded-[6px] bg-primary px-3.5 text-xs font-medium text-primary-foreground hover:bg-primary-hover"
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              {t("addDeal")}
+            </GatedButton>
+          </>
+        }
+      />
 
       {/* Board */}
       {pipelines.length === 0 ? (
