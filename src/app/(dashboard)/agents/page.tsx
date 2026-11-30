@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { AiPlayground } from '@/components/agents/ai-playground';
 import { AiUsageCard } from '@/components/agents/ai-usage';
 import { AiConfig } from '@/components/settings/ai-config';
+import { BotCrewBanner } from '@/components/inbox/ai-typing-indicator';
 import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
 import { AgentsPageSkeleton } from '@/components/skeletons/page-skeletons';
@@ -36,6 +37,8 @@ export default function AgentsPage() {
         title={t('title')}
         description={t('description')}
       />
+
+      <BotCrewBanner />
 
       <Tabs
         value={tab}

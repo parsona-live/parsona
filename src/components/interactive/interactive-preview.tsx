@@ -119,7 +119,7 @@ export function InteractivePreview({
                           ? "text-purple-600 dark:text-purple-400 hover:bg-purple-500/10"
                           : channel === "facebook"
                             ? "text-[#0084ff] dark:text-[#3897f0] hover:bg-blue-500/10"
-                            : "text-primary hover:bg-muted/50"
+                            : "text-[#027eb5] dark:text-[#53bdeb] hover:bg-black/5 dark:hover:bg-white/5"
                       )}
                     >
                       <Reply className="h-3 w-3 shrink-0" />
@@ -240,8 +240,8 @@ export function InteractivePreview({
                   className={cn(
                     "flex items-center justify-center gap-1.5 border-t py-2 px-3 text-sm font-medium transition-colors first:border-t-0",
                     isAgent
-                      ? "border-black/10 dark:border-white/15 text-primary dark:text-[#53bdeb] hover:bg-black/5 dark:hover:bg-white/5"
-                      : "border-border/70 text-primary hover:bg-muted/50"
+                      ? "border-black/10 dark:border-white/15 text-[#027eb5] dark:text-[#53bdeb] hover:bg-black/5 dark:hover:bg-white/5"
+                      : "border-border/70 text-[#027eb5] dark:text-[#53bdeb] hover:bg-muted/50"
                   )}
                 >
                   <Reply className="h-3.5 w-3.5 shrink-0" />
@@ -266,7 +266,7 @@ export function InteractivePreview({
                   ? "bg-white/25 border border-white/30 text-white hover:bg-white/30"
                   : channel === "facebook"
                     ? "bg-white/20 border border-white/25 text-white hover:bg-white/25"
-                    : "bg-black/10 dark:bg-white/15 text-primary dark:text-[#53bdeb] hover:bg-black/15"
+                    : "bg-black/10 dark:bg-white/15 text-[#027eb5] dark:text-[#53bdeb] hover:bg-black/15 dark:hover:bg-white/20"
                 : channel === "instagram"
                   ? "bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20"
                   : channel === "facebook"

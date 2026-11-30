@@ -56,6 +56,8 @@ import {
 import { deleteAccountMedia } from "@/lib/storage/upload-media";
 import { TemplatePicker } from "./template-picker";
 import { AiThreadBanner } from "./ai-thread-banner";
+import { OpenAiDot } from "./ai-typing-indicator";
+import { fetchAiAccountStatus } from "@/lib/ai/account-status-cache";
 import { buildReplyPreview } from "./reply-quote";
 import {
   renderTemplateBody,
@@ -215,7 +217,7 @@ export function MessageThread({
   const tTimer = useTranslations("Inbox.sessionTimer");
   const tQuote = useTranslations("Inbox.replyQuote");
 
-  const { user } = useAuth();
+  const { user, accountId } = useAuth();
   const { getPresence, getRow, now } = usePresence();
   const [loading, setLoading] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -233,6 +235,48 @@ export function MessageThread({
   const [reactions, setReactions] = useState<MessageReaction[]>([]);
   const [sentTemplates, setSentTemplates] = useState<MessageTemplate[]>([]);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [autoReplyOn, setAutoReplyOn] = useState(false);
+  const [isAiThinking, setIsAiThinking] = useState(false);
+
+  useEffect(() => {
+    if (!accountId) return;
+    let alive = true;
+    fetchAiAccountStatus(accountId).then((s) => alive && setAutoReplyOn(s.autoReplyOn));
+    return () => {
+      alive = false;
+    };
+  }, [accountId]);
+
+  useEffect(() => {
+    const aiEnabledHere =
+      autoReplyOn &&
+      conversation?.ai_autoreply_disabled === false &&
+      !conversation?.assigned_agent_id;
+    if (!aiEnabledHere || messages.length === 0) {
+      setIsAiThinking(false);
+      return;
+    }
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg.sender_type !== "customer") {
+      setIsAiThinking(false);
+      return;
+    }
+    const ageMs = Date.now() - new Date(lastMsg.created_at).getTime();
+    const remainingMs = 25000 - ageMs;
+    if (remainingMs <= 0) {
+      setIsAiThinking(false);
+      return;
+    }
+    setIsAiThinking(true);
+    const timer = window.setTimeout(() => setIsAiThinking(false), remainingMs);
+    return () => window.clearTimeout(timer);
+  }, [
+    autoReplyOn,
+    conversation?.id,
+    conversation?.ai_autoreply_disabled,
+    conversation?.assigned_agent_id,
+    messages,
+  ]);
   useEffect(() => {
     setAvatarFailed(false);
   }, [contact?.avatar_url]);
@@ -1123,10 +1167,17 @@ export function MessageThread({
                   </Badge>
                 )}
 
-                {conversation.ai_autoreply_disabled === false && !assignedAgentId && (
-                  <span className="hidden md:inline-flex h-5 items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    AI drafting
+                {autoReplyOn && conversation.ai_autoreply_disabled === false && !assignedAgentId && (
+                  <span
+                    className={cn(
+                      "hidden md:inline-flex h-5 items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium shrink-0",
+                      isAiThinking
+                        ? "border-foreground/25 bg-foreground/10 text-foreground"
+                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+                    )}
+                  >
+                    <OpenAiDot state={isAiThinking ? "thinking" : "active"} size="sm" />
+                    {isAiThinking ? "AI thinking…" : "AI active"}
                   </span>
                 )}
               </div>
@@ -1454,6 +1505,7 @@ export function MessageThread({
         handoffSummary={conversation.ai_handoff_summary}
         assignedAgentId={assignedAgentId}
         currentUserId={user?.id}
+        isThinking={isAiThinking}
         onChange={(patch) => {
           if ("assigned_agent_id" in patch) {
             onAssignChange(conversation.id, patch.assigned_agent_id ?? null);

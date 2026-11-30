@@ -383,3 +383,70 @@ html[data-theme="rose"] {
   border-radius: 9999px;
   background: var(--primary-foreground);
 }
+
+@keyframes openaiPulse {
+  0%, 100% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+@keyframes aiTypingBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@keyframes botFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(-1px) rotate(3deg);
+  }
+}
+
+@keyframes botEyesLook {
+  0%, 18% {
+    transform: translate(-2.2px, 1.8px) scaleY(1);
+  }
+  25%, 45% {
+    transform: translate(0px, 0px) scaleY(1);
+  }
+  48% {
+    transform: translate(0px, 0px) scaleY(0.12);
+  }
+  51%, 72% {
+    transform: translate(2.4px, -1.8px) scaleY(1);
+  }
+  78%, 94% {
+    transform: translate(-1.6px, -1.2px) scaleY(1);
+  }
+  100% {
+    transform: translate(-2.2px, 1.8px) scaleY(1);
+  }
+}
+
+@keyframes botEyesThink {
+  0%, 100% {
+    transform: translate(-2.6px, -1.2px);
+  }
+  33% {
+    transform: translate(2.6px, -1.6px);
+  }
+  66% {
+    transform: translate(1.2px, 2px);
+  }
+}

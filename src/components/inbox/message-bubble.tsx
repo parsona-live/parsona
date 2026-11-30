@@ -118,7 +118,9 @@ function getBubbleClasses({
         badgeHuman: isAgent
           ? "bg-white/20 text-white border-white/30"
           : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20",
-        linkClass: isAgent ? "text-white underline underline-offset-2 hover:opacity-85 font-medium" : undefined,
+        linkClass: isAgent
+          ? "text-white underline underline-offset-2 hover:opacity-85 font-medium"
+          : "text-[#00376b] dark:text-[#e0f1ff] underline underline-offset-2 hover:opacity-80",
       };
     case "facebook":
       return {
@@ -132,7 +134,9 @@ function getBubbleClasses({
         badgeHuman: isAgent
           ? "bg-white/20 text-white border-white/30"
           : "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20",
-        linkClass: isAgent ? "text-white underline underline-offset-2 hover:opacity-85 font-medium" : undefined,
+        linkClass: isAgent
+          ? "text-white underline underline-offset-2 hover:opacity-85 font-medium"
+          : "text-[#0084ff] dark:text-[#3897f0] underline underline-offset-2 hover:opacity-80",
       };
     case "whatsapp":
     default:
@@ -140,12 +144,12 @@ function getBubbleClasses({
         bubble: isAgent
           ? "rounded-2xl rounded-br-xs bg-[#dcf8c6] text-[#111b21] dark:bg-[#005c4b] dark:text-[#e9edef] shadow-xs"
           : "rounded-2xl rounded-bl-xs bg-white text-[#111b21] dark:bg-[#202c33] dark:text-[#e9edef] shadow-xs",
-        metaText: isAgent ? "text-black/60 dark:text-white/70" : "text-muted-foreground",
+        metaText: isAgent ? "text-[#111b21]/60 dark:text-[#e9edef]/70" : "text-[#667781] dark:text-[#8696a0]",
         badgeAi: isAgent
-          ? "bg-black/10 text-black/70 dark:bg-white/20 dark:text-white/80"
-          : "bg-primary/10 text-primary",
+          ? "bg-black/10 text-[#111b21]/75 dark:bg-white/20 dark:text-white/85"
+          : "bg-[#00a884]/15 text-[#008069] dark:bg-[#00a884]/20 dark:text-[#25d366]",
         badgeHuman: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20",
-        linkClass: undefined,
+        linkClass: "text-[#027eb5] dark:text-[#53bdeb] underline underline-offset-2 hover:opacity-80",
       };
   }
 }
@@ -478,22 +482,41 @@ function MessageContent({
       return <MediaDocumentBubble message={message} t={t} />;
 
     case "template": {
-      // Templates are almost always outbound, where the bubble fill IS
-      // `primary` — so the old `bg-primary/20 text-primary` chip was
-      // primary-on-primary and invisible. Paired with a null
-      // content_text (issue #483) that rendered a bubble with nothing
-      // in it at all. Invert on the primary fill, and fall back to the
-      // template's name when we have no stored body (legacy rows sent
-      // before the fix).
       const view = templateMessageView(message, template);
+      const isSocialOutbound = isAgent && (channel === "instagram" || channel === "facebook");
+      const templateBadgeClass = isSocialOutbound
+        ? "bg-white/20 text-white"
+        : channel === "instagram"
+          ? "bg-[#7000ff]/10 text-[#7000ff] dark:bg-[#8b5cf6]/20 dark:text-[#c084fc]"
+          : channel === "facebook"
+            ? "bg-[#0084ff]/10 text-[#0084ff] dark:text-[#3897f0]"
+            : isAgent
+              ? "bg-black/10 text-[#111b21]/80 dark:bg-white/15 dark:text-[#e9edef]/90"
+              : "bg-[#00a884]/15 text-[#008069] dark:bg-[#00a884]/20 dark:text-[#25d366]";
+      const templateFooterClass = isSocialOutbound
+        ? "text-white/75"
+        : isAgent
+          ? "text-[#111b21]/60 dark:text-[#e9edef]/70"
+          : "text-[#667781] dark:text-[#8696a0]";
+      const templateDividerClass = isSocialOutbound
+        ? "border-white/25"
+        : isAgent
+          ? "border-black/10 dark:border-white/15"
+          : "border-border";
+      const templateButtonTextClass = isSocialOutbound
+        ? "text-white"
+        : channel === "instagram"
+          ? "text-[#7000ff] dark:text-[#c084fc]"
+          : channel === "facebook"
+            ? "text-[#0084ff] dark:text-[#3897f0]"
+            : "text-[#027eb5] dark:text-[#53bdeb]";
+
       return (
         <div>
           <span
             className={cn(
               "mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
-              isAgent
-                ? "bg-primary-foreground/20 text-primary-foreground"
-                : "bg-primary/20 text-primary",
+              templateBadgeClass,
             )}
           >
             <LayoutTemplate className="h-3 w-3" />
@@ -504,7 +527,7 @@ function MessageContent({
           )}
           {message.content_text ? (
             <p className="mt-1 whitespace-pre-wrap break-words text-sm">
-              <LinkifyText text={message.content_text} isAgent={isAgent} />
+              <LinkifyText text={message.content_text} isAgent={isAgent} linkClassName={linkClass} />
             </p>
           ) : (
             message.template_name && (
@@ -517,7 +540,7 @@ function MessageContent({
             <p
               className={cn(
                 "mt-1 break-words text-[11px]",
-                isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+                templateFooterClass,
               )}
             >
               {view.footer}
@@ -527,7 +550,7 @@ function MessageContent({
             <div
               className={cn(
                 "mt-2 flex flex-col border-t",
-                isAgent ? "border-primary-foreground/20" : "border-border",
+                templateDividerClass,
               )}
             >
               {view.buttons.map((button, i) => {
@@ -537,9 +560,8 @@ function MessageContent({
                     key={i}
                     className={cn(
                       "flex items-center justify-center gap-1.5 border-t py-1.5 text-sm font-medium first:border-t-0",
-                      isAgent
-                        ? "border-primary-foreground/20 text-primary-foreground"
-                        : "border-border text-primary",
+                      templateDividerClass,
+                      templateButtonTextClass,
                     )}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -689,6 +711,7 @@ export function MessageBubble({
                 authorLabel={reply.authorLabel}
                 preview={reply.preview}
                 onPrimary={isAgent}
+                channel={effectiveChannel}
               />
             )}
             <MessageContent

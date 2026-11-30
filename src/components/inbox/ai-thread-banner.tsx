@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Sparkles, Hand, Undo2, Loader2 } from "lucide-react";
+import { Hand, Undo2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/hooks/use-auth";
 import { fetchAiAccountStatus } from "@/lib/ai/account-status-cache";
+import { BotCharacter } from "./ai-typing-indicator";
 
 interface AiThreadBannerProps {
   conversationId: string;
@@ -19,6 +20,8 @@ interface AiThreadBannerProps {
   assignedAgentId?: string | null;
   /** The acting agent — "Take over" assigns the thread to them. */
   currentUserId?: string | null;
+  /** True while the AI auto-reply is actively generating a reply. */
+  isThinking?: boolean;
   /** Called after a successful toggle so the parent can patch its local
    *  conversation state (the realtime UPDATE also arrives, but this keeps
    *  the banner instant). */
@@ -42,6 +45,7 @@ export function AiThreadBanner({
   handoffSummary,
   assignedAgentId,
   currentUserId,
+  isThinking = false,
   onChange,
 }: AiThreadBannerProps) {
   const t = useTranslations("Inbox.aiBanner");
@@ -106,14 +110,17 @@ export function AiThreadBanner({
   // Paused here (a human took over, or the model handed off).
   if (paused) {
     return (
-      <Banner tone="muted">
-        <div className="min-w-0 flex-1">
-          <p className="font-medium text-foreground">{t("pausedTitle")}</p>
-          {handoffSummary && (
-            <p className="truncate text-muted-foreground" title={handoffSummary}>
-              {handoffSummary}
-            </p>
-          )}
+      <Banner tone="paused">
+        <div className="flex min-w-0 items-center gap-2">
+          <BotCharacter conversationId={conversationId} state="paused" size="sm" />
+          <div className="min-w-0">
+            <p className="truncate font-medium text-foreground">{t("pausedTitle")}</p>
+            {handoffSummary && (
+              <p className="truncate text-[10px] text-muted-foreground" title={handoffSummary}>
+                {handoffSummary}
+              </p>
+            )}
+          </div>
         </div>
         <BannerButton onClick={() => toggle(false)} busy={busy} icon={Undo2}>
           {t("resume")}
@@ -125,18 +132,35 @@ export function AiThreadBanner({
   // Active, but a human already owns it → the bot won't fire; no banner.
   if (assignedAgentId) return null;
 
-  // Active on this thread.
+  // Active on this thread — morphs into a filled typing indicator when thinking.
   return (
-    <Banner tone="primary">
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-primary" />
-        <span className="truncate font-medium text-foreground">
-          {t("activeText")}
-        </span>
+    <Banner tone={isThinking ? "typing" : "active"}>
+      <div className="flex min-w-0 items-center gap-2">
+        <BotCharacter
+          conversationId={conversationId}
+          state={isThinking ? "thinking" : "active"}
+          size="sm"
+        />
+        {isThinking ? (
+          <div className="flex items-center gap-1.5 font-medium text-sky-600 dark:text-sky-300">
+            <span>AI is typing</span>
+            <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+              <span className="h-1 w-1 rounded-full bg-current animate-[aiTypingBounce_1.1s_ease-in-out_infinite]" />
+              <span className="h-1 w-1 rounded-full bg-current animate-[aiTypingBounce_1.1s_ease-in-out_150ms_infinite]" />
+              <span className="h-1 w-1 rounded-full bg-current animate-[aiTypingBounce_1.1s_ease-in-out_300ms_infinite]" />
+            </span>
+          </div>
+        ) : (
+          <span className="truncate font-medium text-foreground">
+            AI is replying in this chat
+          </span>
+        )}
       </div>
-      <BannerButton onClick={() => toggle(true)} busy={busy} icon={Hand}>
-        {t("takeOver")}
-      </BannerButton>
+      {!isThinking && (
+        <BannerButton onClick={() => toggle(true)} busy={busy} icon={Hand}>
+          {t("takeOver")}
+        </BannerButton>
+      )}
     </Banner>
   );
 }
@@ -145,19 +169,23 @@ function Banner({
   tone,
   children,
 }: {
-  tone: "primary" | "muted";
+  tone: "active" | "typing" | "paused";
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "flex items-center gap-3 border-b px-3 py-2 text-xs sm:px-4",
-        tone === "primary"
-          ? "border-primary/20 bg-primary/5"
-          : "border-border bg-muted/40",
-      )}
-    >
-      {children}
+    <div className="pointer-events-none flex justify-center px-3 py-1.5">
+      <div
+        role={tone === "typing" ? "status" : undefined}
+        aria-live={tone === "typing" ? "polite" : undefined}
+        className={cn(
+          "pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full border text-xs shadow-md backdrop-blur-md transition-all duration-200",
+          tone === "typing"
+            ? "border-sky-500/40 bg-sky-500/15 px-3.5 py-1.5 shadow-[0_4px_20px_-4px_rgba(56,189,248,0.3)] dark:bg-sky-500/20"
+            : "border-border/80 bg-card/95 py-1 pl-2 pr-1.5",
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -178,7 +206,7 @@ function BannerButton({
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="inline-flex flex-shrink-0 items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-60"
+      className="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-border/80 bg-secondary/80 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-60"
     >
       {busy ? (
         <Loader2 className="h-3 w-3 animate-spin" />
