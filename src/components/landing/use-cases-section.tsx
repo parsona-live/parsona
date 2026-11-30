@@ -107,7 +107,7 @@ const QUOTES = [
 
 function CompactUseCaseCard({ card }: { card: UseCaseCard }) {
   return (
-    <article className="group w-[300px] shrink-0 bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 shadow-[var(--shadow-card)] hover:border-[#0A0A0A] transition-colors flex flex-col">
+    <article className="group w-[280px] sm:w-[300px] shrink-0 bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 shadow-[var(--shadow-card)] hover:border-[#0A0A0A] transition-colors flex flex-col">
       {card.image ? (
         <div className="relative aspect-[16/10] w-full rounded-[7px] overflow-hidden border border-[#E5E5E5] bg-[#FAFAFA] mb-3">
           <Image
@@ -241,7 +241,7 @@ export function UseCasesSection() {
 
           {/* Interactive 3-Tab Customer Quote Block */}
           <div className="border border-[#E5E5E5] rounded-[10px] overflow-hidden bg-[#FAFAFA]">
-            <div className="grid grid-cols-3 border-b border-[#E5E5E5] bg-white" role="tablist">
+            <div className="grid grid-cols-3 max-[600px]:grid-cols-1 border-b border-[#E5E5E5] bg-white" role="tablist">
               {QUOTES.map((q, idx) => {
                 const active = activeQuote === idx
                 return (
@@ -252,7 +252,7 @@ export function UseCasesSection() {
                     aria-selected={active}
                     onClick={() => setActiveQuote(idx)}
                     className={`px-4 py-3 text-left ${MONO_FONT} text-[11px] uppercase transition-colors cursor-pointer ${
-                      idx < QUOTES.length - 1 ? 'border-r border-[#E5E5E5]' : ''
+                      idx < QUOTES.length - 1 ? 'border-r max-[600px]:border-r-0 max-[600px]:border-b border-[#E5E5E5]' : ''
                     } ${
                       active
                         ? 'font-semibold text-[#0A0A0A] bg-[#FAFAFA] border-b-2 border-b-[#2563EB]'

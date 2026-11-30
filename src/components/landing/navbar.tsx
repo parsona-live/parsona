@@ -50,7 +50,7 @@ export function Navbar({ user: _user }: { user?: User | null }) {
     <>
       {/* Top Announcement Bar */}
       {bannerVisible && (
-        <div className="relative overflow-hidden bg-[#D5DCE4] text-[#0A0A0A] border-b border-[#E5E5E5] px-10 py-2 text-center">
+        <div className="relative overflow-hidden bg-[#D5DCE4] text-[#0A0A0A] border-b border-[#E5E5E5] pl-4 pr-9 sm:px-10 py-2 text-center">
           <Image
             src="/images/iridescent-orb.webp"
             alt=""
@@ -71,7 +71,7 @@ export function Navbar({ user: _user }: { user?: User | null }) {
           />
           <a
             href="#waitlist"
-            className={`relative z-10 inline-flex items-center justify-center gap-2 ${MONO_FONT} text-[11.5px] tracking-[0.02em] text-[#27272A] hover:text-[#0A0A0A] transition-colors`}
+            className={`relative z-10 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 ${MONO_FONT} text-[11px] sm:text-[11.5px] tracking-[0.02em] text-[#27272A] hover:text-[#0A0A0A] transition-colors`}
           >
             <span>Early access opening soon for founding teams — Priority onboarding included.</span>
             <span className="underline underline-offset-4 text-[#0A0A0A] font-semibold">Join the waitlist</span>

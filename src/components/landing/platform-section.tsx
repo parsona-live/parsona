@@ -177,7 +177,7 @@ export function PlatformSection() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => goToSlide(idx)}
-                  className={`relative text-left px-4 py-3.5 border-r border-b min-[981px]:border-b-0 border-[#E5E5E5] last:border-r-0 cursor-pointer transition-colors ${
+                  className={`relative text-left px-4 py-3.5 border-r border-b min-[981px]:border-b-0 border-[#E5E5E5] last:border-r-0 last:max-[520px]:col-span-2 cursor-pointer transition-colors ${
                     isActive ? 'bg-white' : 'bg-[#FAFAFA] hover:bg-white'
                   }`}
                 >

@@ -206,7 +206,7 @@ export function HeroSection() {
         <div className="max-w-[920px] mx-auto text-center relative z-20">
           <FadeUp trigger="mount" delay={0.02} distance={8}>
             <div
-              className={`inline-flex items-center justify-center ${MONO_FONT} text-[11px] font-medium uppercase tracking-[0.08em] text-[#52525B] bg-[#FAFAFA] border border-[#E5E5E5] rounded-full px-4 py-1.5 mb-6`}
+              className={`inline-flex items-center justify-center max-w-full ${MONO_FONT} text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.08em] text-[#52525B] bg-[#FAFAFA] border border-[#E5E5E5] rounded-2xl sm:rounded-full px-3.5 sm:px-4 py-1.5 mb-6 text-center leading-relaxed`}
             >
               <span>WHATSAPP · INSTAGRAM · FACEBOOK MESSENGER · VOICE AI (COMING SOON)</span>
             </div>
@@ -233,7 +233,7 @@ export function HeroSection() {
           </FadeUp>
 
           <FadeUp trigger="mount" delay={0.16} distance={10}>
-            <div className="flex items-center justify-center gap-3 flex-wrap mt-8">
+            <div className="flex items-center justify-center gap-3 flex-wrap max-[480px]:flex-col max-[480px]:items-stretch mt-8">
               <a
                 href="#waitlist"
                 className={`${BTN_PRIMARY} h-11 px-6 shadow-[0_8px_20px_-6px_rgba(10,10,10,0.28)]`}
@@ -323,7 +323,7 @@ export function HeroSection() {
         >
           Built for 100+ early-access teams across
         </p>
-        <div className="grid grid-cols-5 max-[980px]:grid-cols-2 border-t border-l border-[#E5E5E5]">
+        <div className="grid grid-cols-5 max-[980px]:grid-cols-2 max-[480px]:grid-cols-1 border-t border-l border-[#E5E5E5]">
           {INDUSTRY_BADGES.map((item) => {
             const Icon = item.icon
             return (
