@@ -3,9 +3,16 @@ import Link from 'next/link'
 import { LegalPageShell, type LegalSection } from '@/components/landing/legal-page-shell'
 
 export const metadata: Metadata = {
-  title: 'Terms & Conditions | Parsona',
+  title: 'Terms & Conditions',
   description:
     'Terms of Service and Conditions governing the Parsona waitlist, SaaS platform, WhatsApp/Instagram/Facebook messaging compliance, INR billing, and Indian governing law.',
+  alternates: {
+    canonical: '/terms',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 }
 
 const SECTIONS: LegalSection[] = [
