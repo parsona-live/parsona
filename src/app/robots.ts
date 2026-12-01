@@ -24,7 +24,18 @@ const DISALLOW_PRIVATE_PATHS = [
   '/reset-password',
 ]
 
-const ALLOW_PUBLIC_PATHS = ['/', '/privacy', '/terms', '/data-policy', '/llms.txt']
+const ALLOW_PUBLIC_PATHS = [
+  '/',
+  '/features',
+  '/channels',
+  '/pricing',
+  '/about',
+  '/faq',
+  '/privacy',
+  '/terms',
+  '/data-policy',
+  '/llms.txt',
+]
 
 export default function robots(): MetadataRoute.Robots {
   return {

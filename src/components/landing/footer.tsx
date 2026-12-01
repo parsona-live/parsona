@@ -7,29 +7,31 @@ const FOOTER_COLUMNS = [
   {
     title: 'Product',
     links: [
-      { label: 'Team inbox', href: '/#platform' },
-      { label: 'Broadcasts', href: '/#platform' },
-      { label: 'CRM', href: '/#platform' },
-      { label: 'Flow builder', href: '/#automation' },
-      { label: 'AI agents', href: '/#platform' },
+      { label: 'How it works', href: '/features' },
+      { label: 'Team inbox & CRM', href: '/features#platform' },
+      { label: 'Flow builder & AI', href: '/features#automation' },
+      { label: 'Pricing', href: '/pricing' },
+      { label: 'FAQ', href: '/faq' },
     ],
   },
   {
     title: 'Channels',
     links: [
-      { label: 'WhatsApp', href: '/#channels' },
-      { label: 'Instagram', href: '/#channels' },
-      { label: 'Facebook', href: '/#channels' },
-      { label: 'Voice (soon)', href: '/#channels' },
+      { label: 'All channels', href: '/channels' },
+      { label: 'WhatsApp Business API', href: '/channels#channels' },
+      { label: 'Instagram & Facebook', href: '/channels#channels' },
+      { label: 'Use cases', href: '/channels#use-cases' },
     ],
   },
   {
-    title: 'Legal & Company',
+    title: 'Company & Legal',
     links: [
-      { label: 'About', href: '/#top' },
+      { label: 'About Parsona', href: '/about' },
+      { label: 'GitHub', href: 'https://github.com/parsona-live/parsona', external: true },
       { label: 'Contact', href: 'mailto:hello@parsona.live', external: true },
       { label: 'Privacy Policy', href: '/privacy' },
       { label: 'Terms & Conditions', href: '/terms' },
+      { label: 'Data Policy', href: '/data-policy' },
     ],
   },
 ]

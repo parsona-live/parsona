@@ -3,21 +3,24 @@
 import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { BTN_PRIMARY, BTN_SM, MONO_FONT, ParsonaMark, SERIF_FONT } from './shared'
 
 const NAV_LINKS = [
-  { href: '#platform', id: 'platform', label: 'Product' },
-  { href: '#channels', id: 'channels', label: 'Channels' },
-  { href: '#automation', id: 'automation', label: 'Workflows' },
-  { href: '#use-cases', id: 'use-cases', label: 'Use cases' },
-  { href: '#pricing', id: 'pricing', label: 'Pricing' },
-  { href: '#faq', id: 'faq', label: 'FAQ' },
+  { href: '#platform', pageHref: '/features', id: 'platform', label: 'Product' },
+  { href: '#channels', pageHref: '/channels', id: 'channels', label: 'Channels' },
+  { href: '#automation', pageHref: '/features#automation', id: 'automation', label: 'Workflows' },
+  { href: '#use-cases', pageHref: '/channels#use-cases', id: 'use-cases', label: 'Use cases' },
+  { href: '#pricing', pageHref: '/pricing', id: 'pricing', label: 'Pricing' },
+  { href: '#faq', pageHref: '/faq', id: 'faq', label: 'FAQ' },
 ]
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function Navbar({ user: _user }: { user?: User | null }) {
+  const pathname = usePathname()
+  const isHome = pathname === '/'
   const [bannerVisible, setBannerVisible] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState<string>('')
@@ -115,11 +118,12 @@ export function Navbar({ user: _user }: { user?: User | null }) {
           {/* Desktop Navigation */}
           <nav aria-label="Main" className="hidden min-[981px]:flex items-center gap-1">
             {NAV_LINKS.map((link) => {
-              const isActive = activeId === link.id
+              const targetHref = isHome ? link.href : link.pageHref
+              const isActive = isHome ? activeId === link.id : pathname === link.pageHref
               return (
-                <a
+                <Link
                   key={link.href}
-                  href={link.href}
+                  href={targetHref}
                   onClick={() => setActiveId(link.id)}
                   className={`px-3 py-1.5 rounded-[6px] text-[13.5px] transition-colors whitespace-nowrap ${
                     isActive
@@ -128,20 +132,20 @@ export function Navbar({ user: _user }: { user?: User | null }) {
                   }`}
                 >
                   {link.label}
-                </a>
+                </Link>
               )
             })}
           </nav>
 
           {/* Desktop Actions */}
           <div className="hidden min-[981px]:flex items-center gap-2 shrink-0">
-            <a
-              href="#waitlist"
+            <Link
+              href={isHome ? '#waitlist' : '/#waitlist'}
               className={`${BTN_PRIMARY} ${BTN_SM} !bg-[#0A0A0A] !text-white !border-[#0A0A0A] hover:!bg-[#0A0A0A] hover:!text-white`}
             >
               <span>Join waitlist</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </a>
+            </Link>
           </div>
 
           {/* Mobile Toggle */}
@@ -166,9 +170,9 @@ export function Navbar({ user: _user }: { user?: User | null }) {
           >
             <div className="flex flex-col divide-y divide-[#E5E5E5]">
               {NAV_LINKS.map((link) => (
-                <a
+                <Link
                   key={link.href}
-                  href={link.href}
+                  href={isHome ? link.href : link.pageHref}
                   onClick={() => {
                     setActiveId(link.id)
                     setMobileMenuOpen(false)
@@ -176,18 +180,18 @@ export function Navbar({ user: _user }: { user?: User | null }) {
                   className="py-3.5 text-[15px] font-medium text-[#0A0A0A]"
                 >
                   {link.label}
-                </a>
+                </Link>
               ))}
             </div>
             <div className="mt-5 flex flex-col gap-2.5">
-              <a
-                href="#waitlist"
+              <Link
+                href={isHome ? '#waitlist' : '/#waitlist'}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`${BTN_PRIMARY} w-full !bg-[#0A0A0A] !text-white !border-[#0A0A0A] hover:!bg-[#0A0A0A] hover:!text-white`}
               >
                 <span>Join waitlist</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </a>
+              </Link>
             </div>
           </nav>
         )}
