@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://parsona.live'
+export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.parsona.live'
 export const DEFAULT_OG_IMAGE = '/images/landing/corosol/corosol1.png'
 
 interface PublicMetadataInput {

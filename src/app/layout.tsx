@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://parsona.live"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://www.parsona.live"),
   title: {
     default: "Parsona — WhatsApp, Instagram & Facebook Automation CRM",
     template: "%s — Parsona",

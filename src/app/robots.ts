@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://parsona.live'
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.parsona.live'
 
 const DISALLOW_PRIVATE_PATHS = [
   '/api/',
