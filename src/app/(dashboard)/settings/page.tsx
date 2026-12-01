@@ -1,7 +1,7 @@
 'use client';
 
-import { Suspense, useMemo, type ReactNode } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useMemo, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -17,8 +17,11 @@ import { QuickRepliesManager } from '@/components/settings/quick-replies-manager
 import { FieldsAndTagsPanel } from '@/components/settings/fields-and-tags-panel';
 import { DealsSettings } from '@/components/settings/deals-settings';
 import { InboxSettings } from '@/components/settings/inbox-settings';
+import { EmailSettings } from '@/components/settings/email-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
+import { BillingPanel } from '@/components/settings/billing-panel';
+import { SettingsPageSkeleton, SettingsTabSkeleton } from '@/components/skeletons/page-skeletons';
 import {
   resolveSection,
   type SettingsSection,
@@ -34,14 +37,13 @@ import {
 // the boundary; the inner component reads the query string.
 export default function SettingsPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<SettingsPageSkeleton />}>
       <SettingsPageInner />
     </Suspense>
   );
 }
 
 function SettingsPageInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { defaultCurrency } = useAuth();
   const { mode } = useTheme();
@@ -51,13 +53,23 @@ function SettingsPageInner() {
   // section — deep-linkable, and it keeps the existing links in the
   // app sidebar/header working. Legacy tab values (tags, custom-fields)
   // resolve onto their new home; unknown/empty → the Overview landing.
-  const section = resolveSection(searchParams.get('tab'));
+  const [section, setSection] = useState<SettingsSection>(() =>
+    resolveSection(searchParams.get('tab')),
+  );
 
-  const go = (next: SettingsSection) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('tab', next);
-    router.replace(`/settings?${params.toString()}`, { scroll: false });
-  };
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    setSection(resolveSection(tabParam));
+  }, [searchParams]);
+
+  const go = useCallback((next: SettingsSection) => {
+    setSection(next);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      params.set('tab', next);
+      window.history.replaceState(null, '', `/settings?${params.toString()}`);
+    }
+  }, []);
 
   // Cheap, fetch-free rail hints. The Overview landing carries the
   // full live status/counts; the rail just surfaces the two that are
@@ -72,6 +84,7 @@ function SettingsPageInner() {
 
   const panel: Record<SettingsSection, ReactNode> = {
     overview: <SettingsOverview onSelect={go} />,
+    billing: <BillingPanel />,
     profile: <ProfileForm />,
     security: <SecurityPanel />,
     appearance: <AppearancePanel />,
@@ -81,6 +94,7 @@ function SettingsPageInner() {
     fields: <FieldsAndTagsPanel />,
     inbox: <InboxSettings />,
     deals: <DealsSettings />,
+    email: <EmailSettings />,
     members: <MembersTab />,
     api: <ApiKeysSettings />,
   };
@@ -98,7 +112,11 @@ function SettingsPageInner() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[236px_minmax(0,1fr)] lg:items-start">
         <SettingsRail active={section} onSelect={go} hints={hints} />
-        <div className="min-w-0">{panel[section]}</div>
+        <div className="min-w-0">
+          <Suspense key={section} fallback={<SettingsTabSkeleton />}>
+            {panel[section]}
+          </Suspense>
+        </div>
       </div>
     </div>
   );

@@ -34,12 +34,29 @@
 
 import { supabaseAdmin } from "./admin-client";
 import {
+  engineSendAddressMessage,
+  engineSendContacts,
   engineSendInteractiveButtons,
+  engineSendInteractiveCarousel,
   engineSendInteractiveList,
+  engineSendLocation,
   engineSendMedia,
   engineSendText,
+  loadAccountMetaCredentials,
 } from "./meta-send";
-import { decideFallback, resolveFallbackPolicy } from "./fallback";
+import { sendTypingIndicator } from "@/lib/whatsapp/meta-api";
+import { resolveFallbackPolicy, decideFallback } from "./fallback";
+import {
+  analyzeFlowInput,
+  validateAndNormalize,
+  getDefaultInvalidMessage,
+  checkFlowCommand,
+} from "./input-analyzer";
+import { buildConversationContext } from "@/lib/ai/context";
+import { localizeNode, localizeText } from "./localization";
+import { detectLanguage, fastPathDetectLanguage } from "./language-detector";
+import { loadAiConfig } from "@/lib/ai/config";
+import { dispatchEmail, type EmailConfigData } from "@/lib/email/email-service";
 import { addContactTagAndDispatch } from "@/lib/contacts/tag-events";
 import { removeContactTag } from "@/lib/contacts/tag-write";
 import { checkRunTimeout, markRunTimedOut, type RunTimeoutCheck } from "./timeout";
@@ -52,9 +69,14 @@ import {
   type FlowRow,
   type FlowRunRow,
   type ParsedInbound,
+  type RequestAddressNodeConfig,
   type SendButtonsNodeConfig,
+  type SendCarouselNodeConfig,
+  type SendContactNodeConfig,
   type SendListNodeConfig,
+  type SendLocationNodeConfig,
   type SendMediaNodeConfig,
+  type SendEmailNodeConfig,
   type SendMessageNodeConfig,
   type SetTagNodeConfig,
   type StartNodeConfig,
@@ -89,6 +111,14 @@ export function matchReplyId(
     }
     return null;
   }
+  if (node.node_type === "send_carousel") {
+    const cfg = node.config as unknown as SendCarouselNodeConfig;
+    for (const card of cfg.cards ?? []) {
+      const hit = card.buttons?.find((b) => b.reply_id === reply_id);
+      if (hit) return hit.next_node_key;
+    }
+    return null;
+  }
   return null;
 }
 
@@ -96,6 +126,10 @@ export function matchReplyId(
  * Case-insensitive contains/exact match against a list of keywords.
  * Used by the trigger evaluator. Stable enough that the v3 builder
  * UI can preview matches by passing canned strings.
+ *
+ * NOTE: For "contains", matches on whole-word/phrase boundaries using Unicode
+ * characters so that short keywords like "hi" or "he" do not erroneously match
+ * substrings inside unrelated words (e.g. Hindi "chahiye", English "this" or "machine").
  */
 export function matchesKeywordTrigger(
   text: string,
@@ -106,9 +140,22 @@ export function matchesKeywordTrigger(
   const haystack = cfg.case_sensitive ? text : text.toLowerCase();
   for (const raw of cfg.keywords) {
     if (!raw) continue;
-    const needle = cfg.case_sensitive ? raw : raw.toLowerCase();
-    if (matchType === "exact" ? haystack === needle : haystack.includes(needle)) {
-      return true;
+    const needle = cfg.case_sensitive ? raw.trim() : raw.trim().toLowerCase();
+    if (!needle) continue;
+
+    if (matchType === "exact") {
+      if (haystack.trim() === needle) return true;
+    } else {
+      // Match whole word or phrase with Unicode boundaries:
+      // Prevents "hi" from triggering on "chahiye", "this", "machine", etc.
+      const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const wordBoundaryRegex = new RegExp(
+        `(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`,
+        cfg.case_sensitive ? "u" : "iu",
+      );
+      if (wordBoundaryRegex.test(haystack)) {
+        return true;
+      }
     }
   }
   return false;
@@ -175,13 +222,19 @@ export function isSuspending(node_type: string): boolean {
   return (
     node_type === "send_buttons" ||
     node_type === "send_list" ||
-    node_type === "collect_input"
+    node_type === "collect_input" ||
+    node_type === "input_flow"
   );
 }
 
 /** Nodes that end the run. */
 export function isTerminal(node_type: string): boolean {
-  return node_type === "handoff" || node_type === "end";
+  return (
+    node_type === "handoff" ||
+    node_type === "agent_handover" ||
+    node_type === "end" ||
+    node_type === "close_conversation"
+  );
 }
 
 /**
@@ -226,20 +279,12 @@ async function loadActiveRunForContact(
   accountId: string,
   contactId: string,
 ): Promise<FlowRunRow | null> {
-  // The partial unique index `idx_one_active_run_per_contact` was
-  // rebuilt in migration 017 over `(account_id, contact_id)` — so
-  // "two active runs for one contact in one account" is impossible
-  // by design. But a future migration glitch or manual SQL could
-  // create one, and .maybeSingle() throws on >1 row — which would
-  // kill dispatch for that contact's webhook entirely. .limit(1) is
-  // forgiving: pick the newest, let the cron sweep clean up the
-  // stale one.
   const { data, error } = await db
     .from("flow_runs")
     .select("*")
     .eq("account_id", accountId)
     .eq("contact_id", contactId)
-    .eq("status", "active")
+    .in("status", ["active", "paused_by_agent"])
     .order("started_at", { ascending: false })
     .limit(1);
   if (error) {
@@ -422,6 +467,9 @@ async function sendButtonsAndSuspend(
     contactId: run.contact_id!,
     bodyText: interpolateVars(cfg.text, run.vars),
     headerText: interpolateOptionalVars(cfg.header_text, run.vars),
+    headerType: cfg.header_type,
+    headerMediaUrl: cfg.header_media_url,
+    headerFilename: cfg.header_filename,
     footerText: interpolateOptionalVars(cfg.footer_text, run.vars),
     buttons: cfg.buttons.map((b) => ({
       id: b.reply_id,
@@ -464,6 +512,9 @@ async function sendListAndSuspend(
     bodyText: interpolateVars(cfg.text, run.vars),
     buttonLabel: interpolateVars(cfg.button_label, run.vars),
     headerText: interpolateOptionalVars(cfg.header_text, run.vars),
+    headerType: cfg.header_type,
+    headerMediaUrl: cfg.header_media_url,
+    headerFilename: cfg.header_filename,
     footerText: interpolateOptionalVars(cfg.footer_text, run.vars),
     sections: cfg.sections.map((s) => ({
       title: interpolateOptionalVars(s.title, run.vars),
@@ -492,12 +543,76 @@ async function sendListAndSuspend(
   return { outcome: "advanced", node_key: node.node_key };
 }
 
+async function sendCarouselAndSuspend(
+  db: AdminClient,
+  run: FlowRunRow,
+  node: FlowNodeRow,
+): Promise<{ outcome: "advanced"; node_key: string }> {
+  const cfg = node.config as unknown as SendCarouselNodeConfig;
+  const { whatsapp_message_id } = await engineSendInteractiveCarousel({
+    accountId: run.account_id,
+    userId: run.user_id,
+    conversationId: run.conversation_id!,
+    contactId: run.contact_id!,
+    bodyText: interpolateVars(cfg.text, run.vars),
+    cards: (cfg.cards ?? []).map((card, idx) => ({
+      cardIndex: typeof card.card_index === "number" ? card.card_index : idx,
+      type: card.type || "cta_url",
+      headerImageUrl: interpolateVars(card.header_image_url, run.vars),
+      bodyText: card.body_text
+        ? interpolateVars(card.body_text, run.vars)
+        : undefined,
+      buttons: (card.buttons ?? []).map((b) => ({
+        id: b.reply_id,
+        title: interpolateVars(b.title, run.vars),
+      })),
+    })),
+  });
+  await logEvent(db, run.id, "message_sent", node.node_key, {
+    node_type: "send_carousel",
+    whatsapp_message_id,
+  });
+  const { data: msg } = await db
+    .from("messages")
+    .select("id")
+    .eq("message_id", whatsapp_message_id)
+    .maybeSingle();
+  await db
+    .from("flow_runs")
+    .update({
+      last_prompt_message_id: (msg as { id: string } | null)?.id ?? null,
+    })
+    .eq("id", run.id);
+  return { outcome: "advanced", node_key: node.node_key };
+}
+
 async function executeHandoff(
   db: AdminClient,
   run: FlowRunRow,
   node: FlowNodeRow,
 ): Promise<void> {
-  const cfg = node.config as { assign_to?: string; note?: string };
+  const targetLocale = (run.vars?.locale || run.vars?.language) as string | undefined;
+  let effectiveNode = node;
+  if (targetLocale && !targetLocale.toLowerCase().startsWith("en")) {
+    const aiCfg = await loadAiConfig(db, run.account_id).catch(() => null);
+    effectiveNode = await localizeNode(node, targetLocale, aiCfg, db, run.account_id);
+  }
+  const cfg = effectiveNode.config as { assign_to?: string; note?: string; message?: string };
+  const handoverMsg = cfg.message || cfg.note;
+  if (handoverMsg) {
+    try {
+      await engineSendText({
+        accountId: run.account_id,
+        userId: run.user_id,
+        conversationId: run.conversation_id!,
+        contactId: run.contact_id!,
+        text: interpolateVars(handoverMsg, run.vars),
+      });
+    } catch (err) {
+      console.warn("[flows] handover message send error:", err);
+    }
+  }
+
   const convUpdate: Record<string, unknown> = {
     status: "pending",
     updated_at: new Date().toISOString(),
@@ -511,6 +626,7 @@ async function executeHandoff(
   }
   await logEvent(db, run.id, "handoff", node.node_key, {
     note: cfg.note ?? null,
+    message: cfg.message ?? null,
     assigned_to: cfg.assign_to ?? null,
   });
   await endRun(db, run.id, "handed_off", "handoff_node");
@@ -570,16 +686,48 @@ async function evaluateConditionNode(
 }
 
 /**
- * Tiny `{{vars.foo}}` interpolation. Used by send_message + collect_input
- * prompt text so a captured `name` can show up in the next prompt
- * ("Thanks {{vars.name}}, what's your email?"). Missing vars render as
- * empty string — the same behavior as the automations engine.
+ * Flexible variable interpolation supporting both `{{vars.foo}}` and `{{foo}}`
+ * as well as contact fields (`{{contact.name}}`, `{{contact.phone}}`).
+ * Used by send_message + collect_input prompt text so captured variables
+ * and contact properties show up smoothly in subsequent messages.
+ * Missing vars render as empty string — consistent with automations.
  */
-function interpolateVars(template: string, vars: Record<string, unknown>): string {
+export function interpolateVars(template: string, vars: Record<string, unknown> = {}): string {
   if (!template) return "";
-  return template.replace(/\{\{vars\.([a-zA-Z0-9_]+)\}\}/g, (_, key) => {
-    const v = vars[key];
-    return v === undefined || v === null ? "" : String(v);
+  return template.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, rawKey) => {
+    // 1. Direct match (e.g. "name", "vars.name", "contact.phone")
+    if (vars[rawKey] !== undefined && vars[rawKey] !== null) {
+      return String(vars[rawKey]);
+    }
+    // 2. Strip "vars." if present (e.g. "vars.name" -> look up "name")
+    if (rawKey.startsWith("vars.")) {
+      const stripped = rawKey.slice(5);
+      if (vars[stripped] !== undefined && vars[stripped] !== null) {
+        return String(vars[stripped]);
+      }
+    }
+    // 3. Add "vars." if omitted (e.g. "name" -> look up "vars.name")
+    const prefixed = `vars.${rawKey}`;
+    if (vars[prefixed] !== undefined && vars[prefixed] !== null) {
+      return String(vars[prefixed]);
+    }
+    // 4. Check nested object (e.g. "contact.name" on vars.contact = { name: "..." })
+    if (rawKey.includes(".")) {
+      const parts = rawKey.split(".");
+      let cur: any = vars;
+      for (const p of parts) {
+        if (cur && typeof cur === "object") {
+          cur = cur[p];
+        } else {
+          cur = undefined;
+          break;
+        }
+      }
+      if (cur !== undefined && cur !== null) {
+        return String(cur);
+      }
+    }
+    return "";
   });
 }
 
@@ -651,20 +799,53 @@ async function advanceFromNodeKey(
       node_type: node.node_type,
     });
 
+    // Dynamic AI localization: translate & load cached translations for non-English locales (e.g. Hindi, Hinglish)
+    const targetLocale = (run.vars?.locale || run.vars?.language) as string | undefined;
+    let effectiveNode = node;
+    if (targetLocale && !targetLocale.toLowerCase().startsWith("en")) {
+      const aiCfg = await loadAiConfig(db, run.account_id).catch(() => null);
+      effectiveNode = await localizeNode(node, targetLocale, aiCfg, db, run.account_id);
+    }
+
     if (node.node_type === "start") {
       currentKey = (node.config as unknown as StartNodeConfig).next_node_key;
       continue;
     }
     if (node.node_type === "send_message") {
-      const cfg = node.config as unknown as SendMessageNodeConfig;
+      const cfg = effectiveNode.config as unknown as SendMessageNodeConfig;
       try {
-        const { whatsapp_message_id } = await engineSendText({
-          accountId: run.account_id,
-    userId: run.user_id,
-          conversationId: run.conversation_id!,
-          contactId: run.contact_id!,
-          text: interpolateVars(cfg.text, run.vars),
-        });
+        let whatsapp_message_id: string;
+        if (
+          cfg.header_type &&
+          cfg.header_type !== "none" &&
+          cfg.header_type !== "text" &&
+          cfg.header_media_url
+        ) {
+          const res = await engineSendMedia({
+            accountId: run.account_id,
+            userId: run.user_id,
+            conversationId: run.conversation_id!,
+            contactId: run.contact_id!,
+            kind: cfg.header_type as "image" | "video" | "document",
+            link: cfg.header_media_url,
+            caption: interpolateVars(cfg.text, run.vars),
+            filename: cfg.header_filename,
+          });
+          whatsapp_message_id = res.whatsapp_message_id;
+        } else {
+          const textToSend =
+            cfg.header_type === "text" && cfg.header_text
+              ? `*${interpolateVars(cfg.header_text, run.vars)}*\n\n${interpolateVars(cfg.text, run.vars)}`
+              : interpolateVars(cfg.text, run.vars);
+          const res = await engineSendText({
+            accountId: run.account_id,
+            userId: run.user_id,
+            conversationId: run.conversation_id!,
+            contactId: run.contact_id!,
+            text: textToSend,
+          });
+          whatsapp_message_id = res.whatsapp_message_id;
+        }
         await logEvent(db, run.id, "message_sent", node.node_key, {
           node_type: "send_message",
           whatsapp_message_id,
@@ -681,7 +862,7 @@ async function advanceFromNodeKey(
       continue;
     }
     if (node.node_type === "send_media") {
-      const cfg = node.config as unknown as SendMediaNodeConfig;
+      const cfg = effectiveNode.config as unknown as SendMediaNodeConfig;
       try {
         const { whatsapp_message_id } = await engineSendMedia({
           accountId: run.account_id,
@@ -694,6 +875,7 @@ async function advanceFromNodeKey(
             ? interpolateVars(cfg.caption, run.vars)
             : undefined,
           filename: cfg.filename,
+          voice: cfg.voice,
         });
         await logEvent(db, run.id, "message_sent", node.node_key, {
           node_type: "send_media",
@@ -711,20 +893,179 @@ async function advanceFromNodeKey(
       currentKey = cfg.next_node_key;
       continue;
     }
-    if (node.node_type === "collect_input") {
+    if (node.node_type === "send_location") {
+      const cfg = node.config as unknown as SendLocationNodeConfig;
+      try {
+        const { whatsapp_message_id } = await engineSendLocation({
+          accountId: run.account_id,
+          userId: run.user_id,
+          conversationId: run.conversation_id!,
+          contactId: run.contact_id!,
+          latitude:
+            typeof cfg.latitude === "string"
+              ? interpolateVars(cfg.latitude, run.vars)
+              : cfg.latitude,
+          longitude:
+            typeof cfg.longitude === "string"
+              ? interpolateVars(cfg.longitude, run.vars)
+              : cfg.longitude,
+          name: cfg.name ? interpolateVars(cfg.name, run.vars) : undefined,
+          address: cfg.address ? interpolateVars(cfg.address, run.vars) : undefined,
+        });
+        await logEvent(db, run.id, "message_sent", node.node_key, {
+          node_type: "send_location",
+          whatsapp_message_id,
+        });
+      } catch (err) {
+        console.error("[flows] send_location failed:", err);
+        await logEvent(db, run.id, "error", node.node_key, {
+          reason: "send_location_failed",
+          detail: err instanceof Error ? err.message : String(err),
+        });
+        await endRun(db, run.id, "failed", "send_location_failed");
+        return { outcome: "completed" };
+      }
+      currentKey = cfg.next_node_key;
+      continue;
+    }
+    if (node.node_type === "send_contact") {
+      const cfg = node.config as unknown as SendContactNodeConfig;
+      try {
+        const formattedName = interpolateVars(cfg.formatted_name, run.vars);
+        const nameParts = formattedName.trim().split(/\s+/);
+        const firstName = cfg.first_name
+          ? interpolateVars(cfg.first_name, run.vars)
+          : nameParts[0] || formattedName;
+        const lastName = cfg.last_name
+          ? interpolateVars(cfg.last_name, run.vars)
+          : nameParts.length > 1
+            ? nameParts.slice(1).join(" ")
+            : undefined;
+
+        const phones = (cfg.phones && cfg.phones.length > 0)
+          ? cfg.phones.map((p) => ({
+              phone: interpolateVars(p.phone, run.vars),
+              type: p.type,
+              waId: p.wa_id ? interpolateVars(p.wa_id, run.vars) : undefined,
+            }))
+          : cfg.phone
+            ? [{
+                phone: interpolateVars(cfg.phone, run.vars),
+                type: cfg.phone_type || "CELL",
+                waId: cfg.wa_id ? interpolateVars(cfg.wa_id, run.vars) : undefined,
+              }]
+            : [];
+
+        const emails = (cfg.emails && cfg.emails.length > 0)
+          ? cfg.emails.map((e) => ({
+              email: interpolateVars(e.email, run.vars),
+              type: e.type,
+            }))
+          : cfg.email
+            ? [{
+                email: interpolateVars(cfg.email, run.vars),
+                type: cfg.email_type || "WORK",
+              }]
+            : [];
+
+        const { whatsapp_message_id } = await engineSendContacts({
+          accountId: run.account_id,
+          userId: run.user_id,
+          conversationId: run.conversation_id!,
+          contactId: run.contact_id!,
+          contacts: [
+            {
+              name: {
+                formattedName,
+                firstName,
+                lastName,
+                middleName: cfg.middle_name ? interpolateVars(cfg.middle_name, run.vars) : undefined,
+                prefix: cfg.prefix ? interpolateVars(cfg.prefix, run.vars) : undefined,
+                suffix: cfg.suffix ? interpolateVars(cfg.suffix, run.vars) : undefined,
+              },
+              birthday: cfg.birthday,
+              org: (cfg.company || cfg.department || cfg.title) ? {
+                company: cfg.company ? interpolateVars(cfg.company, run.vars) : undefined,
+                department: cfg.department ? interpolateVars(cfg.department, run.vars) : undefined,
+                title: cfg.title ? interpolateVars(cfg.title, run.vars) : undefined,
+              } : undefined,
+              phones,
+              emails,
+              addresses: (cfg.addresses ?? []).map((a) => ({
+                street: a.street ? interpolateVars(a.street, run.vars) : undefined,
+                city: a.city ? interpolateVars(a.city, run.vars) : undefined,
+                state: a.state ? interpolateVars(a.state, run.vars) : undefined,
+                zip: a.zip ? interpolateVars(a.zip, run.vars) : undefined,
+                country: a.country ? interpolateVars(a.country, run.vars) : undefined,
+                countryCode: a.country_code ? interpolateVars(a.country_code, run.vars) : undefined,
+                type: a.type,
+              })),
+              urls: (cfg.urls ?? []).map((u) => ({
+                url: interpolateVars(u.url, run.vars),
+                type: u.type,
+              })),
+            },
+          ],
+        });
+        await logEvent(db, run.id, "message_sent", node.node_key, {
+          node_type: "send_contact",
+          whatsapp_message_id,
+        });
+      } catch (err) {
+        console.error("[flows] send_contact failed:", err);
+        await logEvent(db, run.id, "error", node.node_key, {
+          reason: "send_contact_failed",
+          detail: err instanceof Error ? err.message : String(err),
+        });
+        await endRun(db, run.id, "failed", "send_contact_failed");
+        return { outcome: "completed" };
+      }
+      currentKey = cfg.next_node_key;
+      continue;
+    }
+    if (node.node_type === "request_address") {
+      const cfg = effectiveNode.config as unknown as RequestAddressNodeConfig;
+      try {
+        const { whatsapp_message_id } = await engineSendAddressMessage({
+          accountId: run.account_id,
+          userId: run.user_id,
+          conversationId: run.conversation_id!,
+          contactId: run.contact_id!,
+          bodyText: interpolateVars(cfg.text, run.vars),
+          country: cfg.country ? interpolateVars(cfg.country, run.vars) : "IN",
+          headerText: cfg.header_text ? interpolateVars(cfg.header_text, run.vars) : undefined,
+          footerText: cfg.footer_text ? interpolateVars(cfg.footer_text, run.vars) : undefined,
+        });
+        await logEvent(db, run.id, "message_sent", node.node_key, {
+          node_type: "request_address",
+          whatsapp_message_id,
+        });
+      } catch (err) {
+        console.error("[flows] request_address failed:", err);
+        await logEvent(db, run.id, "error", node.node_key, {
+          reason: "request_address_failed",
+          detail: err instanceof Error ? err.message : String(err),
+        });
+        await endRun(db, run.id, "failed", "request_address_failed");
+        return { outcome: "completed" };
+      }
+      currentKey = cfg.next_node_key;
+      continue;
+    }
+    if (node.node_type === "collect_input" || node.node_type === "input_flow") {
       // Send the prompt and suspend. Customer's next TEXT reply will
       // wake us up via handleReplyForActiveRun's collect_input branch.
-      const cfg = node.config as unknown as CollectInputNodeConfig;
+      const cfg = effectiveNode.config as unknown as CollectInputNodeConfig;
       try {
         const { whatsapp_message_id } = await engineSendText({
           accountId: run.account_id,
-    userId: run.user_id,
+          userId: run.user_id,
           conversationId: run.conversation_id!,
           contactId: run.contact_id!,
           text: interpolateVars(cfg.prompt_text, run.vars),
         });
         await logEvent(db, run.id, "message_sent", node.node_key, {
-          node_type: "collect_input",
+          node_type: node.node_type,
           whatsapp_message_id,
         });
         const { data: msg } = await db
@@ -823,7 +1164,7 @@ async function advanceFromNodeKey(
       // console.error'd and left the run active + stuck on the prior
       // node with nothing in flow_run_events.
       try {
-        await sendButtonsAndSuspend(db, run, node);
+        await sendButtonsAndSuspend(db, run, effectiveNode);
       } catch (err) {
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "send_buttons_failed",
@@ -848,7 +1189,7 @@ async function advanceFromNodeKey(
     }
     if (node.node_type === "send_list") {
       try {
-        await sendListAndSuspend(db, run, node);
+        await sendListAndSuspend(db, run, effectiveNode);
       } catch (err) {
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "send_list_failed",
@@ -870,11 +1211,213 @@ async function advanceFromNodeKey(
       }
       return { outcome: "advanced" };
     }
-    if (node.node_type === "handoff") {
+    if (node.node_type === "send_carousel") {
+      try {
+        await sendCarouselAndSuspend(db, run, effectiveNode);
+      } catch (err) {
+        console.error("[flows] send_carousel failed:", err);
+        await logEvent(db, run.id, "error", node.node_key, {
+          reason: "send_carousel_failed",
+          detail: err instanceof Error ? err.message : String(err),
+        });
+        await endRun(db, run.id, "failed", "send_carousel_failed");
+        return { outcome: "completed" };
+      }
+      const advanced = await advanceCurrentNodeKey(
+        db,
+        run.id,
+        run.current_node_key,
+        node.node_key,
+      );
+      if (!advanced) {
+        await logEvent(db, run.id, "error", node.node_key, {
+          reason: "lost_race_during_advance",
+        });
+      }
+      return { outcome: "advanced" };
+    }
+    if (node.node_type === "trigger") {
+      const cfg = node.config as { next_node_key?: string };
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "assign_label") {
+      const cfg = node.config as { mode?: string; tag_id?: string; next_node_key?: string };
+      try {
+        if (cfg.tag_id && run.contact_id) {
+          if (cfg.mode === "remove") {
+            await removeContactTag(db, {
+              accountId: run.account_id,
+              contactId: run.contact_id,
+              tagId: cfg.tag_id,
+            });
+          } else {
+            await addContactTagAndDispatch({
+              db,
+              accountId: run.account_id,
+              contactId: run.contact_id,
+              tagId: cfg.tag_id,
+              context: { conversation_id: run.conversation_id ?? undefined, vars: run.vars },
+            });
+          }
+        }
+      } catch (err) {
+        console.error("[flows] assign_label error:", err);
+      }
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "update_contact") {
+      const cfg = node.config as { field?: string; value?: string; next_node_key?: string };
+      try {
+        if (cfg.field && run.contact_id) {
+          const val = interpolateVars(cfg.value || "", run.vars);
+          if (["name", "email", "company"].includes(cfg.field)) {
+            await db.from("contacts").update({ [cfg.field]: val }).eq("id", run.contact_id);
+          }
+        }
+      } catch (err) {
+        console.error("[flows] update_contact error:", err);
+      }
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "send_email") {
+      const cfg = node.config as unknown as SendEmailNodeConfig;
+      let rawTo = cfg.to_email || "{{contact.email}}";
+      let toEmail = interpolateVars(rawTo, run.vars).trim();
+
+      // If toEmail unresolved, check run.vars.email or fetch from contact
+      if ((!toEmail || toEmail === "{{contact.email}}") && run.contact_id) {
+        const { data: contact } = await db
+          .from("contacts")
+          .select("email")
+          .eq("id", run.contact_id)
+          .maybeSingle();
+        if (contact?.email) {
+          toEmail = contact.email;
+        }
+      }
+
+      const subject = interpolateVars(cfg.subject || "", run.vars);
+      const body = interpolateVars(cfg.body || "", run.vars);
+
+      let deliveryResult: { success: boolean; messageId?: string; error?: string } = {
+        success: false,
+        error: "Recipient email is missing or empty",
+      };
+
+      if (toEmail && toEmail.includes("@")) {
+        try {
+          let emailConfig: EmailConfigData | null = null;
+
+          if (cfg.use_custom_smtp && cfg.smtp_host) {
+            emailConfig = {
+              provider: "smtp",
+              smtp_host: cfg.smtp_host,
+              smtp_port: cfg.smtp_port,
+              smtp_username: cfg.username,
+              smtp_password: cfg.password,
+              smtp_encryption: cfg.encryption,
+              from_name: cfg.from_name,
+              from_email: cfg.from_email || "noreply@domain.com",
+            };
+          } else {
+            // Centralized workspace configuration from email_configs
+            const { data: savedConfig } = await db
+              .from("email_configs")
+              .select("*")
+              .eq("account_id", run.account_id)
+              .maybeSingle();
+
+            if (savedConfig) {
+              emailConfig = savedConfig as EmailConfigData;
+            }
+          }
+
+          if (emailConfig) {
+            deliveryResult = await dispatchEmail(emailConfig, {
+              toEmail,
+              subject,
+              body,
+            });
+          } else {
+            deliveryResult = {
+              success: false,
+              error: "No email integration configured. Please configure Brevo API or SMTP in Settings > Email.",
+            };
+          }
+        } catch (err: unknown) {
+          const errMsg = err instanceof Error ? err.message : String(err);
+          deliveryResult = { success: false, error: errMsg };
+        }
+      }
+
+      await logEvent(db, run.id, "node_entered", node.node_key, {
+        action: "send_email",
+        to: toEmail,
+        subject,
+        success: deliveryResult.success,
+        messageId: deliveryResult.messageId,
+        error: deliveryResult.error,
+      });
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "delay") {
+      const cfg = node.config as { amount?: number; unit?: string; next_node_key?: string };
+      await logEvent(db, run.id, "node_entered", node.node_key, {
+        action: "delay",
+        amount: cfg.amount,
+        unit: cfg.unit,
+      });
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "webhook" || node.node_type === "http_fetch") {
+      const cfg = node.config as { url?: string; method?: string; next_node_key?: string };
+      await logEvent(db, run.id, "node_entered", node.node_key, {
+        action: "webhook",
+        url: cfg.url,
+      });
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "ai_response") {
+      const cfg = node.config as { prompt?: string; next_node_key?: string };
+      try {
+        await engineSendText({
+          accountId: run.account_id,
+          userId: run.user_id,
+          conversationId: run.conversation_id!,
+          contactId: run.contact_id!,
+          text: cfg.prompt ? interpolateVars(cfg.prompt, run.vars) : "Thank you, our AI agent will assist you shortly.",
+        });
+      } catch (err) {
+        console.error("[flows] ai_response error:", err);
+      }
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "create_deal") {
+      const cfg = node.config as { title?: string; value?: number; next_node_key?: string };
+      await logEvent(db, run.id, "node_entered", node.node_key, {
+        action: "create_deal",
+        title: interpolateVars(cfg.title || "", run.vars),
+      });
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "catalog" || node.node_type === "book_appointment" || node.node_type === "add_to_group" || node.node_type === "remove_from_group") {
+      const cfg = node.config as { next_node_key?: string };
+      currentKey = cfg.next_node_key || "";
+      continue;
+    }
+    if (node.node_type === "handoff" || node.node_type === "agent_handover") {
       await executeHandoff(db, run, node);
       return { outcome: "handed_off" };
     }
-    if (node.node_type === "end") {
+    if (node.node_type === "end" || node.node_type === "close_conversation") {
       await logEvent(db, run.id, "completed", node.node_key);
       await endRun(db, run.id, "completed", "end_node");
       return { outcome: "completed" };
@@ -929,6 +1472,33 @@ async function advanceCurrentNodeKey(
   return Array.isArray(data) && data.length > 0;
 }
 
+/**
+ * Best-effort typing indicator for an inbound message handled by Flows.
+ * Marks the inbound message as read and shows "typing..." to the customer
+ * immediately while the workflow processes.
+ */
+async function showFlowTypingIndicator(
+  db: AdminClient,
+  accountId: string,
+  messageId?: string,
+): Promise<void> {
+  if (!messageId || process.env.NODE_ENV === "test" || process.env.VITEST) return;
+  try {
+    const { phoneNumberId, accessToken } = await loadAccountMetaCredentials(
+      db as any,
+      accountId,
+    );
+    await sendTypingIndicator({
+      phoneNumberId,
+      accessToken,
+      messageId,
+    });
+  } catch (err) {
+    // Best effort - never block the flow if typing indicator fails
+    console.warn("[flows] typing indicator failed (continuing):", err);
+  }
+}
+
 async function claimReplyTransition(
   db: AdminClient,
   run: FlowRunRow,
@@ -938,29 +1508,53 @@ async function claimReplyTransition(
   const fromKey = run.current_node_key;
   if (fromKey === null) return false;
   const nextSeq = (run.transition_seq ?? 0) + 1;
-  const { data, error } = await db
-    .from("flow_runs")
-    .update({
-      ...extra,
-      current_node_key: nextNodeKey,
-      transition_seq: nextSeq,
-      reprompt_count: 0,
-      last_advanced_at: new Date().toISOString(),
-    })
-    .eq("id", run.id)
-    .eq("status", "active")
-    .eq("current_node_key", fromKey)
-    .eq("transition_seq", run.transition_seq ?? 0)
-    .select("id");
-  if (error) {
-    console.error("[flows] claimReplyTransition error:", error.message);
-    return false;
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const { data, error } = await db
+        .from("flow_runs")
+        .update({
+          ...extra,
+          current_node_key: nextNodeKey,
+          transition_seq: nextSeq,
+          reprompt_count: 0,
+          last_advanced_at: new Date().toISOString(),
+        })
+        .eq("id", run.id)
+        .eq("status", "active")
+        .eq("current_node_key", fromKey)
+        .eq("transition_seq", run.transition_seq ?? 0)
+        .select("id");
+
+      if (error) {
+        const isTransient =
+          error.message?.includes("fetch failed") ||
+          error.message?.includes("network") ||
+          error.message?.includes("ECONNRESET") ||
+          error.message?.includes("ETIMEDOUT");
+        if (isTransient && attempt < 2) {
+          await new Promise((r) => setTimeout(r, 100 * (attempt + 1)));
+          continue;
+        }
+        console.error("[flows] claimReplyTransition error:", error.message);
+        return false;
+      }
+
+      if (!Array.isArray(data) || data.length !== 1) return false;
+      run.current_node_key = nextNodeKey;
+      run.transition_seq = nextSeq;
+      run.reprompt_count = 0;
+      return true;
+    } catch (err: any) {
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 100 * (attempt + 1)));
+        continue;
+      }
+      console.error("[flows] claimReplyTransition exception:", err?.message ?? err);
+      return false;
+    }
   }
-  if (!Array.isArray(data) || data.length !== 1) return false;
-  run.current_node_key = nextNodeKey;
-  run.transition_seq = nextSeq;
-  run.reprompt_count = 0;
-  return true;
+  return false;
 }
 
 async function closeActiveRun(
@@ -1029,6 +1623,43 @@ export async function dispatchInboundToFlows(
         now,
       });
       if (!closure) {
+        // Priority 1: Check if user sent a keyword trigger for any active flow
+        const matchingEntryFlow = await findEntryFlow(
+          db,
+          input.accountId,
+          input.message,
+          false,
+        );
+        if (matchingEntryFlow) {
+          if (matchingEntryFlow.id !== activeRun.flow_id) {
+            await endRun(db, activeRun.id, "completed", "superseded_by_new_flow");
+            const newNodes = await loadAllNodes(db, matchingEntryFlow.id);
+            return startNewRun(db, matchingEntryFlow, input, newNodes);
+          } else if (
+            input.message.kind === "text" &&
+            runFlow?.trigger_type === "keyword" &&
+            matchesKeywordTrigger(input.message.text, (runFlow.trigger_config as unknown as KeywordTriggerConfig) ?? { keywords: [] })
+          ) {
+            await endRun(db, activeRun.id, "completed", "restarted_by_keyword");
+            return startNewRun(db, matchingEntryFlow, input, nodes);
+          }
+        }
+
+        // Fire typing indicator immediately so customer sees "typing..." instantly
+        void showFlowTypingIndicator(db, input.accountId, input.message.meta_message_id);
+
+        // Language detection: adapt dynamically if customer switches or writes in Hindi/Hinglish
+        if (input.message.kind === "text" && input.message.text) {
+          const fast = fastPathDetectLanguage(input.message.text);
+          if (fast && fast.locale && fast.locale !== "en") {
+            activeRun.vars = {
+              ...activeRun.vars,
+              locale: fast.locale,
+              language: fast.locale,
+            };
+          }
+        }
+
         return handleReplyForActiveRun(
           db,
           activeRun,
@@ -1051,6 +1682,8 @@ export async function dispatchInboundToFlows(
     if (!flow || !flow.entry_node_id) {
       return { consumed: false, outcome: "no_match" };
     }
+    // Fire typing indicator immediately as new flow run starts
+    void showFlowTypingIndicator(db, input.accountId, input.message.meta_message_id);
     const nodes = await loadAllNodes(db, flow.id);
     return startNewRun(db, flow, input, nodes);
   } catch (err) {
@@ -1089,36 +1722,300 @@ async function handleReplyForActiveRun(
   const currentNode = nodes.get(run.current_node_key!)!;
 
   // Two ways a reply can advance:
-  //   1. Interactive button/list tap on a send_buttons/send_list node.
+  //   1. Interactive button/list/carousel tap on a send_buttons/send_list/send_carousel node.
   //   2. Text reply on a collect_input node — capture into vars.
   //
   // Everything else falls through to the fallback policy below.
+  // 1. If run was paused, evaluate resume vs answer vs off-topic
+  if (run.status === "paused_by_agent") {
+    if (message.kind === "text") {
+      const aiCfg = await loadAiConfig(db, run.account_id).catch(() => null);
+      const collectCfg =
+        currentNode.node_type === "collect_input" || currentNode.node_type === "input_flow"
+          ? (currentNode.config as unknown as CollectInputNodeConfig)
+          : null;
+
+      const history = run.conversation_id
+        ? await buildConversationContext(db, run.conversation_id, 6).catch(() => [])
+        : [];
+
+      const classification = await analyzeFlowInput({
+        text: message.text,
+        promptText: collectCfg?.prompt_text || "",
+        varKey: collectCfg?.var_key || "",
+        validation: collectCfg?.validation,
+        regex: collectCfg?.regex,
+        currentVars: run.vars,
+        conversationHistory: history,
+        aiConfig: aiCfg,
+        allowInterruption: collectCfg?.allow_interruption !== false,
+      });
+
+      if (classification.intent === "cancel") {
+        await endRun(db, run.id, "cancelled", "user_cancelled");
+        return { consumed: true, flow_run_id: run.id, outcome: "completed" };
+      }
+
+      if (classification.intent === "restart") {
+        await endRun(db, run.id, "cancelled", "user_restarted");
+        return startNewRun(
+          db,
+          flow,
+          {
+            accountId: run.account_id,
+            userId: run.user_id,
+            contactId: run.contact_id!,
+            conversationId: run.conversation_id!,
+            message,
+          },
+          nodes,
+        );
+      }
+
+      if (classification.intent === "resume") {
+        // Reactivate run and resend the current prompt!
+        await db.from("flow_runs").update({ status: "active", end_reason: null }).eq("id", run.id);
+        run.status = "active";
+        await logEvent(db, run.id, "node_entered", currentNode.node_key, { action: "flow_resumed" });
+
+        if (currentNode.node_type === "send_buttons") {
+          await sendButtonsAndSuspend(db, run, currentNode);
+        } else if (currentNode.node_type === "send_list") {
+          await sendListAndSuspend(db, run, currentNode);
+        } else if (
+          (currentNode.node_type === "collect_input" || currentNode.node_type === "input_flow") &&
+          collectCfg
+        ) {
+          await engineSendText({
+            accountId: run.account_id,
+            userId: run.user_id,
+            conversationId: run.conversation_id!,
+            contactId: run.contact_id!,
+            text: interpolateVars(collectCfg.prompt_text, run.vars),
+          });
+        }
+        return { consumed: true, flow_run_id: run.id, outcome: "advanced" };
+      }
+
+      if (classification.intent === "valid_input" && collectCfg) {
+        // User answered the paused step directly! Reactivate and advance!
+        const rawCaptured = (classification.extracted_value ?? message.text).trim();
+        const { isValid, normalized } = validateAndNormalize(
+          collectCfg.validation,
+          rawCaptured,
+          collectCfg.regex,
+        );
+
+        if (isValid && normalized !== null && collectCfg.var_key && collectCfg.next_node_key) {
+          await db.from("flow_runs").update({ status: "active", end_reason: null, reprompt_count: 0 }).eq("id", run.id);
+          run.status = "active";
+          run.reprompt_count = 0;
+          const rawKey = collectCfg.var_key.startsWith("vars.") ? collectCfg.var_key.slice(5) : collectCfg.var_key;
+          const newVars = {
+            ...run.vars,
+            [collectCfg.var_key]: normalized,
+            [rawKey]: normalized,
+            [`vars.${rawKey}`]: normalized,
+          };
+          if (!(await claimReplyTransition(db, run, collectCfg.next_node_key, { vars: newVars, reprompt_count: 0 }))) {
+            return lostReplyRace(db, run, currentNode.node_key);
+          }
+          run.vars = newVars;
+          await logEvent(db, run.id, "node_entered", currentNode.node_key, {
+            action: "flow_resumed_with_answer",
+            captured_key: collectCfg.var_key,
+            captured_value: normalized,
+          });
+          const outcome = await advanceFromNodeKey(db, run, collectCfg.next_node_key, nodes);
+          return { consumed: true, flow_run_id: run.id, outcome: outcome.outcome };
+        }
+      }
+
+      // Customer is still asking off-topic questions -> keep paused and route to AI!
+      return { consumed: false, flow_run_id: run.id, outcome: "no_match" };
+    }
+  }
+
   let matched: string | null = null;
   if (
     message.kind === "interactive_reply" &&
     (currentNode.node_type === "send_buttons" ||
-      currentNode.node_type === "send_list")
+      currentNode.node_type === "send_list" ||
+      currentNode.node_type === "send_carousel")
   ) {
     matched = matchReplyId(currentNode, message.reply_id);
   } else if (
     message.kind === "text" &&
-    currentNode.node_type === "collect_input"
+    (currentNode.node_type === "collect_input" || currentNode.node_type === "input_flow")
   ) {
     const cfg = currentNode.config as unknown as CollectInputNodeConfig;
-    const captured = message.text.trim();
-    if (captured.length > 0 && cfg.var_key && cfg.next_node_key) {
-      const newVars = { ...run.vars, [cfg.var_key]: captured };
-      if (!(await claimReplyTransition(db, run, cfg.next_node_key, { vars: newVars }))) {
-        return lostReplyRace(db, run, currentNode.node_key);
-      }
-      run.vars = newVars;
-      await logEvent(db, run.id, "node_entered", currentNode.node_key, {
-        captured_key: cfg.var_key,
-        captured_length: captured.length,
-      });
-      const outcome = await advanceFromNodeKey(db, run, cfg.next_node_key, nodes);
-      return { consumed: true, flow_run_id: run.id, outcome: outcome.outcome };
+    const aiCfg = await loadAiConfig(db, run.account_id).catch(() => null);
+
+    const history = run.conversation_id
+      ? await buildConversationContext(db, run.conversation_id, 6).catch(() => [])
+      : [];
+
+    // AI Intent Classification & Smart Entity Extraction
+    const classification = await analyzeFlowInput({
+      text: message.text,
+      promptText: cfg.prompt_text,
+      varKey: cfg.var_key,
+      validation: cfg.validation,
+      regex: cfg.regex,
+      currentVars: run.vars,
+      conversationHistory: history,
+      aiConfig: aiCfg,
+      allowInterruption: cfg.allow_interruption !== false,
+    });
+
+    if (classification.intent === "cancel") {
+      await endRun(db, run.id, "cancelled", "user_cancelled");
+      return { consumed: true, flow_run_id: run.id, outcome: "completed" };
     }
+
+    if (classification.intent === "restart") {
+      await endRun(db, run.id, "cancelled", "user_restarted");
+      return startNewRun(
+        db,
+        flow,
+        {
+          accountId: run.account_id,
+          userId: run.user_id,
+          contactId: run.contact_id!,
+          conversationId: run.conversation_id!,
+          message,
+        },
+        nodes,
+      );
+    }
+
+    if (classification.intent === "interruption") {
+      // Pause the flow, preserve vars and node key, and let AI answer the customer's query!
+      await db
+        .from("flow_runs")
+        .update({
+          status: "paused_by_agent",
+          end_reason: "interrupted_by_user",
+        })
+        .eq("id", run.id);
+
+      // Ensure AI auto-reply is enabled on this conversation so the interruption query gets answered
+      if (run.conversation_id) {
+        await db
+          .from("conversations")
+          .update({ ai_autoreply_disabled: false })
+          .eq("id", run.conversation_id);
+      }
+
+      await logEvent(db, run.id, "fallback_fired", currentNode.node_key, {
+        action: "paused_for_ai",
+        text_length: message.text.length,
+        reason: classification.reason,
+      });
+
+      return {
+        consumed: false,
+        flow_run_id: run.id,
+        outcome: "no_match",
+      };
+    }
+
+    if (classification.intent === "valid_input") {
+      // Intent is valid_input: validate and extract clean value
+      const rawCaptured = (classification.extracted_value ?? message.text).trim();
+      const { isValid, normalized } = validateAndNormalize(cfg.validation, rawCaptured, cfg.regex);
+
+      if (isValid && normalized !== null && cfg.var_key && cfg.next_node_key) {
+        const rawKey = cfg.var_key.startsWith("vars.") ? cfg.var_key.slice(5) : cfg.var_key;
+        const newVars = {
+          ...run.vars,
+          [cfg.var_key]: normalized,
+          [rawKey]: normalized,
+          [`vars.${rawKey}`]: normalized,
+        };
+        if (!(await claimReplyTransition(db, run, cfg.next_node_key, { vars: newVars, reprompt_count: 0 }))) {
+          return lostReplyRace(db, run, currentNode.node_key);
+        }
+        run.vars = newVars;
+        run.reprompt_count = 0;
+        await logEvent(db, run.id, "node_entered", currentNode.node_key, {
+          captured_key: cfg.var_key,
+          captured_length: normalized.length,
+        });
+        const outcome = await advanceFromNodeKey(db, run, cfg.next_node_key, nodes);
+        return { consumed: true, flow_run_id: run.id, outcome: outcome.outcome };
+      }
+    }
+
+    // Unclear input or validation failed: evaluate fallback policy and reprompt/handoff/end
+    const newReprompts = run.reprompt_count + 1;
+    const policy = resolveFallbackPolicy(flow.fallback_policy);
+    const action = decideFallback({ policy, reprompt_count: newReprompts });
+
+    if (action.type === "reprompt") {
+      await db.from("flow_runs").update({ reprompt_count: newReprompts }).eq("id", run.id);
+      run.reprompt_count = newReprompts;
+
+      let correctiveMessage =
+        cfg.invalid_message?.trim() ||
+        getDefaultInvalidMessage(cfg.validation);
+
+      const targetLocale = (run.vars?.locale || run.vars?.language) as string | undefined;
+      if (targetLocale && !targetLocale.toLowerCase().startsWith("en")) {
+        const aiCfg = await loadAiConfig(db, run.account_id).catch(() => null);
+        correctiveMessage = await localizeText(correctiveMessage, targetLocale, aiCfg, db, run.account_id);
+      }
+
+      await engineSendText({
+        accountId: run.account_id,
+        userId: run.user_id,
+        conversationId: run.conversation_id!,
+        contactId: run.contact_id!,
+        text: interpolateVars(correctiveMessage, run.vars),
+      });
+
+      await logEvent(db, run.id, "fallback_fired", currentNode.node_key, {
+        action: "reprompt_invalid_input",
+        reprompt_count: newReprompts,
+        reason: classification.reason,
+      });
+
+      return { consumed: true, flow_run_id: run.id, outcome: "advanced" };
+    }
+
+    const fallbackClaim: Record<string, unknown> = {
+      reprompt_count: newReprompts,
+      status: action.type === "handoff" ? "handed_off" : "completed",
+      ended_at: new Date().toISOString(),
+      end_reason:
+        action.type === "handoff"
+          ? "fallback_exhausted"
+          : "fallback_exhausted_end",
+    };
+
+    if (!(await claimFallbackTransition(db, run, fallbackClaim))) {
+      return lostReplyRace(db, run, currentNode.node_key);
+    }
+
+    await logEvent(db, run.id, "fallback_fired", currentNode.node_key, {
+      action: action.type,
+      reprompt_count: newReprompts,
+    });
+
+    if (action.type === "handoff") {
+      if (run.conversation_id) {
+        await db
+          .from("conversations")
+          .update({ status: "pending", updated_at: new Date().toISOString() })
+          .eq("id", run.conversation_id);
+      }
+      await logEvent(db, run.id, "handoff", run.current_node_key, {
+        reason: "fallback_exhausted",
+      });
+      return { consumed: true, flow_run_id: run.id, outcome: "handed_off" };
+    }
+
+    return { consumed: true, flow_run_id: run.id, outcome: "completed" };
   }
 
   if (matched) {
@@ -1130,6 +2027,76 @@ async function handleReplyForActiveRun(
       consumed: true,
       flow_run_id: run.id,
       outcome: outcome.outcome,
+    };
+  }
+
+  // When customer sent text while flow is waiting on interactive menus (buttons/list/carousel)
+  if (
+    message.kind === "text" &&
+    (currentNode.node_type === "send_buttons" ||
+      currentNode.node_type === "send_list" ||
+      currentNode.node_type === "send_carousel")
+  ) {
+    // 0. Check explicit flow command
+    const cmd = checkFlowCommand(message.text);
+    if (cmd === "cancel") {
+      await endRun(db, run.id, "cancelled", "user_cancelled");
+      return { consumed: true, flow_run_id: run.id, outcome: "completed" };
+    }
+    if (cmd === "restart") {
+      await endRun(db, run.id, "cancelled", "user_restarted");
+      return startNewRun(
+        db,
+        flow,
+        {
+          accountId: run.account_id,
+          userId: run.user_id,
+          contactId: run.contact_id!,
+          conversationId: run.conversation_id!,
+          message,
+        },
+        nodes,
+      );
+    }
+
+    // 1. Check if the typed text matches the current flow's entry trigger keywords to restart
+    if (
+      flow.trigger_type === "keyword" &&
+      matchesKeywordTrigger(message.text, flow.trigger_config as KeywordTriggerConfig)
+    ) {
+      await endRun(db, run.id, "completed", "restarted_by_keyword");
+      return startNewRun(
+        db,
+        flow,
+        {
+          accountId: run.account_id,
+          userId: run.user_id,
+          contactId: run.contact_id!,
+          conversationId: run.conversation_id!,
+          message,
+        },
+        nodes,
+      );
+    }
+
+    // 2. Off-script message (e.g. "I want a book", "Hello"):
+    // Pause the flow and route to AI Auto-Reply or agent!
+    await db
+      .from("flow_runs")
+      .update({
+        status: "paused_by_agent",
+        end_reason: "interrupted_by_user",
+      })
+      .eq("id", run.id);
+
+    await logEvent(db, run.id, "fallback_fired", currentNode.node_key, {
+      action: "paused_for_ai",
+      text_length: message.text.length,
+    });
+    return {
+      consumed: false,
+      flow_run_id: run.id,
+      outcome: "no_match",
     };
   }
 
@@ -1172,14 +2139,23 @@ async function handleReplyForActiveRun(
     // failure here is logged but does not end the run — the customer
     // still has the original prompt on screen and can retry.
     try {
-      if (currentNode.node_type === "send_buttons") {
-        await sendButtonsAndSuspend(db, run, currentNode);
-      } else if (currentNode.node_type === "send_list") {
-        await sendListAndSuspend(db, run, currentNode);
-      } else if (currentNode.node_type === "collect_input") {
+      const targetLocale = (run.vars?.locale || run.vars?.language) as string | undefined;
+      let effectiveCurrentNode = currentNode;
+      if (targetLocale && !targetLocale.toLowerCase().startsWith("en")) {
+        const aiCfg = await loadAiConfig(db, run.account_id).catch(() => null);
+        effectiveCurrentNode = await localizeNode(currentNode, targetLocale, aiCfg, db, run.account_id);
+      }
+
+      if (effectiveCurrentNode.node_type === "send_buttons") {
+        await sendButtonsAndSuspend(db, run, effectiveCurrentNode);
+      } else if (effectiveCurrentNode.node_type === "send_list") {
+        await sendListAndSuspend(db, run, effectiveCurrentNode);
+      } else if (effectiveCurrentNode.node_type === "send_carousel") {
+        await sendCarouselAndSuspend(db, run, effectiveCurrentNode);
+      } else if (effectiveCurrentNode.node_type === "collect_input" || effectiveCurrentNode.node_type === "input_flow") {
         // Customer typed something we couldn't accept (empty after trim,
         // or var_key missing — rare). Re-send the prompt so they try again.
-        const cfg = currentNode.config as unknown as CollectInputNodeConfig;
+        const cfg = effectiveCurrentNode.config as unknown as CollectInputNodeConfig;
         await engineSendText({
           accountId: run.account_id,
           userId: run.user_id,
@@ -1258,6 +2234,50 @@ async function startNewRun(
   input: DispatchInboundInput,
   nodes: Map<string, FlowNodeRow>,
 ): Promise<DispatchInboundResult> {
+  // Pre-seed contact info into run vars so {{contact.name}}, {{contact.phone}}, {{contact.email}} work
+  let initialVars: Record<string, unknown> = {};
+  if (input.contactId) {
+    try {
+      const { data: contact } = await db
+        .from("contacts")
+        .select("name, phone, email")
+        .eq("id", input.contactId)
+        .maybeSingle();
+      if (contact) {
+        initialVars = {
+          "contact.name": (contact as any).name || "",
+          "contact.phone": (contact as any).phone || "",
+          "contact.email": (contact as any).email || "",
+          contact: {
+            name: (contact as any).name || "",
+            phone: (contact as any).phone || "",
+            email: (contact as any).email || "",
+          },
+        };
+      }
+    } catch {
+      // Non-fatal if contact lookup fails
+    }
+  }
+
+  // Detect customer's initial language (e.g. Hindi, Hinglish, English)
+  let detectedLocale = "en";
+  if (input.message.kind === "text" && input.message.text) {
+    const fast = fastPathDetectLanguage(input.message.text);
+    if (fast) {
+      detectedLocale = fast.locale;
+    } else {
+      const aiCfg = await loadAiConfig(db, flow.account_id).catch(() => null);
+      const det = await detectLanguage(input.message.text, aiCfg).catch(() => null);
+      if (det?.locale) {
+        detectedLocale = det.locale;
+      }
+    }
+  }
+
+  initialVars.locale = detectedLocale;
+  initialVars.language = detectedLocale;
+
   // INSERT — partial unique index `idx_one_active_run_per_contact`
   // catches concurrent inserts with 23505. We catch and return as
   // consumed:true (the parallel webhook handles it).
@@ -1277,6 +2297,7 @@ async function startNewRun(
       conversation_id: input.conversationId,
       status: "active",
       current_node_key: flow.entry_node_id,
+      vars: initialVars,
     })
     .select("*")
     .maybeSingle();

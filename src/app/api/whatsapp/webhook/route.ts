@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
 import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
 import { mirrorInboundMedia } from '@/lib/whatsapp/mirror-inbound-media'
-import { normalizePhone } from '@/lib/whatsapp/phone-utils'
+import { formatPhoneWithPlus, normalizePhone } from '@/lib/whatsapp/phone-utils'
 import {
   hasUsableIdentity,
   identityDisplayName,
@@ -867,15 +867,11 @@ async function processMessage(
     if (interactiveReplyId) {
       automationTriggers.push('interactive_reply')
     }
+    // Suppress relationship triggers when a flow or waiting automation consumed,
+    // so an automation doesn't send duplicate welcome messages over the flow.
+    if (contactOutcome.wasCreated) automationTriggers.unshift('new_contact_created')
+    if (isFirstInboundMessage) automationTriggers.unshift('first_inbound_message')
   }
-  // new_contact_created fires only when the webhook just auto-created the
-  // contact row. first_inbound_message fires whenever this is the contact's
-  // first-ever customer-sent message — a superset that also catches
-  // manually-imported contacts sending for the first time. We dispatch both
-  // so users can pick whichever semantic they want; an automation that
-  // listens to only one trigger runs only when that trigger matches.
-  if (contactOutcome.wasCreated) automationTriggers.unshift('new_contact_created')
-  if (isFirstInboundMessage) automationTriggers.unshift('first_inbound_message')
   // Awaited — not fire-and-forget. We're inside the route's `after()`
   // block, which only keeps the function alive for promises it can see, so
   // a detached dispatch can be frozen part-way through: the log row is
@@ -1214,7 +1210,7 @@ function contactIdentityPatch(
   // send path's variant retry already owns correcting it, and Meta's
   // formatting differences are not a reason to rewrite it.
   if (identity.phone && !normalizePhone(existing.phone ?? '')) {
-    patch.phone = identity.phone
+    patch.phone = formatPhoneWithPlus(identity.phone)
   }
 
   return Object.keys(patch).length > 0 ? patch : null
@@ -1282,7 +1278,7 @@ async function findOrCreateContact(
     .insert({
       account_id: accountId,
       user_id: configOwnerUserId,
-      phone: identity.phone,
+      phone: formatPhoneWithPlus(identity.phone),
       name: identityDisplayName(identity),
       wa_user_id: identity.waUserId,
       wa_parent_user_id: identity.waParentUserId,

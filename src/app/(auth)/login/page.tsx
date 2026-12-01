@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MessageSquare, UsersRound } from "lucide-react";
+import { AuthCardSkeleton } from "@/components/skeletons/page-skeletons";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless it sits under a Suspense boundary. We split the form into
@@ -24,7 +25,7 @@ import { MessageSquare, UsersRound } from "lucide-react";
 // string on the client.
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<AuthCardSkeleton />}>
       <LoginPageInner />
     </Suspense>
   );
@@ -77,9 +78,29 @@ function LoginPageInner() {
     // back to /login — which looks like the page "just refreshing"
     // instead of signing in (issue #365). Mirrors the deliberate full
     // reload the invite-accept flow already uses in join/[token].
-    const destination = inviteToken
+    const redirectParam = searchParams.get("redirect");
+    let destination = inviteToken
       ? `/join/${encodeURIComponent(inviteToken)}`
-      : "/dashboard";
+      : redirectParam && redirectParam.startsWith("/")
+        ? redirectParam
+        : "/dashboard";
+
+    if (!redirectParam && !inviteToken) {
+      try {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("is_super_admin")
+          .eq("email", email.trim().toLowerCase())
+          .maybeSingle();
+
+        if (profile?.is_super_admin) {
+          destination = "/admin";
+        }
+      } catch {
+        // Fallback cleanly
+      }
+    }
+
     window.location.href = destination;
   };
 

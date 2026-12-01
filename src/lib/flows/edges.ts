@@ -44,11 +44,29 @@ export function deriveCanvasEdges(nodes: BuilderNode[]): CanvasEdge[] {
   for (const node of nodes) {
     const cfg = node.config;
     switch (node.node_type) {
+      case "trigger":
       case "start":
       case "send_message":
       case "send_media":
+      case "send_location":
+      case "send_contact":
+      case "request_address":
       case "collect_input":
-      case "set_tag": {
+      case "input_flow":
+      case "set_tag":
+      case "add_to_group":
+      case "remove_from_group":
+      case "update_contact":
+      case "assign_label":
+      case "send_email":
+      case "delay":
+      case "webhook":
+      case "http_fetch":
+      case "book_appointment":
+      case "ai_response":
+      case "catalog":
+      case "whatsapp_form":
+      case "create_deal": {
         const next = (cfg as { next_node_key?: string }).next_node_key;
         if (next && knownKeys.has(next)) {
           edges.push({
@@ -56,6 +74,34 @@ export function deriveCanvasEdges(nodes: BuilderNode[]): CanvasEdge[] {
             source: node.node_key,
             target: next,
             sourceHandle: "next",
+          });
+        }
+        break;
+      }
+
+      case "whatsapp_payment": {
+        const pCfg = cfg as {
+          next_node_key?: string;
+          success_next?: string;
+          failure_next?: string;
+        };
+        const next = pCfg.success_next || pCfg.next_node_key;
+        if (next && knownKeys.has(next)) {
+          edges.push({
+            id: `${node.node_key}--success--${next}`,
+            source: node.node_key,
+            target: next,
+            sourceHandle: "success",
+            label: "Success",
+          });
+        }
+        if (pCfg.failure_next && knownKeys.has(pCfg.failure_next)) {
+          edges.push({
+            id: `${node.node_key}--failure--${pCfg.failure_next}`,
+            source: node.node_key,
+            target: pCfg.failure_next,
+            sourceHandle: "failure",
+            label: "Failed",
           });
         }
         break;
@@ -138,9 +184,40 @@ export function deriveCanvasEdges(nodes: BuilderNode[]): CanvasEdge[] {
         break;
       }
 
+      case "send_carousel": {
+        const cards = Array.isArray((cfg as { cards?: unknown }).cards)
+          ? ((cfg as { cards: Array<Record<string, unknown>> }).cards)
+          : [];
+        for (let cardIdx = 0; cardIdx < cards.length; cardIdx++) {
+          const card = cards[cardIdx];
+          const buttons = Array.isArray(card.buttons)
+            ? (card.buttons as Array<Record<string, unknown>>)
+            : [];
+          for (const btn of buttons) {
+            const replyId =
+              typeof btn.reply_id === "string" ? btn.reply_id : null;
+            const next =
+              typeof btn.next_node_key === "string" ? btn.next_node_key : null;
+            const title = typeof btn.title === "string" ? btn.title : null;
+            if (!replyId || !next || !knownKeys.has(next)) continue;
+            edges.push({
+              id: `${node.node_key}--card:${cardIdx}:btn:${replyId}--${next}`,
+              source: node.node_key,
+              target: next,
+              sourceHandle: `card:${cardIdx}:btn:${replyId}`,
+              label: title ? `Card ${cardIdx + 1}: ${title}` : title ?? replyId,
+            });
+          }
+        }
+        break;
+      }
+
       case "handoff":
+      case "agent_handover":
       case "end":
-        // Terminal nodes — no outgoing edges.
+      case "close_conversation":
+      default:
+        // Terminal nodes or unhandled — no outgoing edges.
         break;
     }
   }
@@ -174,12 +251,36 @@ export interface OutgoingSlot {
 export function outgoingSlots(node: BuilderNode): OutgoingSlot[] {
   const cfg = node.config;
   switch (node.node_type) {
+    case "trigger":
     case "start":
     case "send_message":
     case "send_media":
+    case "send_location":
+    case "send_contact":
+    case "request_address":
     case "collect_input":
+    case "input_flow":
     case "set_tag":
+    case "add_to_group":
+    case "remove_from_group":
+    case "update_contact":
+    case "assign_label":
+    case "send_email":
+    case "delay":
+    case "webhook":
+    case "http_fetch":
+    case "book_appointment":
+    case "ai_response":
+    case "catalog":
+    case "whatsapp_form":
+    case "create_deal":
       return [{ id: "next", label: "Next" }];
+
+    case "whatsapp_payment":
+      return [
+        { id: "success", label: "Success" },
+        { id: "failure", label: "Failed" },
+      ];
 
     case "condition":
       return [
@@ -226,8 +327,36 @@ export function outgoingSlots(node: BuilderNode): OutgoingSlot[] {
       return slots;
     }
 
+    case "send_carousel": {
+      const cards = Array.isArray((cfg as { cards?: unknown }).cards)
+        ? ((cfg as { cards: Array<Record<string, unknown>> }).cards)
+        : [];
+      const slots: OutgoingSlot[] = [];
+      for (let cardIdx = 0; cardIdx < cards.length; cardIdx++) {
+        const card = cards[cardIdx];
+        const buttons = Array.isArray(card.buttons)
+          ? (card.buttons as Array<Record<string, unknown>>)
+          : [];
+        for (let btnIdx = 0; btnIdx < buttons.length; btnIdx++) {
+          const btn = buttons[btnIdx];
+          const replyId =
+            typeof btn.reply_id === "string" ? btn.reply_id : null;
+          if (!replyId) continue;
+          const title = typeof btn.title === "string" ? btn.title : null;
+          slots.push({
+            id: `card:${cardIdx}:btn:${replyId}`,
+            label: title ? `Card ${cardIdx + 1}: ${title}` : `Card ${cardIdx + 1} Button ${btnIdx + 1}`,
+          });
+        }
+      }
+      return slots;
+    }
+
     case "handoff":
+    case "agent_handover":
     case "end":
+    case "close_conversation":
+    default:
       return [];
   }
 }
@@ -248,11 +377,35 @@ export function applyEdgeConnection(
   targetKey: string,
 ): Record<string, unknown> | null {
   switch (node.node_type) {
+    case "trigger":
     case "start":
     case "send_message":
     case "send_media":
+    case "send_location":
+    case "send_contact":
+    case "request_address":
     case "collect_input":
+    case "input_flow":
     case "set_tag":
+    case "add_to_group":
+    case "remove_from_group":
+    case "update_contact":
+    case "assign_label":
+    case "send_email":
+    case "delay":
+    case "webhook":
+    case "http_fetch":
+    case "book_appointment":
+    case "ai_response":
+    case "catalog":
+    case "whatsapp_form":
+    case "create_deal":
+      if (sourceHandle === "next") return { next_node_key: targetKey };
+      return null;
+
+    case "whatsapp_payment":
+      if (sourceHandle === "success") return { success_next: targetKey };
+      if (sourceHandle === "failure") return { failure_next: targetKey };
       if (sourceHandle === "next") return { next_node_key: targetKey };
       return null;
 
@@ -310,8 +463,42 @@ export function applyEdgeConnection(
       return matched ? { sections: next } : null;
     }
 
+    case "send_carousel": {
+      const replyId = sourceHandle.includes(":btn:")
+        ? sourceHandle.slice(sourceHandle.indexOf(":btn:") + ":btn:".length)
+        : sourceHandle.startsWith("button:")
+          ? sourceHandle.slice("button:".length)
+          : null;
+      if (!replyId) return null;
+      const cards = Array.isArray(
+        (node.config as { cards?: unknown }).cards,
+      )
+        ? (node.config as {
+            cards: Array<Record<string, unknown>>;
+          }).cards
+        : [];
+      let matched = false;
+      const nextCards = cards.map((c) => {
+        const buttons = Array.isArray(c.buttons)
+          ? (c.buttons as Array<Record<string, unknown>>)
+          : [];
+        if (!buttons.some((b) => b.reply_id === replyId)) return c;
+        matched = true;
+        return {
+          ...c,
+          buttons: buttons.map((b) =>
+            b.reply_id === replyId ? { ...b, next_node_key: targetKey } : b,
+          ),
+        };
+      });
+      return matched ? { cards: nextCards } : null;
+    }
+
     case "handoff":
+    case "agent_handover":
     case "end":
+    case "close_conversation":
+    default:
       return null;
   }
 }
@@ -342,14 +529,46 @@ function patchedConfigWithoutKey(
 ): Record<string, unknown> | null {
   const cfg = node.config;
   switch (node.node_type) {
+    case "trigger":
     case "start":
     case "send_message":
     case "send_media":
+    case "send_location":
+    case "send_contact":
+    case "request_address":
     case "collect_input":
-    case "set_tag": {
+    case "input_flow":
+    case "set_tag":
+    case "add_to_group":
+    case "remove_from_group":
+    case "update_contact":
+    case "assign_label":
+    case "send_email":
+    case "delay":
+    case "webhook":
+    case "http_fetch":
+    case "book_appointment":
+    case "ai_response":
+    case "catalog":
+    case "whatsapp_form":
+    case "create_deal": {
       const next = (cfg as { next_node_key?: string }).next_node_key;
       if (next !== deletedKey) return null;
       return { ...cfg, next_node_key: "" };
+    }
+
+    case "whatsapp_payment": {
+      const pCfg = cfg as { success_next?: string; failure_next?: string; next_node_key?: string };
+      const sMatch = pCfg.success_next === deletedKey;
+      const fMatch = pCfg.failure_next === deletedKey;
+      const nMatch = pCfg.next_node_key === deletedKey;
+      if (!sMatch && !fMatch && !nMatch) return null;
+      return {
+        ...cfg,
+        ...(sMatch ? { success_next: "" } : {}),
+        ...(fMatch ? { failure_next: "" } : {}),
+        ...(nMatch ? { next_node_key: "" } : {}),
+      };
     }
 
     case "condition": {
@@ -404,8 +623,36 @@ function patchedConfigWithoutKey(
       return dirty ? { ...cfg, sections: next } : null;
     }
 
+    case "send_carousel": {
+      const cards = Array.isArray((cfg as { cards?: unknown }).cards)
+        ? (cfg as {
+            cards: Array<Record<string, unknown>>;
+          }).cards
+        : [];
+      let dirty = false;
+      const nextCards = cards.map((c) => {
+        const buttons = Array.isArray(c.buttons)
+          ? (c.buttons as Array<Record<string, unknown>>)
+          : [];
+        return {
+          ...c,
+          buttons: buttons.map((b) => {
+            if (b.next_node_key === deletedKey) {
+              dirty = true;
+              return { ...b, next_node_key: "" };
+            }
+            return b;
+          }),
+        };
+      });
+      return dirty ? { ...cfg, cards: nextCards } : null;
+    }
+
     case "handoff":
+    case "agent_handover":
     case "end":
+    case "close_conversation":
+    default:
       return null;
   }
 }

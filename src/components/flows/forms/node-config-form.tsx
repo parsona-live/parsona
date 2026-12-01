@@ -26,6 +26,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Image as ImageIcon,
   Loader2,
   Paperclip,
   Plus,
@@ -38,6 +39,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -48,7 +50,19 @@ import {
 import { cn } from "@/lib/utils";
 import { uploadAccountMedia, MEDIA_MAX_BYTES } from "@/lib/storage/upload-media";
 import { slugify, type BuilderNode } from "../shared";
-import { NextNodeRow, NodeKeySelect, TextRow } from "./fields";
+import { NextNodeRow, NodeKeySelect, TextRow, HeaderMediaSelector } from "./fields";
+import { TranslationsSection } from "./translations-section";
+import {
+  AiResponseForm,
+  SendEmailForm,
+  TriggerNodeForm,
+  DelayForm,
+  WebhookForm,
+  UpdateContactForm,
+  WhatsAppPaymentForm,
+  CreateDealForm,
+  AgentHandoverForm,
+} from "./action-node-forms";
 
 interface NodeConfigFormProps {
   node: BuilderNode;
@@ -79,13 +93,21 @@ export function NodeConfigForm({
 
     case "send_message":
       return (
-        <>
+        <div className="space-y-3">
+          <HeaderMediaSelector
+            headerType={(cfg as any).header_type}
+            headerText={(cfg as any).header_text}
+            headerMediaUrl={(cfg as any).header_media_url}
+            headerFilename={(cfg as any).header_filename}
+            onChange={(patch) => onUpdateConfig(patch)}
+          />
           <TextRow
             label={t("textToCustomer")}
             value={(cfg as { text?: string }).text ?? ""}
-            onChange={(v) => onUpdateConfig({ text: v })}
+            onChange={(v) => onUpdateConfig({ text: v, translations: undefined })}
             rows={3}
           />
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
           <NextNodeRow
             value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
             allNodes={allNodes}
@@ -93,37 +115,72 @@ export function NodeConfigForm({
             onChange={(v) => onUpdateConfig({ next_node_key: v })}
             label={t("advancesTo")}
           />
-        </>
+        </div>
       );
 
     case "send_buttons":
       return (
-        <SendButtonsForm
-          cfg={cfg as SendButtonsCfg}
-          allNodes={allNodes}
-          currentKey={node.node_key}
-          onUpdateConfig={onUpdateConfig}
-          showAdvanced={showAdvanced}
-          t={t}
-        />
+        <div className="space-y-3">
+          <SendButtonsForm
+            cfg={cfg as SendButtonsCfg}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onUpdateConfig={onUpdateConfig}
+            showAdvanced={showAdvanced}
+            t={t}
+          />
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
+        </div>
       );
 
     case "send_list":
       return (
-        <SendListForm
-          cfg={cfg as SendListCfg}
-          allNodes={allNodes}
-          currentKey={node.node_key}
-          onUpdateConfig={onUpdateConfig}
-          showAdvanced={showAdvanced}
-          t={t}
-        />
+        <div className="space-y-3">
+          <SendListForm
+            cfg={cfg as SendListCfg}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onUpdateConfig={onUpdateConfig}
+            showAdvanced={showAdvanced}
+            t={t}
+          />
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
+        </div>
       );
 
     case "send_media":
       return (
-        <SendMediaForm
-          cfg={cfg as SendMediaCfg}
+        <div className="space-y-3">
+          <SendMediaForm
+            cfg={cfg as SendMediaCfg}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onUpdateConfig={onUpdateConfig}
+            t={t}
+          />
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
+        </div>
+      );
+
+    case "send_carousel":
+      return (
+        <div className="space-y-3">
+          <SendCarouselForm
+            cfg={cfg as SendCarouselCfg}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onUpdateConfig={onUpdateConfig}
+            showAdvanced={showAdvanced}
+            t={t}
+          />
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
+        </div>
+      );
+
+    case "send_location":
+      return (
+        <SendLocationForm
+          cfg={cfg as SendLocationCfg}
           allNodes={allNodes}
           currentKey={node.node_key}
           onUpdateConfig={onUpdateConfig}
@@ -131,47 +188,43 @@ export function NodeConfigForm({
         />
       );
 
-    case "collect_input":
+    case "send_contact":
       return (
-        <>
-          <TextRow
-            label={t("promptToCustomer")}
-            value={(cfg as { prompt_text?: string }).prompt_text ?? ""}
-            onChange={(v) => onUpdateConfig({ prompt_text: v })}
-            rows={2}
-          />
-          <div>
-            <label className="mb-1 block text-xs text-muted-foreground">
-              {t("varKeyLabel")}
-            </label>
-            <Input
-              value={(cfg as { var_key?: string }).var_key ?? ""}
-              onChange={(e) =>
-                onUpdateConfig({
-                  var_key: e.target.value.replace(/[^a-zA-Z0-9_]/g, ""),
-                })
-              }
-              placeholder={t("varKeyPlaceholder")}
-              className="bg-muted font-mono text-xs"
-            />
-            <p className="mt-1 text-[10px] text-muted-foreground">
-              {t("varKeyHelp")}{" "}
-              <code className="rounded bg-muted px-1">
-                {"{{vars."}
-                {(cfg as { var_key?: string }).var_key || "name"}
-                {"}}"}
-              </code>
-              .
-            </p>
-          </div>
-          <NextNodeRow
-            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+        <SendContactForm
+          cfg={cfg as SendContactCfg}
+          allNodes={allNodes}
+          currentKey={node.node_key}
+          onUpdateConfig={onUpdateConfig}
+          t={t}
+        />
+      );
+
+    case "request_address":
+      return (
+        <div className="space-y-3">
+          <RequestAddressForm
+            cfg={cfg as RequestAddressCfg}
             allNodes={allNodes}
             currentKey={node.node_key}
-            onChange={(v) => onUpdateConfig({ next_node_key: v })}
-            label={t("advanceAfterCapture")}
+            onUpdateConfig={onUpdateConfig}
+            t={t}
           />
-        </>
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
+        </div>
+      );
+
+    case "collect_input":
+      return (
+        <div className="space-y-3">
+          <CollectInputForm
+            cfg={cfg as Record<string, unknown>}
+            allNodes={allNodes}
+            currentNodeKey={node.node_key}
+            onUpdateConfig={onUpdateConfig}
+            t={t}
+          />
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
+        </div>
       );
 
     case "condition":
@@ -197,13 +250,160 @@ export function NodeConfigForm({
       );
 
     case "handoff":
+    case "agent_handover":
       return (
-        <TextRow
-          label={t("internalNote")}
-          value={(cfg as { note?: string }).note ?? ""}
-          onChange={(v) => onUpdateConfig({ note: v })}
-          rows={2}
+        <div className="space-y-3">
+          <AgentHandoverForm
+            config={cfg as Record<string, unknown>}
+            onChange={onUpdateConfig}
+          />
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
+        </div>
+      );
+
+    case "trigger":
+      return (
+        <div className="space-y-4">
+          <TriggerNodeForm config={cfg} onChange={onUpdateConfig} />
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label={t("advancesTo")}
+          />
+        </div>
+      );
+
+    case "ai_response":
+      return (
+        <div className="space-y-4">
+          <AiResponseForm config={cfg} onChange={onUpdateConfig} />
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label={t("advancesTo")}
+          />
+        </div>
+      );
+
+    case "send_email":
+      return (
+        <div className="space-y-4">
+          <SendEmailForm config={cfg} onChange={onUpdateConfig} />
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label={t("advancesTo")}
+          />
+        </div>
+      );
+
+    case "delay":
+      return (
+        <div className="space-y-4">
+          <DelayForm config={cfg} onChange={onUpdateConfig} />
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label={t("advancesTo")}
+          />
+        </div>
+      );
+
+    case "webhook":
+    case "http_fetch":
+      return (
+        <div className="space-y-4">
+          <WebhookForm config={cfg} onChange={onUpdateConfig} />
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label={t("advancesTo")}
+          />
+        </div>
+      );
+
+    case "update_contact":
+      return (
+        <div className="space-y-4">
+          <UpdateContactForm config={cfg} onChange={onUpdateConfig} />
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label={t("advancesTo")}
+          />
+        </div>
+      );
+
+    case "assign_label":
+      return (
+        <SetTagForm
+          cfg={cfg as SetTagCfg}
+          allNodes={allNodes}
+          currentKey={node.node_key}
+          onUpdateConfig={onUpdateConfig}
+          t={t}
         />
+      );
+
+    case "whatsapp_payment":
+      return (
+        <div className="space-y-4">
+          <WhatsAppPaymentForm config={cfg} onChange={onUpdateConfig} />
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label="On Payment Completion"
+          />
+        </div>
+      );
+
+    case "create_deal":
+      return (
+        <div className="space-y-4">
+          <CreateDealForm config={cfg} onChange={onUpdateConfig} />
+          <NextNodeRow
+            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            allNodes={allNodes}
+            currentKey={node.node_key}
+            onChange={(v) => onUpdateConfig({ next_node_key: v })}
+            label={t("advancesTo")}
+          />
+        </div>
+      );
+
+    case "input_flow":
+      return (
+        <div className="space-y-3">
+          <CollectInputForm
+            cfg={cfg as Record<string, unknown>}
+            allNodes={allNodes}
+            currentNodeKey={node.node_key}
+            onUpdateConfig={onUpdateConfig}
+            t={t}
+          />
+          <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
+        </div>
+      );
+
+    case "close_conversation":
+      return (
+        <p className="text-xs text-muted-foreground">
+          Resolves and closes this conversation when reached.
+        </p>
       );
 
     case "end":
@@ -216,11 +416,153 @@ export function NodeConfigForm({
 }
 
 // ============================================================
+// collect_input / input_flow
+// ============================================================
+
+function CollectInputForm({
+  cfg,
+  allNodes,
+  currentNodeKey,
+  onUpdateConfig,
+  t,
+}: {
+  cfg: {
+    prompt_text?: string;
+    var_key?: string;
+    validation?: string;
+    regex?: string;
+    invalid_message?: string;
+    allow_interruption?: boolean;
+    next_node_key?: string;
+  };
+  allNodes: BuilderNode[];
+  currentNodeKey: string;
+  onUpdateConfig: (patch: Record<string, unknown>) => void;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  const validation = cfg.validation || "any";
+  const allowInterruption = cfg.allow_interruption !== false; // default true
+
+  return (
+    <div className="space-y-4">
+      <TextRow
+        label={t("promptToCustomer")}
+        value={cfg.prompt_text ?? ""}
+        onChange={(v) => onUpdateConfig({ prompt_text: v })}
+        rows={2}
+      />
+      <div>
+        <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          {t("varKeyLabel")}
+        </label>
+        <Input
+          value={cfg.var_key ?? ""}
+          onChange={(e) =>
+            onUpdateConfig({
+              var_key: e.target.value.replace(/[^a-zA-Z0-9_]/g, ""),
+            })
+          }
+          placeholder={t("varKeyPlaceholder")}
+          className="bg-muted font-mono text-xs"
+        />
+        <p className="mt-1 text-[10px] text-muted-foreground">
+          {t("varKeyHelp")}{" "}
+          <code className="rounded bg-muted px-1">
+            {"{{vars."}
+            {cfg.var_key || "input"}
+            {"}}"}
+          </code>
+          .
+        </p>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          Expected Input Type
+        </label>
+        <Select
+          value={validation}
+          onValueChange={(val) => onUpdateConfig({ validation: val })}
+        >
+          <SelectTrigger className="w-full text-xs">
+            <SelectValue placeholder="Select input validation" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="any">Text (Any)</SelectItem>
+            <SelectItem value="name">Person Name</SelectItem>
+            <SelectItem value="email">Email Address</SelectItem>
+            <SelectItem value="phone">Phone Number</SelectItem>
+            <SelectItem value="number">Number</SelectItem>
+            <SelectItem value="regex">Custom Regex</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {validation === "regex" && (
+        <div>
+          <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            Custom Regex Pattern
+          </label>
+          <Input
+            value={cfg.regex ?? ""}
+            onChange={(e) => onUpdateConfig({ regex: e.target.value })}
+            placeholder="e.g. ^[A-Z]{3}-\d{4}$"
+            className="font-mono text-xs"
+          />
+        </div>
+      )}
+
+      <div>
+        <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+          Custom Invalid Input Message (Optional)
+        </label>
+        <Input
+          value={cfg.invalid_message ?? ""}
+          onChange={(e) => onUpdateConfig({ invalid_message: e.target.value })}
+          placeholder="e.g. I couldn't identify a valid email. Please try again."
+          className="text-xs"
+        />
+        <p className="mt-1 text-[10px] text-muted-foreground">
+          Sent when the user response cannot be understood or fails validation.
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-border p-3 bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="space-y-0.5 pr-2">
+          <label className="text-xs font-medium text-slate-800 dark:text-slate-200">
+            Allow AI Interruption
+          </label>
+          <p className="text-[11px] text-muted-foreground">
+            Pause flow and answer customer questions using the AI knowledge base.
+          </p>
+        </div>
+        <Switch
+          checked={allowInterruption}
+          onCheckedChange={(checked) => onUpdateConfig({ allow_interruption: checked })}
+        />
+      </div>
+
+      <NextNodeRow
+        value={cfg.next_node_key ?? ""}
+        allNodes={allNodes}
+        currentKey={currentNodeKey}
+        onChange={(v) => onUpdateConfig({ next_node_key: v })}
+        label={t("advanceAfterCapture")}
+      />
+    </div>
+  );
+}
+
+// ============================================================
 // send_buttons
 // ============================================================
 
 interface SendButtonsCfg {
   text?: string;
+  header_text?: string;
+  header_type?: 'none' | 'text' | 'image' | 'video' | 'document';
+  header_media_url?: string;
+  header_filename?: string;
   footer_text?: string;
   buttons?: Array<{ reply_id: string; title: string; next_node_key: string }>;
 }
@@ -264,7 +606,14 @@ function SendButtonsForm({
     onUpdateConfig({ buttons: buttons.filter((_, i) => i !== idx) });
 
   return (
-    <>
+    <div className="space-y-3">
+      <HeaderMediaSelector
+        headerType={cfg.header_type || (cfg.header_text ? "text" : "none")}
+        headerText={cfg.header_text}
+        headerMediaUrl={cfg.header_media_url}
+        headerFilename={cfg.header_filename}
+        onChange={(patch) => onUpdateConfig(patch)}
+      />
       <TextRow
         label={t("bodyText")}
         value={cfg.text ?? ""}
@@ -342,7 +691,7 @@ function SendButtonsForm({
           </Button>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -353,6 +702,10 @@ function SendButtonsForm({
 interface SendListCfg {
   text?: string;
   button_label?: string;
+  header_text?: string;
+  header_type?: 'none' | 'text' | 'image' | 'video' | 'document';
+  header_media_url?: string;
+  header_filename?: string;
   footer_text?: string;
   sections?: Array<{
     title?: string;
@@ -455,7 +808,14 @@ function SendListForm({
     });
 
   return (
-    <>
+    <div className="space-y-3">
+      <HeaderMediaSelector
+        headerType={cfg.header_type || (cfg.header_text ? "text" : "none")}
+        headerText={cfg.header_text}
+        headerMediaUrl={cfg.header_media_url}
+        headerFilename={cfg.header_filename}
+        onChange={(patch) => onUpdateConfig(patch)}
+      />
       <TextRow
         label={t("bodyText")}
         value={cfg.text ?? ""}
@@ -581,7 +941,7 @@ function SendListForm({
           </Button>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -868,10 +1228,11 @@ function useUserTags(): UserTag[] {
 // ============================================================
 
 interface SendMediaCfg {
-  media_type?: "image" | "video" | "document";
+  media_type?: "image" | "video" | "document" | "audio";
   media_url?: string;
   caption?: string;
   filename?: string;
+  voice?: boolean;
   next_node_key?: string;
 }
 
@@ -884,6 +1245,7 @@ const MEDIA_ACCEPT: Record<NonNullable<SendMediaCfg["media_type"]>, string> = {
   video: "video/mp4,video/3gpp",
   document:
     "application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain",
+  audio: "audio/mpeg,audio/ogg,audio/mp4,audio/aac,audio/amr,audio/*",
 };
 
 const FLOW_MEDIA_BUCKET = "flow-media";
@@ -967,12 +1329,28 @@ function SendMediaForm({
           <SelectContent>
             <SelectItem value="image">{t("imageLabel")}</SelectItem>
             <SelectItem value="video">{t("videoLabel")}</SelectItem>
+            <SelectItem value="audio">{t("audioLabel") || "Audio (MP3, OGG, AAC, AMR)"}</SelectItem>
             <SelectItem value="document">
               {t("documentLabel")}
             </SelectItem>
           </SelectContent>
         </Select>
       </div>
+
+      {mediaType === "audio" && (
+        <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 p-2.5">
+          <input
+            type="checkbox"
+            id="voice-toggle"
+            checked={!!cfg.voice}
+            onChange={(e) => onUpdateConfig({ voice: e.target.checked })}
+            className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+          />
+          <label htmlFor="voice-toggle" className="text-xs text-muted-foreground cursor-pointer select-none">
+            {t("voiceMemoLabel") || "Send as voice memo (playable audio waveform)"}
+          </label>
+        </div>
+      )}
 
       <div>
         <label className="mb-1 block text-xs text-muted-foreground">{t("fileLabel")}</label>
@@ -1061,5 +1439,707 @@ function SendMediaForm({
         label={t("advanceAfterSending")}
       />
     </>
+  );
+}
+
+// ============================================================
+// send_location
+// ============================================================
+
+interface SendLocationCfg {
+  latitude?: number | string;
+  longitude?: number | string;
+  name?: string;
+  address?: string;
+  next_node_key?: string;
+}
+
+function SendLocationForm({
+  cfg,
+  allNodes,
+  currentKey,
+  onUpdateConfig,
+  t,
+}: {
+  cfg: SendLocationCfg;
+  allNodes: BuilderNode[];
+  currentKey: string;
+  onUpdateConfig: (patch: Record<string, unknown>) => void;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            {t("latitudeLabel") || "Latitude (required)"}
+          </label>
+          <Input
+            value={cfg.latitude ?? ""}
+            onChange={(e) => onUpdateConfig({ latitude: e.target.value })}
+            placeholder="37.442162"
+            className="bg-muted font-mono text-xs"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            {t("longitudeLabel") || "Longitude (required)"}
+          </label>
+          <Input
+            value={cfg.longitude ?? ""}
+            onChange={(e) => onUpdateConfig({ longitude: e.target.value })}
+            placeholder="-122.161535"
+            className="bg-muted font-mono text-xs"
+          />
+        </div>
+      </div>
+      <div>
+        <label className="mb-1 block text-xs text-muted-foreground">
+          {t("locationNameLabel") || "Location name (optional)"}
+        </label>
+        <Input
+          value={cfg.name ?? ""}
+          onChange={(e) => onUpdateConfig({ name: e.target.value })}
+          placeholder="Main Office"
+          className="bg-muted text-xs"
+        />
+      </div>
+      <div>
+        <label className="mb-1 block text-xs text-muted-foreground">
+          {t("locationAddressLabel") || "Address (optional)"}
+        </label>
+        <Input
+          value={cfg.address ?? ""}
+          onChange={(e) => onUpdateConfig({ address: e.target.value })}
+          placeholder="101 Forest Ave, Palo Alto, CA 94301"
+          className="bg-muted text-xs"
+        />
+      </div>
+      <NextNodeRow
+        value={cfg.next_node_key ?? ""}
+        allNodes={allNodes}
+        currentKey={currentKey}
+        onChange={(v) => onUpdateConfig({ next_node_key: v })}
+        label={t("advanceAfterSending")}
+      />
+    </>
+  );
+}
+
+// ============================================================
+// send_contact
+// ============================================================
+
+interface SendContactCfg {
+  formatted_name?: string;
+  first_name?: string;
+  last_name?: string;
+  phone?: string;
+  phone_type?: string;
+  email?: string;
+  company?: string;
+  title?: string;
+  next_node_key?: string;
+}
+
+function SendContactForm({
+  cfg,
+  allNodes,
+  currentKey,
+  onUpdateConfig,
+  t,
+}: {
+  cfg: SendContactCfg;
+  allNodes: BuilderNode[];
+  currentKey: string;
+  onUpdateConfig: (patch: Record<string, unknown>) => void;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  return (
+    <>
+      <div>
+        <label className="mb-1 block text-xs text-muted-foreground">
+          {t("contactFullNameLabel") || "Full name (required)"}
+        </label>
+        <Input
+          value={cfg.formatted_name ?? ""}
+          onChange={(e) => onUpdateConfig({ formatted_name: e.target.value })}
+          placeholder="Dr. Barbara Johnson"
+          className="bg-muted text-xs"
+        />
+      </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            First name (optional)
+          </label>
+          <Input
+            value={cfg.first_name ?? ""}
+            onChange={(e) => onUpdateConfig({ first_name: e.target.value })}
+            placeholder="Barbara"
+            className="bg-muted text-xs"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            Last name (optional)
+          </label>
+          <Input
+            value={cfg.last_name ?? ""}
+            onChange={(e) => onUpdateConfig({ last_name: e.target.value })}
+            placeholder="Johnson"
+            className="bg-muted text-xs"
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            {t("contactPhoneLabel") || "Phone number"}
+          </label>
+          <Input
+            value={cfg.phone ?? ""}
+            onChange={(e) => onUpdateConfig({ phone: e.target.value })}
+            placeholder="+16505551234"
+            className="bg-muted font-mono text-xs"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            {t("contactPhoneTypeLabel") || "Phone type"}
+          </label>
+          <Select
+            value={cfg.phone_type ?? "CELL"}
+            onValueChange={(v) => onUpdateConfig({ phone_type: v })}
+          >
+            <SelectTrigger className="bg-muted text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="CELL">Mobile / Cell</SelectItem>
+              <SelectItem value="WORK">Work</SelectItem>
+              <SelectItem value="HOME">Home</SelectItem>
+              <SelectItem value="MAIN">Main</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            {t("contactEmailLabel") || "Email"}
+          </label>
+          <Input
+            value={cfg.email ?? ""}
+            onChange={(e) => onUpdateConfig({ email: e.target.value })}
+            placeholder="barbara@example.com"
+            className="bg-muted text-xs"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            {t("contactCompanyLabel") || "Company / Organization"}
+          </label>
+          <Input
+            value={cfg.company ?? ""}
+            onChange={(e) => onUpdateConfig({ company: e.target.value })}
+            placeholder="Acme Corp"
+            className="bg-muted text-xs"
+          />
+        </div>
+      </div>
+      <NextNodeRow
+        value={cfg.next_node_key ?? ""}
+        allNodes={allNodes}
+        currentKey={currentKey}
+        onChange={(v) => onUpdateConfig({ next_node_key: v })}
+        label={t("advanceAfterSending")}
+      />
+    </>
+  );
+}
+
+// ============================================================
+// request_address
+// ============================================================
+
+interface RequestAddressCfg {
+  text?: string;
+  country?: string;
+  header?: string;
+  footer?: string;
+  next_node_key?: string;
+}
+
+function RequestAddressForm({
+  cfg,
+  allNodes,
+  currentKey,
+  onUpdateConfig,
+  t,
+}: {
+  cfg: RequestAddressCfg;
+  allNodes: BuilderNode[];
+  currentKey: string;
+  onUpdateConfig: (patch: Record<string, unknown>) => void;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  return (
+    <>
+      <TextRow
+        label={t("addressRequestPromptLabel") || "Message text (required)"}
+        value={cfg.text ?? ""}
+        onChange={(v) => onUpdateConfig({ text: v })}
+        placeholder="Please provide your delivery address to proceed with the shipment."
+        rows={3}
+      />
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            {t("addressCountryLabel") || "Country (2-letter ISO code)"}
+          </label>
+          <Input
+            value={cfg.country ?? "IN"}
+            onChange={(e) => onUpdateConfig({ country: e.target.value.toUpperCase() })}
+            placeholder="IN"
+            maxLength={2}
+            className="bg-muted font-mono uppercase text-xs"
+          />
+          <p className="mt-1 text-[10px] text-muted-foreground">
+            Meta native address form is officially supported for IN & SG. Other countries receive a native location request button.
+          </p>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">
+            {t("addressHeaderLabel") || "Header text (optional)"}
+          </label>
+          <Input
+            value={cfg.header ?? ""}
+            onChange={(e) => onUpdateConfig({ header: e.target.value })}
+            placeholder="Delivery Address"
+            className="bg-muted text-xs"
+          />
+        </div>
+      </div>
+      <NextNodeRow
+        value={cfg.next_node_key ?? ""}
+        allNodes={allNodes}
+        currentKey={currentKey}
+        onChange={(v) => onUpdateConfig({ next_node_key: v })}
+        label={t("advanceAfterSending")}
+      />
+    </>
+  );
+}
+
+// ============================================================
+// send_carousel
+// ============================================================
+
+interface SendCarouselCfg {
+  text?: string;
+  cards?: Array<{
+    card_index?: number;
+    header_image_url?: string;
+    body_text?: string;
+    buttons?: Array<{
+      reply_id: string;
+      title: string;
+      next_node_key: string;
+    }>;
+  }>;
+}
+
+function SendCarouselForm({
+  cfg,
+  allNodes,
+  currentKey,
+  onUpdateConfig,
+  showAdvanced,
+  t,
+}: {
+  cfg: SendCarouselCfg;
+  allNodes: BuilderNode[];
+  currentKey: string;
+  onUpdateConfig: (patch: Record<string, unknown>) => void;
+  showAdvanced: boolean;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  const cards = cfg.cards ?? [];
+
+  const updateCard = (
+    cardIdx: number,
+    patch: Partial<NonNullable<SendCarouselCfg["cards"]>[number]>,
+  ) => {
+    onUpdateConfig({
+      cards: cards.map((c, i) => (i === cardIdx ? { ...c, ...patch } : c)),
+    });
+  };
+
+  const addCard = () => {
+    const buttonCount = cards[0]?.buttons?.length || 1;
+    const newButtons = Array.from({ length: buttonCount }, (_, i) => ({
+      reply_id: `card_${cards.length + 1}_btn_${i + 1}`,
+      title: t("defaultOptionTitle") || "Select",
+      next_node_key: "",
+    }));
+
+    onUpdateConfig({
+      cards: [
+        ...cards,
+        {
+          header_image_url: "",
+          body_text: "",
+          buttons: newButtons,
+        },
+      ],
+    });
+  };
+
+  const removeCard = (idx: number) => {
+    onUpdateConfig({
+      cards: cards.filter((_, i) => i !== idx),
+    });
+  };
+
+  const updateCardButton = (
+    cardIdx: number,
+    btnIdx: number,
+    patch: Partial<{ reply_id: string; title: string; next_node_key: string }>,
+  ) => {
+    const card = cards[cardIdx];
+    if (!card) return;
+    const buttons = card.buttons ?? [];
+    updateCard(cardIdx, {
+      buttons: buttons.map((b, i) => (i === btnIdx ? { ...b, ...patch } : b)),
+    });
+  };
+
+  const addCardButton = (cardIdx: number) => {
+    const card = cards[cardIdx];
+    if (!card) return;
+    const buttons = card.buttons ?? [];
+    const newButtons = [
+      ...buttons,
+      {
+        reply_id: `card_${cardIdx + 1}_btn_${buttons.length + 1}`,
+        title: t("defaultOptionTitle") || "Select",
+        next_node_key: "",
+      },
+    ];
+    updateCard(cardIdx, { buttons: newButtons });
+  };
+
+  const removeCardButton = (cardIdx: number, btnIdx: number) => {
+    const card = cards[cardIdx];
+    if (!card) return;
+    const buttons = card.buttons ?? [];
+    updateCard(cardIdx, {
+      buttons: buttons.filter((_, i) => i !== btnIdx),
+    });
+  };
+
+  return (
+    <>
+      <TextRow
+        label={t("textToCustomer")}
+        value={cfg.text ?? ""}
+        onChange={(v) => onUpdateConfig({ text: v })}
+        rows={2}
+      />
+
+      <div className="mt-2 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <label className="text-xs font-medium text-foreground">
+              {t("carouselCardsHelp")}
+            </label>
+            <p className="text-[11px] text-muted-foreground">
+              {t("cardButtonsMatchHint")}
+            </p>
+          </div>
+          {cards.length < 10 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={addCard}
+              className="h-7 text-xs"
+            >
+              <Plus className="mr-1 h-3.5 w-3.5" />
+              {t("addCard")}
+            </Button>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          {cards.map((card, cIdx) => (
+            <CarouselCardItem
+              key={cIdx}
+              card={card}
+              cIdx={cIdx}
+              canDelete={cards.length > 2}
+              allNodes={allNodes}
+              currentKey={currentKey}
+              showAdvanced={showAdvanced}
+              onUpdateCard={(patch) => updateCard(cIdx, patch)}
+              onRemoveCard={() => removeCard(cIdx)}
+              onUpdateButton={(bIdx, patch) => updateCardButton(cIdx, bIdx, patch)}
+              onAddButton={() => addCardButton(cIdx)}
+              onRemoveButton={(bIdx) => removeCardButton(cIdx, bIdx)}
+              t={t}
+            />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function CarouselCardItem({
+  card,
+  cIdx,
+  canDelete,
+  allNodes,
+  currentKey,
+  showAdvanced,
+  onUpdateCard,
+  onRemoveCard,
+  onUpdateButton,
+  onAddButton,
+  onRemoveButton,
+  t,
+}: {
+  card: NonNullable<SendCarouselCfg["cards"]>[number];
+  cIdx: number;
+  canDelete: boolean;
+  allNodes: BuilderNode[];
+  currentKey: string;
+  showAdvanced: boolean;
+  onUpdateCard: (patch: Partial<NonNullable<SendCarouselCfg["cards"]>[number]>) => void;
+  onRemoveCard: () => void;
+  onUpdateButton: (
+    btnIdx: number,
+    patch: Partial<{ reply_id: string; title: string; next_node_key: string }>,
+  ) => void;
+  onAddButton: () => void;
+  onRemoveButton: (btnIdx: number) => void;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const buttons = card.buttons ?? [];
+
+  const handleFile = useCallback(
+    async (file: File) => {
+      if (file.size > MEDIA_MAX_BYTES) {
+        toast.error(
+          t("fileTooLarge", { size: (file.size / 1024 / 1024).toFixed(1) }),
+        );
+        return;
+      }
+      setUploading(true);
+      try {
+        const { publicUrl } = await uploadAccountMedia(FLOW_MEDIA_BUCKET, file);
+        onUpdateCard({ header_image_url: publicUrl });
+        toast.success(t("fileUploaded"));
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("uploadFailed");
+        toast.error(msg);
+      } finally {
+        setUploading(false);
+      }
+    },
+    [onUpdateCard, t],
+  );
+
+  return (
+    <div className="rounded-lg border border-border bg-muted/40 p-3 space-y-3">
+      <div className="flex items-center justify-between border-b border-border/60 pb-2">
+        <span className="text-xs font-semibold text-foreground">
+          {t("cardN", { n: cIdx + 1 })}
+        </span>
+        {canDelete && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onRemoveCard}
+            className="h-6 px-2 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+            aria-label={t("removeCard")}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
+      </div>
+
+      {/* Header Image Section */}
+      <div className="space-y-1.5">
+        <label className="block text-xs text-muted-foreground">
+          {t("cardImageLabel")}
+        </label>
+        {card.header_image_url ? (
+          <div className="space-y-2">
+            <div className="relative inline-block overflow-hidden rounded-md border border-border bg-background">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={card.header_image_url}
+                alt={`Card ${cIdx + 1}`}
+                className="h-28 w-44 object-cover"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => onUpdateCard({ header_image_url: "" })}
+                className="absolute right-1 top-1 rounded bg-black/60 p-1 text-white hover:bg-black/80"
+                aria-label={t("removeFile")}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <Input
+              value={card.header_image_url}
+              onChange={(e) => onUpdateCard({ header_image_url: e.target.value })}
+              placeholder={t("cardImageUrlPlaceholder")}
+              className="bg-muted text-xs font-mono"
+            />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="bg-muted text-xs"
+              >
+                {uploading ? (
+                  <>
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                    {t("uploading")}
+                  </>
+                ) : (
+                  <>
+                    <Upload className="mr-1.5 h-3.5 w-3.5" />
+                    {t("uploadCardImage")}
+                  </>
+                )}
+              </Button>
+              <span className="text-xs text-muted-foreground">or</span>
+              <Input
+                value={card.header_image_url ?? ""}
+                onChange={(e) => onUpdateCard({ header_image_url: e.target.value })}
+                placeholder={t("cardImageUrlPlaceholder")}
+                className="bg-muted text-xs flex-1"
+              />
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void handleFile(f);
+                e.target.value = "";
+              }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Description Body */}
+      <div>
+        <div className="mb-1 flex items-center justify-between">
+          <label className="text-xs text-muted-foreground">
+            {t("cardBodyLabel")}
+          </label>
+          <span className="text-[10px] text-muted-foreground">
+            {(card.body_text?.length || 0)}/160
+          </span>
+        </div>
+        <Input
+          value={card.body_text ?? ""}
+          onChange={(e) => onUpdateCard({ body_text: e.target.value })}
+          placeholder={t("cardBodyPlaceholder")}
+          maxLength={160}
+          className="bg-muted text-xs"
+        />
+      </div>
+
+      {/* Card Buttons */}
+      <div className="space-y-2">
+        <label className="text-xs text-muted-foreground">
+          {t("cardButtonsHelp")}
+        </label>
+        <div className="space-y-2">
+          {buttons.map((b, bIdx) => (
+            <div
+              key={bIdx}
+              className={cn(
+                "grid grid-cols-1 gap-2 rounded border border-border bg-background p-2.5",
+                showAdvanced
+                  ? "md:grid-cols-[1fr_2fr_2fr_auto]"
+                  : "md:grid-cols-[2fr_2fr_auto]",
+              )}
+            >
+              {showAdvanced && (
+                <Input
+                  value={b.reply_id}
+                  onChange={(e) =>
+                    onUpdateButton(bIdx, {
+                      reply_id: slugify(
+                        e.target.value,
+                        `card_${cIdx + 1}_btn_${bIdx + 1}`,
+                      ),
+                    })
+                  }
+                  placeholder="reply_id"
+                  className="bg-muted font-mono text-xs"
+                />
+              )}
+              <Input
+                value={b.title}
+                onChange={(e) => onUpdateButton(bIdx, { title: e.target.value })}
+                placeholder={t("cardButtonTitlePlaceholder")}
+                maxLength={25}
+                className="bg-muted text-xs"
+              />
+              <NodeKeySelect
+                value={b.next_node_key || null}
+                nodes={allNodes}
+                excludeKey={currentKey}
+                onChange={(v) => onUpdateButton(bIdx, { next_node_key: v ?? "" })}
+                placeholder={t("nextNodePlaceholder")}
+              />
+              {buttons.length > 1 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onRemoveButton(bIdx)}
+                  className="h-8 px-2 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+        {buttons.length < 2 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onAddButton}
+            className="mt-1 h-7 text-xs"
+          >
+            <Plus className="mr-1 h-3.5 w-3.5" />
+            {t("addButton")}
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }

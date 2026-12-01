@@ -1,0 +1,2006 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parsona — The AI Communication Layer for Your Business</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      html {
+        scroll-padding-top: 72px;
+      }
+
+      body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-variant-numeric: tabular-nums;
+        background: #ffffff;
+        color: #0a0a0a;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      /* Architectural blueprint framing */
+      .bp-band {
+        border-top: 1px solid #e5e5e5;
+      }
+
+      .bp-container {
+        position: relative;
+        max-width: 1200px;
+        margin: 0 auto;
+        border-left: 1px solid #e5e5e5;
+        border-right: 1px solid #e5e5e5;
+      }
+
+      .bp-corner-l,
+      .bp-corner-r {
+        position: absolute;
+        top: -3px;
+        width: 6px;
+        height: 6px;
+        background: #10b981;
+        pointer-events: none;
+        z-index: 10;
+      }
+      .bp-corner-l {
+        left: -3px;
+      }
+      .bp-corner-r {
+        right: -3px;
+      }
+
+      @keyframes landing-marquee {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .marquee-track {
+        animation: landing-marquee 40s linear infinite;
+      }
+      .marquee-group:hover .marquee-track {
+        animation-play-state: paused;
+      }
+
+      @keyframes voiceWave {
+        0%,
+        100% {
+          transform: scaleY(0.35);
+          opacity: 0.45;
+        }
+        50% {
+          transform: scaleY(1);
+          opacity: 1;
+        }
+      }
+      .voice-bar {
+        transform-origin: center;
+        animation: voiceWave 1.25s ease-in-out infinite;
+      }
+      .voice-paused .voice-bar {
+        animation-play-state: paused;
+        transform: scaleY(0.45);
+        opacity: 0.6;
+      }
+
+      @keyframes subtlePop {
+        from {
+          opacity: 0;
+          transform: scale(0.84) translateY(3px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      .tile-pop {
+        animation: subtlePop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Smooth one-way scroll reveal */
+      .reveal-up {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .reveal-up.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .reveal-up {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+        .marquee-track {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-white text-[#0A0A0A] selection:bg-[#0A0A0A] selection:text-white">
+    <!-- TOP ANNOUNCEMENT BAR -->
+    <div
+      id="top-banner"
+      class="relative border-b border-[#27272A] bg-[#0A0A0A] px-10 py-2 text-center text-[#E4E4E7]"
+    >
+      <a
+        href="#waitlist"
+        class="inline-flex flex-wrap items-center justify-center gap-2 text-[12px] tracking-[-0.01em] text-[#D4D4D8] transition-colors hover:text-white"
+      >
+        <span class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[#36FE32]">
+          Early Access
+        </span>
+        <span>Early access opening soon for founding teams &mdash; Priority onboarding included.</span>
+        <span class="font-medium text-white underline decoration-white/40 underline-offset-4">Join the waitlist &rarr;</span>
+      </a>
+      <button
+        type="button"
+        aria-label="Dismiss announcement"
+        onclick="document.getElementById('top-banner').remove()"
+        class="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded text-[#A1A1AA] transition hover:bg-white/10 hover:text-white"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- STICKY NAVBAR -->
+    <header class="sticky top-0 z-40 border-b border-[#E5E5E5] bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 border-x border-transparent px-5 min-[1201px]:border-[#E5E5E5] sm:px-8">
+        <a href="#top" class="flex shrink-0 items-center gap-2.5 group">
+          <span class="grid h-8 w-8 place-items-center rounded-[8px] bg-[#080808] ring-1 ring-black/10 shadow-[0_1px_2px_rgba(10,10,10,0.12)] transition-transform duration-150 group-hover:scale-[1.03]">
+            <svg class="h-5 w-5" viewBox="12 12 76 76" fill="none" aria-hidden="true">
+              <path d="M62.0004 71V68C62.0004 67.606 61.9228 67.2159 61.7721 66.8518C61.6213 66.488 61.4004 66.1573 61.1218 65.8785C60.8431 65.6 60.5123 65.379 60.1485 65.2283C59.7845 65.0776 59.3943 64.9999 59.0004 64.9999H46.9994C43.0211 64.9999 39.2057 63.4196 36.3926 60.6065C33.5795 57.7935 31.9991 53.9783 31.999 50C31.999 48.0302 32.387 46.0796 33.1409 44.2597C33.8947 42.4398 34.9996 40.7863 36.3925 39.3934C37.7855 38.0005 39.4391 36.8956 41.259 36.1418C43.0789 35.388 45.0295 35 46.9994 35.0001H58.9995C59.3934 35.0002 59.7838 34.9227 60.1478 34.772C60.5119 34.6212 60.8428 34.4003 61.1214 34.1217C61.4002 33.8431 61.6211 33.5123 61.7721 33.1483C61.9228 32.7843 62.0004 32.3941 62.0004 32V29H47.0001C44.2423 29 41.5115 29.5432 38.9636 30.5985C36.4158 31.6539 34.1007 33.2007 32.1507 35.1508C30.2007 37.1008 28.6538 39.4158 27.5985 41.9637C26.5431 44.5115 26 47.2423 26 50C26 55.5694 28.2125 60.9109 32.1508 64.8492C36.089 68.7874 41.4305 71 47.0001 71H62.0004Z" fill="#36FE32" />
+              <path d="M37.9987 50C37.9987 52.3869 38.9469 54.676 40.6347 56.3637C42.3224 58.0515 44.6116 58.9996 46.9984 58.9996H61.9999C63.5913 58.9996 65.1172 59.6319 66.2424 60.7571C67.3676 61.8822 67.9999 63.4083 67.9999 64.9997V70.9998H74V64.9999C74 61.8174 72.7358 58.7652 70.4854 56.5146C68.2347 54.2643 65.1825 53 61.9999 53H46.9989C46.2032 53 45.4401 52.6839 44.8775 52.1214C44.3149 51.5587 43.9988 50.7957 43.9988 50C43.9988 49.2043 44.3149 48.4413 44.8775 47.8786C45.4401 47.316 46.2032 47 46.9989 47H61.7721C64.9546 47 68.2347 45.7357 70.4854 43.4853C72.7358 41.2349 74 38.1826 74 35.0001V29H67.999V35.0001C67.999 36.5912 67.3669 38.1171 66.242 39.2423C65.117 40.3674 63.5911 40.9997 61.9999 40.9999H46.9989C45.8169 40.9998 44.6466 41.2326 43.5546 41.6849C42.4626 42.1371 41.4704 42.8001 40.6347 43.6358C39.7989 44.4716 39.1359 45.4638 38.6837 46.5557C38.2314 47.6477 37.9986 48.8181 37.9987 50Z" fill="#36FE32" />
+            </svg>
+          </span>
+          <span class="font-display text-[19px] font-bold tracking-[-0.035em] text-[#0A0A0A]">Parsona</span>
+        </a>
+
+        <nav
+          aria-label="Primary navigation"
+          class="hidden items-center gap-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] p-1 text-[13px] font-medium text-[#52525B] md:flex"
+        >
+          <a href="#platform" data-nav-link="platform" class="nav-link rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#0A0A0A]">Product</a>
+          <a href="#channels" data-nav-link="channels" class="nav-link rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#0A0A0A]">Channels</a>
+          <a href="#automation" data-nav-link="automation" class="nav-link rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#0A0A0A]">Workflows</a>
+          <a href="#use-cases" data-nav-link="use-cases" class="nav-link rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#0A0A0A]">Use cases</a>
+          <a href="#pricing" data-nav-link="pricing" class="nav-link rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#0A0A0A]">Pricing</a>
+          <a href="#faq" data-nav-link="faq" class="nav-link rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#0A0A0A]">FAQ</a>
+        </nav>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <a
+            href="#waitlist"
+            class="inline-flex h-9 items-center gap-1.5 rounded-[7px] bg-[#0A0A0A] px-4 text-[13px] font-medium text-white shadow-[0_1px_2px_rgba(10,10,10,0.08)] transition hover:bg-[#0A0A0A] hover:text-white"
+          >
+            <span>Join waitlist</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Open menu"
+            class="grid h-9 w-9 place-items-center rounded-[7px] border border-[#E5E5E5] text-[#0A0A0A] md:hidden"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 8h16M4 16h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden border-t border-[#E5E5E5] bg-white px-5 py-4 md:hidden">
+        <div class="flex flex-col gap-3 text-sm font-medium text-[#52525B]">
+          <a href="#platform" class="mobile-nav-item hover:text-[#0A0A0A]">Product</a>
+          <a href="#channels" class="mobile-nav-item hover:text-[#0A0A0A]">Channels</a>
+          <a href="#automation" class="mobile-nav-item hover:text-[#0A0A0A]">Workflows</a>
+          <a href="#use-cases" class="mobile-nav-item hover:text-[#0A0A0A]">Use cases</a>
+          <a href="#pricing" class="mobile-nav-item hover:text-[#0A0A0A]">Pricing</a>
+          <a href="#faq" class="mobile-nav-item hover:text-[#0A0A0A]">FAQ</a>
+          <div class="flex items-center border-t border-[#E5E5E5] pt-3">
+            <a href="#waitlist" class="mobile-nav-item inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[7px] bg-[#0A0A0A] text-[13px] font-medium text-white hover:bg-[#0A0A0A] hover:text-white">
+              <span>Join waitlist</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO BAND -->
+      <section class="bg-white">
+        <div class="bp-container relative overflow-hidden">
+          <!-- Crisp Architectural Blueprint Grid Backdrop -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0"
+            style="
+              background-image:
+                linear-gradient(to right, rgba(10, 10, 10, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(10, 10, 10, 0.035) 1px, transparent 1px);
+              background-size: 48px 48px;
+              mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 35%, transparent 100%);
+              -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 35%, transparent 100%);
+            "
+          ></div>
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute left-1/2 top-0 h-[340px] w-[760px] -translate-x-1/2 rounded-full opacity-60 blur-3xl"
+            style="background: radial-gradient(circle, rgba(207, 195, 255, 0.24) 0%, rgba(16, 185, 129, 0.07) 45%, transparent 72%);"
+          ></div>
+
+          <!-- Hero Center Content -->
+          <div class="relative z-20 mx-auto max-w-[920px] px-5 pb-14 pt-16 text-center sm:px-8 sm:pb-20 sm:pt-24">
+            <div class="mb-6 inline-flex items-center justify-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] px-4 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#52525B]">
+              WHATSAPP &middot; INSTAGRAM &middot; FACEBOOK MESSENGER &middot; VOICE AI (COMING SOON)
+            </div>
+
+            <h1 class="font-display text-[clamp(32px,4.4vw,60px)] font-bold leading-[1.08] tracking-[-0.04em] text-[#0A0A0A]">
+              <span class="block sm:whitespace-nowrap">The AI communication layer</span>
+              <span class="mt-1.5 inline-flex flex-wrap items-center justify-center gap-x-[0.2em]">
+                <button
+                  id="hero-channel-tile"
+                  type="button"
+                  aria-label="WhatsApp — click to switch channel"
+                  class="group relative inline-block h-[0.76em] w-[0.76em] shrink-0 -translate-y-[0.06em] rounded-[0.2em] border border-[#1EBE5D] bg-[#25D366] align-middle text-white shadow-[0_6px_18px_-4px_rgba(10,10,10,0.2)] transition hover:scale-105 active:scale-95"
+                >
+                  <span class="relative block h-full w-full overflow-hidden rounded-[inherit]">
+                    <span id="hero-tile-icon" class="absolute inset-0 flex items-center justify-center">
+                      <svg class="h-[0.55em] w-[0.55em]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12.03 2a9.95 9.95 0 0 0-8.46 15.22L2 22l4.93-1.54A9.96 9.96 0 1 0 12.03 2Zm5.8 14.12c-.25.7-1.44 1.34-1.99 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.22-1.62-1.22-3.09s.77-2.19 1.04-2.49c.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.07.13.07.73-.18 1.43Z" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span
+                    id="hero-tile-tooltip"
+                    class="pointer-events-none absolute -top-8 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-[5px] bg-[#0A0A0A] px-2 py-0.5 font-mono text-[10px] font-medium text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                  >
+                    WhatsApp
+                  </span>
+                </button>
+                <span>for your business.</span>
+              </span>
+            </h1>
+
+            <p class="mx-auto mt-5 max-w-[630px] text-[15.5px] leading-[1.65] text-[#52525B] sm:text-[16.5px]">
+              Parsona brings WhatsApp, Instagram and Facebook Messenger conversations into one shared
+              workspace. AI agents help your team respond to customers, capture leads and automate
+              follow-ups &mdash; all from one place.
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="#waitlist"
+                class="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[#0A0A0A] px-6 text-[13.5px] font-medium text-white shadow-[0_8px_20px_-6px_rgba(10,10,10,0.28)] transition hover:-translate-y-px hover:bg-[#0A0A0A] hover:text-white"
+              >
+                <span>Join the waitlist</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a
+                href="#demo-showcase"
+                class="inline-flex h-11 items-center gap-2 rounded-[8px] border border-[#D4D4D4] bg-white px-5 text-[13.5px] font-medium text-[#0A0A0A] shadow-[0_1px_2px_rgba(10,10,10,0.04)] transition hover:border-[#0A0A0A] hover:bg-[#FAFAFA]"
+              >
+                <svg class="h-3 w-3 text-[#10B981]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+                <span>View live demo</span>
+                <span class="text-[#71717A]" aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+
+            <p class="mt-6 text-[13px] font-medium tracking-[-0.01em] text-[#52525B]">
+              One workspace. Connected conversations. Smarter customer engagement.
+            </p>
+          </div>
+
+          <!-- Flush 4-Column Architectural Channel & Capability Rail -->
+          <div class="relative z-20 grid grid-cols-1 border-t border-[#E5E5E5] bg-white/90 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="border-b border-[#E5E5E5] px-6 py-4 sm:border-r lg:border-b-0">
+              <div class="flex items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                </svg>
+                <span class="font-display text-[13.5px] font-semibold text-[#0A0A0A]">WhatsApp Business API</span>
+              </div>
+              <p class="mt-1 text-[12.5px] text-[#52525B]">Official Meta templates, broadcasts &amp; buttons</p>
+            </div>
+            <div class="border-b border-[#E5E5E5] px-6 py-4 lg:border-b-0 lg:border-r">
+              <div class="flex items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-[#DB2777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+                <span class="font-display text-[13.5px] font-semibold text-[#0A0A0A]">Instagram &amp; Messenger</span>
+              </div>
+              <p class="mt-1 text-[12.5px] text-[#52525B]">DMs, story replies &amp; comment-to-DM flows</p>
+            </div>
+            <div class="border-b border-[#E5E5E5] px-6 py-4 sm:border-b-0 sm:border-r">
+              <div class="flex items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-[#0A0A0A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 8V4H8" />
+                  <rect width="16" height="12" x="4" y="8" rx="2" />
+                  <path d="M2 14h2" />
+                  <path d="M20 14h2" />
+                  <path d="M15 13v2" />
+                  <path d="M9 13v2" />
+                </svg>
+                <span class="font-display text-[13.5px] font-semibold text-[#0A0A0A]">AI Copilot &amp; Auto-CRM</span>
+              </div>
+              <p class="mt-1 text-[12.5px] text-[#52525B]">Instant lead qualification &amp; slot booking</p>
+            </div>
+            <div class="px-6 py-4">
+              <div class="flex items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+                </svg>
+                <span class="font-display text-[13.5px] font-semibold text-[#0A0A0A]">Unified Timeline</span>
+              </div>
+              <p class="mt-1 text-[12.5px] text-[#52525B]">Every chat &amp; upcoming Voice AI in one thread</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHOWCASE: SEE PARSONA IN ACTION -->
+      <section id="demo-showcase" class="bp-band bg-[#FAFAFA]">
+        <div class="bp-container px-5 py-12 sm:px-8 sm:py-16">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-[600px]">
+              <h2 class="font-display text-[clamp(24px,2.8vw,32px)] font-semibold tracking-[-0.03em] text-[#0A0A0A]">
+                See Parsona in action.
+              </h2>
+              <p class="mt-2 text-[14.5px] leading-[1.55] text-[#52525B]">
+                Discover how Parsona brings customer conversations, AI agents and workflows together in one workspace.
+              </p>
+            </div>
+
+            <div class="inline-flex shrink-0 rounded-[7px] border border-[#E5E5E5] bg-white p-1" role="tablist">
+              <button
+                type="button"
+                data-showcase-tab="console"
+                class="showcase-tab rounded-[5px] bg-[#0A0A0A] px-3.5 py-1.5 text-[12px] font-medium text-white transition"
+              >
+                Interactive Console
+              </button>
+              <button
+                type="button"
+                data-showcase-tab="video"
+                class="showcase-tab rounded-[5px] px-3.5 py-1.5 text-[12px] font-medium text-[#52525B] transition hover:text-[#0A0A0A]"
+              >
+                Product Walkthrough
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel A: Live Interactive Clinic Console (Default) -->
+          <div
+            id="showcase-panel-console"
+            class="overflow-hidden rounded-[12px] border border-[#E5E5E5] bg-white shadow-[0_14px_36px_-10px_rgba(10,10,10,0.09)]"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] bg-[#FAFAFA] px-5 py-3">
+              <div class="flex items-center gap-2 font-mono text-[11px] text-[#52525B]">
+                <span class="h-2 w-2 rounded-full bg-[#10B981]"></span>
+                <span class="font-semibold text-[#0A0A0A]">parsona.live</span>
+                <span>&middot; Krishna Skin &amp; Hair Clinic (Noida, UP)</span>
+              </div>
+              <span class="rounded border border-[#E5E5E5] bg-white px-2.5 py-0.5 font-mono text-[10px] text-[#52525B]">
+                Click a patient to inspect thread &amp; CRM
+              </span>
+            </div>
+
+            <div class="grid md:grid-cols-[245px_1fr_250px]">
+              <!-- Left Conversations Queue -->
+              <div class="border-b border-[#E5E5E5] bg-white p-3.5 md:border-b-0 md:border-r">
+                <div class="mb-2.5 flex items-center justify-between px-1">
+                  <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">Conversations</span>
+                  <span class="rounded bg-[#F4F4F5] px-1.5 py-0.5 font-mono text-[10px] text-[#0A0A0A]">4 active</span>
+                </div>
+                <div class="space-y-1.5 text-[12px]">
+                  <button
+                    type="button"
+                    data-patient="pooja"
+                    class="patient-btn w-full rounded-[8px] border border-[#0A0A0A] bg-[#FAFAFA] p-2.5 text-left transition"
+                  >
+                    <div class="flex items-center justify-between font-semibold text-[#0A0A0A]">
+                      <span>Pooja Khanna</span>
+                      <span class="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[9.5px] text-[#166534]">WhatsApp</span>
+                    </div>
+                    <p class="mt-0.5 truncate text-[11px] text-[#52525B]">27 November, 4 PM theek hai.</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-patient="amit"
+                    class="patient-btn w-full rounded-[8px] border border-[#E5E5E5] bg-white p-2.5 text-left transition hover:border-[#A1A1AA]"
+                  >
+                    <div class="flex items-center justify-between font-medium text-[#0A0A0A]">
+                      <span>Amit Raj</span>
+                      <span class="rounded bg-[#FDF2F8] px-1.5 py-0.5 font-mono text-[9.5px] text-[#9D174D]">Instagram</span>
+                    </div>
+                    <p class="mt-0.5 truncate text-[11px] text-[#71717A]">Chemical peel treatment cost?</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-patient="rakesh"
+                    class="patient-btn w-full rounded-[8px] border border-[#E5E5E5] bg-white p-2.5 text-left transition hover:border-[#A1A1AA]"
+                  >
+                    <div class="flex items-center justify-between font-medium text-[#0A0A0A]">
+                      <span>Rakesh Singh</span>
+                      <span class="rounded bg-[#EFF6FF] px-1.5 py-0.5 font-mono text-[9.5px] text-[#1E40AF]">Messenger</span>
+                    </div>
+                    <p class="mt-0.5 truncate text-[11px] text-[#71717A]">Clinic address and timings?</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-patient="suman"
+                    class="patient-btn w-full rounded-[8px] border border-[#E5E5E5] bg-white p-2.5 text-left transition hover:border-[#A1A1AA]"
+                  >
+                    <div class="flex items-center justify-between font-medium text-[#0A0A0A]">
+                      <span>Suman Patel</span>
+                      <span class="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-mono text-[9.5px] text-[#166534]">WhatsApp</span>
+                    </div>
+                    <p class="mt-0.5 truncate text-[11px] text-[#71717A]">Hair fall treatment available?</p>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Center Thread -->
+              <div class="flex flex-col justify-between bg-[#FAFAFA] p-5">
+                <div>
+                  <div class="mb-4 flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+                    <div>
+                      <p id="demo-thread-name" class="text-[13.5px] font-semibold text-[#0A0A0A]">Pooja Khanna</p>
+                      <p id="demo-thread-sub" class="font-mono text-[10.5px] text-[#71717A]">WhatsApp &middot; Skin consultation</p>
+                    </div>
+                    <span id="demo-thread-badge" class="rounded-full border border-[#10B981]/30 bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#065F46]">
+                      Appointment Confirmed
+                    </span>
+                  </div>
+
+                  <div id="demo-thread-messages" class="space-y-2.5 text-[12.5px] leading-[1.5]"></div>
+                </div>
+
+                <div class="mt-5 flex items-center justify-between rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-2.5">
+                  <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#52525B]">
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#10B981]"></span>
+                    AI Assistant is Active &middot; Auto-syncing CRM
+                  </span>
+                  <span class="rounded bg-[#0A0A0A] px-2.5 py-1 text-[11px] font-medium text-white">Take over</span>
+                </div>
+              </div>
+
+              <!-- Right CRM Record -->
+              <div class="border-t border-[#E5E5E5] bg-white p-4 text-[12px] md:border-l md:border-t-0">
+                <p class="mb-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">Contact &amp; Appointment</p>
+                <div class="space-y-2">
+                  <div class="rounded-[7px] border border-[#E5E5E5] bg-[#FAFAFA] p-2.5">
+                    <span class="font-mono text-[9.5px] uppercase text-[#71717A]">Patient</span>
+                    <p id="crm-patient" class="mt-0.5 font-semibold text-[#0A0A0A]">Pooja Khanna</p>
+                  </div>
+                  <div class="rounded-[7px] border border-[#E5E5E5] bg-[#FAFAFA] p-2.5">
+                    <span class="font-mono text-[9.5px] uppercase text-[#71717A]">Treatment</span>
+                    <p id="crm-type" class="mt-0.5 font-semibold text-[#0A0A0A]">Skin Consultation</p>
+                  </div>
+                  <div class="rounded-[7px] border border-[#E5E5E5] bg-[#FAFAFA] p-2.5">
+                    <span class="font-mono text-[9.5px] uppercase text-[#71717A]">Slot &amp; Doctor</span>
+                    <p id="crm-slot" class="mt-0.5 font-semibold text-[#0A0A0A]">27 Nov, 4:00 PM &middot; Dr. Arjun Mehta</p>
+                  </div>
+                  <div id="crm-stage-box" class="rounded-[7px] border border-[#10B981]/30 bg-[#ECFDF5] p-2.5 text-[#065F46]">
+                    <span class="font-mono text-[9.5px] uppercase">Lead Stage</span>
+                    <p id="crm-stage" class="mt-0.5 font-semibold">Appointment Booked</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel B: Clean Architectural Product Walkthrough (no duplicated carousel screenshot) -->
+          <div
+            id="showcase-panel-video"
+            class="hidden overflow-hidden rounded-[12px] border border-[#E5E5E5] bg-[#0A0A0A] text-white shadow-[0_14px_36px_-10px_rgba(10,10,10,0.16)]"
+          >
+            <div class="relative flex aspect-[16/9] min-h-[320px] flex-col justify-between overflow-hidden p-6 sm:p-10">
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 opacity-20"
+                style="background-image: url('./public/inbox-doodle.svg'); background-size: 220px 220px;"
+              ></div>
+              <div class="relative z-10 flex items-center justify-between font-mono text-[11px] text-neutral-400">
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-2 w-2 rounded-full bg-[#10B981]"></span>
+                  PARSONA PRODUCT WALKTHROUGH &middot; 01:45
+                </span>
+                <span>1920 &times; 1080 HD</span>
+              </div>
+
+              <div class="relative z-10 mx-auto my-auto flex max-w-lg flex-col items-center text-center">
+                <button
+                  type="button"
+                  onclick="switchShowcaseTab('console')"
+                  class="grid h-16 w-16 place-items-center rounded-full border border-white/25 bg-white text-[#0A0A0A] shadow-xl transition hover:scale-105"
+                  aria-label="Open live console"
+                >
+                  <svg class="ml-0.5 h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.14v14l11-7-11-7Z" />
+                  </svg>
+                </button>
+                <h3 class="mt-4 font-display text-[24px] font-semibold leading-tight tracking-[-0.025em] text-white">
+                  From first DM to booked calendar slot in 45 seconds
+                </h3>
+                <p class="mt-1.5 text-[13.5px] text-neutral-300">
+                  Switch back to the Interactive Console to click through live clinic conversations.
+                </p>
+              </div>
+
+              <div class="relative z-10 grid grid-cols-2 gap-2 border-t border-white/15 pt-4 font-mono text-[10.5px] text-neutral-300 sm:grid-cols-4">
+                <div class="rounded border border-white/10 bg-white/5 px-3 py-2">00:00 Unified Inbox</div>
+                <div class="rounded border border-white/10 bg-white/5 px-3 py-2">00:32 AI Qualification</div>
+                <div class="rounded border border-white/10 bg-white/5 px-3 py-2">01:05 Flow Builder</div>
+                <div class="rounded border border-white/10 bg-white/5 px-3 py-2">01:28 CRM &amp; Broadcasts</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INDUSTRY PILLS STRIP -->
+      <section class="bp-band bg-white">
+        <div class="bp-container px-5 py-10 text-center sm:px-8">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+          <p class="mb-6 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#71717A]">
+            Built for 100+ early-access teams across
+          </p>
+          <div class="grid grid-cols-2 border-l border-t border-[#E5E5E5] sm:grid-cols-5">
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
+              <span>D2C &amp; Retail</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#2563EB]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></svg>
+              <span>Healthcare &amp; Clinics</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#7C3AED]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg>
+              <span>Real Estate</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></svg>
+              <span>Marketing Agencies</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#EC4899]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>
+              <span>Coaching &amp; EdTech</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#0A0A0A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg>
+              <span>Automotive</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#06B6D4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></svg>
+              <span>Travel &amp; Hospitality</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#8B5CF6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /></svg>
+              <span>Salons &amp; Wellness</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></svg>
+              <span>Home Services</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 border-b border-r border-[#E5E5E5] bg-white px-3 py-4 text-center text-[13px] font-medium text-[#3F3F46] transition hover:bg-[#FAFAFA]">
+              <svg class="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></svg>
+              <span>B2B Sales Teams</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARSONA INBOX CAROUSEL SECTION -->
+      <section id="platform" class="bp-band bg-white">
+        <div class="bp-container px-5 py-16 sm:px-8 sm:py-20">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="reveal-up mb-12 grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+            <div>
+              <div class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#71717A]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]"></span>
+                <span>Parsona Inbox</span>
+              </div>
+              <h2 class="mt-3 font-display text-[clamp(28px,3.5vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0A0A0A]">
+                Parsona is a full-featured AI-powered team inbox
+              </h2>
+              <p class="mt-4 max-w-[520px] text-[16px] leading-[1.6] text-[#52525B]">
+                With an omnichannel inbox, built-in CRM, and broadcast engine working alongside your
+                team, every lead is qualified, assigned, and followed up without switching tools.
+              </p>
+              <div class="mt-6 flex flex-wrap items-center gap-2.5">
+                <a href="#waitlist" class="inline-flex h-10 items-center rounded-[7px] bg-[#0A0A0A] px-5 text-[13.5px] font-medium text-white transition hover:bg-[#262626]">
+                  Join waitlist
+                </a>
+                <a href="#demo-showcase" class="inline-flex h-10 items-center rounded-[7px] border border-[#D4D4D4] bg-white px-5 text-[13.5px] font-medium text-[#0A0A0A] transition hover:border-[#0A0A0A]">
+                  View demo
+                </a>
+              </div>
+            </div>
+
+            <!-- Architectural Inbox Flow Preview with public/images/waitlist-dots.webp -->
+            <div class="relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#FAFAFA] p-5">
+              <img
+                src="./public/images/waitlist-dots.webp"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+              />
+              <div class="relative z-10 flex items-center justify-between font-mono text-[10.5px] text-[#71717A]">
+                <span>INBOX PIPELINE</span>
+                <span class="rounded border border-[#E5E5E5] bg-white px-2 py-0.5 text-[#0A0A0A]">Live Routing</span>
+              </div>
+
+              <div class="relative z-10 grid grid-cols-3 items-center gap-2.5 text-center">
+                <div class="rounded-[8px] border border-[#E5E5E5] bg-white p-3 shadow-sm">
+                  <p class="font-mono text-[10px] text-[#10B981]">01 INBOUND</p>
+                  <p class="mt-1 text-[12px] font-semibold text-[#0A0A0A]">WA &middot; IG &middot; FB</p>
+                </div>
+                <div class="rounded-[8px] border border-[#0A0A0A] bg-[#0A0A0A] p-3 text-white shadow-sm">
+                  <p class="font-mono text-[10px] text-[#10B981]">02 COPILOT</p>
+                  <p class="mt-1 text-[12px] font-semibold">AI Qualifies</p>
+                </div>
+                <div class="rounded-[8px] border border-[#E5E5E5] bg-white p-3 shadow-sm">
+                  <p class="font-mono text-[10px] text-[#2563EB]">03 CRM</p>
+                  <p class="mt-1 text-[12px] font-semibold text-[#0A0A0A]">Booked Lead</p>
+                </div>
+              </div>
+
+              <div class="relative z-10 flex items-center justify-between rounded-[7px] border border-[#E5E5E5] bg-white/95 px-3.5 py-2 font-mono text-[11px] text-[#52525B]">
+                <span>Median first reply: <strong class="text-[#0A0A0A]">&lt; 4s</strong></span>
+                <span class="text-[#10B981]">Official Meta API</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flush Auto-Advancing Carousel Using public/images/landing/corosol1..5.webp -->
+          <div class="overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-white shadow-[0_1px_2px_rgba(10,10,10,0.04)]">
+            <div id="carousel-viewport" class="p-4 transition-colors duration-300 sm:p-6" style="background-color: #ECFDF5;">
+              <div class="relative aspect-[16/9] w-full overflow-hidden rounded-[8px] bg-white/60">
+                <img
+                  id="carousel-img"
+                  src="./public/images/landing/corosol1.webp"
+                  alt="Parsona shared team inbox preview"
+                  class="h-full w-full object-contain transition-opacity duration-200"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 border-t border-[#E5E5E5] bg-white sm:grid-cols-3 min-[981px]:grid-cols-5">
+              <button
+                type="button"
+                data-slide="0"
+                class="carousel-tab relative border-b border-r border-[#E5E5E5] bg-white px-4 py-3.5 text-left transition min-[981px]:border-b-0"
+              >
+                <span class="carousel-bar absolute left-0 top-0 h-[2.5px] bg-[#10B981]" style="width: 0%"></span>
+                <span class="carousel-label block truncate text-[13px] font-semibold text-[#0A0A0A]">Team Inbox</span>
+              </button>
+              <button
+                type="button"
+                data-slide="1"
+                class="carousel-tab relative border-b border-r border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3.5 text-left transition hover:bg-white min-[981px]:border-b-0"
+              >
+                <span class="carousel-bar absolute left-0 top-0 h-[2.5px] bg-[#2563EB]" style="width: 0%"></span>
+                <span class="carousel-label block truncate text-[13px] font-medium text-[#71717A]">Broadcasts</span>
+              </button>
+              <button
+                type="button"
+                data-slide="2"
+                class="carousel-tab relative border-b border-r border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3.5 text-left transition hover:bg-white min-[981px]:border-b-0"
+              >
+                <span class="carousel-bar absolute left-0 top-0 h-[2.5px] bg-[#0A0A0A]" style="width: 0%"></span>
+                <span class="carousel-label block truncate text-[13px] font-medium text-[#71717A]">Built-in CRM</span>
+              </button>
+              <button
+                type="button"
+                data-slide="3"
+                class="carousel-tab relative border-b border-r border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3.5 text-left transition hover:bg-white min-[981px]:border-b-0"
+              >
+                <span class="carousel-bar absolute left-0 top-0 h-[2.5px] bg-[#F59E0B]" style="width: 0%"></span>
+                <span class="carousel-label block truncate text-[13px] font-medium text-[#71717A]">Flow Builder</span>
+              </button>
+              <button
+                type="button"
+                data-slide="4"
+                class="carousel-tab relative col-span-2 bg-[#FAFAFA] px-4 py-3.5 text-left transition hover:bg-white sm:col-span-1"
+              >
+                <span class="carousel-bar absolute left-0 top-0 h-[2.5px] bg-[#7C3AED]" style="width: 0%"></span>
+                <span class="carousel-label block truncate text-[13px] font-medium text-[#71717A]">AI Agents</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Flush 3-Column Feature Strip -->
+          <div class="mt-10 grid border-l border-t border-[#E5E5E5] md:grid-cols-3">
+            <div class="border-b border-r border-[#E5E5E5] bg-white p-6">
+              <div class="mb-2 flex items-center gap-2">
+                <span class="h-1.5 w-1.5 bg-[#0A0A0A]"></span>
+                <h3 class="text-[15px] font-semibold text-[#0A0A0A]">Maximize efficiency with AI copilot</h3>
+              </div>
+              <p class="text-[14px] leading-[1.55] text-[#52525B]">
+                AI drafts replies in seconds, summarizes long threads, and hands off to teammates with full context.
+              </p>
+            </div>
+            <div class="border-b border-r border-[#E5E5E5] bg-white p-6">
+              <div class="mb-2 flex items-center gap-2">
+                <span class="h-1.5 w-1.5 bg-[#0A0A0A]"></span>
+                <h3 class="text-[15px] font-semibold text-[#0A0A0A]">Built-in CRM for every contact</h3>
+              </div>
+              <p class="text-[14px] leading-[1.55] text-[#52525B]">
+                Track lead stages, custom tags, orders, and notes right inside the conversation without external spreadsheets.
+              </p>
+            </div>
+            <div class="border-b border-r border-[#E5E5E5] bg-white p-6">
+              <div class="mb-2 flex items-center gap-2">
+                <span class="h-1.5 w-1.5 bg-[#0A0A0A]"></span>
+                <h3 class="text-[15px] font-semibold text-[#0A0A0A]">Approved WhatsApp broadcasts</h3>
+              </div>
+              <p class="text-[14px] leading-[1.55] text-[#52525B]">
+                Send segmented campaigns on official Meta templates with real-time delivery and reply analytics.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARSONA AI & CHANNELS -->
+      <section id="channels" class="bp-band bg-white">
+        <div class="bp-container px-5 py-16 sm:px-8 sm:py-20">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="reveal-up mb-12 grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+            <div>
+              <div class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#71717A]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]"></span>
+                <span>Parsona AI &amp; Channels</span>
+              </div>
+              <h2 class="mt-3 font-display text-[clamp(28px,3.5vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0A0A0A]">
+                One customer, three apps, and one unified timeline
+              </h2>
+              <p class="mt-4 max-w-[540px] text-[16px] leading-[1.6] text-[#52525B]">
+                People do not stay on one channel, so your records should not either. Parsona merges
+                every message, comment, order, and, soon, every call into one history per customer.
+              </p>
+              <div class="mt-6 flex flex-wrap items-center gap-2.5">
+                <a href="#waitlist" class="inline-flex h-10 items-center rounded-[7px] bg-[#0A0A0A] px-5 text-[13.5px] font-medium text-white transition hover:bg-[#262626]">
+                  Join waitlist
+                </a>
+                <a href="#demo-showcase" class="inline-flex h-10 items-center rounded-[7px] border border-[#D4D4D4] bg-white px-5 text-[13.5px] font-medium text-[#0A0A0A] transition hover:border-[#0A0A0A]">
+                  View demo
+                </a>
+              </div>
+            </div>
+
+            <!-- Editorial Graphic using public/images/landing/2c4d4c23...webp -->
+            <div class="relative aspect-[4/3] overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#FAFAFA] p-5">
+              <img
+                src="./public/images/landing/2c4d4c23cb6427f422f41645141866fe058ba19b-2000x1501.webp"
+                alt="Omnichannel routing halftone illustration"
+                class="h-full w-full object-cover opacity-90"
+              />
+              <div class="absolute inset-4 flex flex-col justify-between rounded-[8px] border border-[#E5E5E5] bg-white/85 p-4 backdrop-blur-[2px]">
+                <div class="flex items-center justify-between font-mono text-[10.5px] text-[#71717A]">
+                  <span>OMNICHANNEL ROUTER</span>
+                  <span class="rounded bg-[#ECFDF5] px-2 py-0.5 text-[#065F46]">4 Channels &rarr; 1 ID</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
+                  <div class="rounded border border-[#E5E5E5] bg-white py-2 font-medium text-[#166534]">WhatsApp</div>
+                  <div class="rounded border border-[#E5E5E5] bg-white py-2 font-medium text-[#9D174D]">Instagram</div>
+                  <div class="rounded border border-[#E5E5E5] bg-white py-2 font-medium text-[#1E40AF]">Messenger</div>
+                </div>
+                <div class="rounded-[7px] bg-[#0A0A0A] px-3.5 py-2.5 text-center font-mono text-[11px] text-white">
+                  Merged Contact Timeline &middot; Zero Duplicates
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Channel Cards + Aanya Sharma Timeline -->
+          <div class="grid items-start gap-6 lg:grid-cols-[0.88fr_1.12fr]">
+            <div>
+              <div class="space-y-3">
+                <button type="button" data-channel="WhatsApp" class="ch-btn w-full rounded-[10px] border border-[#E5E5E5] bg-white p-4 text-left transition hover:border-[#0A0A0A]">
+                  <div class="flex items-start gap-3">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] bg-[#ECFDF5] text-[#10B981]">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="text-[14.5px] font-semibold text-[#0A0A0A]">WhatsApp</h3>
+                      <p class="mt-0.5 text-[13px] leading-[1.5] text-[#52525B]">
+                        Official Business API with approved templates, appointment reminders, service lists and click-to-chat links.
+                      </p>
+                    </div>
+                  </div>
+                </button>
+
+                <button type="button" data-channel="Instagram" class="ch-btn w-full rounded-[10px] border border-[#E5E5E5] bg-white p-4 text-left transition hover:border-[#0A0A0A]">
+                  <div class="flex items-start gap-3">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] bg-[#FDF2F8] text-[#DB2777]">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect width="20" height="20" x="2" y="2" rx="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z" />
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="text-[14.5px] font-semibold text-[#0A0A0A]">Instagram</h3>
+                      <p class="mt-0.5 text-[13px] leading-[1.5] text-[#52525B]">
+                        DMs, story replies and comment-to-DM flows that start the moment someone types a keyword.
+                      </p>
+                    </div>
+                  </div>
+                </button>
+
+                <button type="button" data-channel="Facebook" class="ch-btn w-full rounded-[10px] border border-[#E5E5E5] bg-white p-4 text-left transition hover:border-[#0A0A0A]">
+                  <div class="flex items-start gap-3">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] bg-[#EFF6FF] text-[#2563EB]">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 class="text-[14.5px] font-semibold text-[#0A0A0A]">Facebook</h3>
+                      <p class="mt-0.5 text-[13px] leading-[1.5] text-[#52525B]">
+                        Messenger, page comments and click-to-Messenger ad replies, routed to the right teammate.
+                      </p>
+                    </div>
+                  </div>
+                </button>
+
+                <button type="button" data-channel="Phone" class="ch-btn w-full rounded-[10px] border border-[#E5E5E5] bg-white p-4 text-left transition hover:border-[#0A0A0A]">
+                  <div class="flex items-start gap-3">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] bg-[#F5F3FF] text-[#7C3AED]">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <h3 class="text-[14.5px] font-semibold text-[#0A0A0A]">Voice</h3>
+                        <span class="rounded border border-[#DDD6FE] bg-[#F5F3FF] px-1.5 py-0.5 font-mono text-[9.5px] uppercase text-[#6D28D9]">
+                          Coming soon
+                        </span>
+                      </div>
+                      <p class="mt-0.5 text-[13px] leading-[1.5] text-[#52525B]">
+                        A voice AI agent that answers calls, books and reschedules, then hands off to your team on the same customer record.
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              </div>
+              <p class="mt-3 pl-1 font-mono text-[11px] text-[#71717A]">
+                Click a channel to highlight its events (<button type="button" onclick="resetTimeline()" class="underline hover:text-[#0A0A0A]">show all</button>).
+              </p>
+            </div>
+
+            <!-- Timeline -->
+            <div class="rounded-[10px] border border-[#E5E5E5] bg-white p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-4">
+                <div>
+                  <h4 class="text-[15.5px] font-semibold text-[#0A0A0A]">Aanya Sharma</h4>
+                  <small class="font-mono text-[11px] text-[#71717A]">Unified contact record</small>
+                </div>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] px-2.5 py-1 font-mono text-[11px] text-[#0A0A0A]">
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#10B981]"></span>
+                  3 apps + voice &middot; 1 history
+                </span>
+              </div>
+
+              <ol class="relative list-none pb-1 pt-3">
+                <span aria-hidden="true" class="absolute bottom-6 left-[8px] top-6 w-px bg-[#D4D4D4]"></span>
+
+                <li data-tl-channel="Instagram" class="tl-item relative py-3 pl-7 transition-opacity duration-200">
+                  <span class="absolute left-[3px] top-[19px] h-[11px] w-[11px] rounded-full border-2 border-white bg-[#DB2777] ring-1 ring-[#E5E5E5]"></span>
+                  <time class="font-mono text-[11px] text-[#71717A]">Mon 10:12</time>
+                  <p class="mt-0.5 text-[14px] leading-[1.55] text-[#3F3F46]">
+                    <span class="mr-2 inline-block rounded-[4px] bg-[#FDF2F8] px-1.5 py-[1px] font-mono text-[10.5px] font-medium text-[#9D174D]">Instagram</span>
+                    Commented <strong>&ldquo;SMILE&rdquo;</strong> on the whitening offer. A flow moved the chat to WhatsApp.
+                  </p>
+                </li>
+
+                <li data-tl-channel="WhatsApp" class="tl-item relative py-3 pl-7 transition-opacity duration-200">
+                  <span class="absolute left-[3px] top-[19px] h-[11px] w-[11px] rounded-full border-2 border-white bg-[#10B981] ring-1 ring-[#E5E5E5]"></span>
+                  <time class="font-mono text-[11px] text-[#71717A]">Mon 10:15</time>
+                  <p class="mt-0.5 text-[14px] leading-[1.55] text-[#3F3F46]">
+                    <span class="mr-2 inline-block rounded-[4px] bg-[#ECFDF5] px-1.5 py-[1px] font-mono text-[10.5px] font-medium text-[#166534]">WhatsApp</span>
+                    Asked for a check-up slot. AI offered Thursday 4 pm on WhatsApp.
+                  </p>
+                </li>
+
+                <li data-tl-channel="WhatsApp" class="tl-item relative py-3 pl-7 transition-opacity duration-200">
+                  <span class="absolute left-[3px] top-[19px] h-[11px] w-[11px] rounded-full border-2 border-white bg-[#10B981] ring-1 ring-[#E5E5E5]"></span>
+                  <time class="font-mono text-[11px] text-[#71717A]">Mon 10:22</time>
+                  <p class="mt-0.5 text-[14px] leading-[1.55] text-[#3F3F46]">
+                    <span class="mr-2 inline-block rounded-[4px] bg-[#ECFDF5] px-1.5 py-[1px] font-mono text-[10.5px] font-medium text-[#166534]">WhatsApp</span>
+                    Booked a <strong>cleaning</strong> for Thursday 4 pm and paid the advance by UPI.
+                  </p>
+                </li>
+
+                <li data-tl-channel="WhatsApp" class="tl-item relative py-3 pl-7 transition-opacity duration-200">
+                  <span class="absolute left-[3px] top-[19px] h-[11px] w-[11px] rounded-full border-2 border-white bg-[#10B981] ring-1 ring-[#E5E5E5]"></span>
+                  <time class="font-mono text-[11px] text-[#71717A]">Wed 11:00</time>
+                  <p class="mt-0.5 text-[14px] leading-[1.55] text-[#3F3F46]">
+                    <span class="mr-2 inline-block rounded-[4px] bg-[#ECFDF5] px-1.5 py-[1px] font-mono text-[10.5px] font-medium text-[#166534]">WhatsApp</span>
+                    Appointment reminder sent with an approved template.
+                  </p>
+                </li>
+
+                <li data-tl-channel="Instagram" class="tl-item relative py-3 pl-7 transition-opacity duration-200">
+                  <span class="absolute left-[3px] top-[19px] h-[11px] w-[11px] rounded-full border-2 border-white bg-[#DB2777] ring-1 ring-[#E5E5E5]"></span>
+                  <time class="font-mono text-[11px] text-[#71717A]">Fri 11:20</time>
+                  <p class="mt-0.5 text-[14px] leading-[1.55] text-[#3F3F46]">
+                    <span class="mr-2 inline-block rounded-[4px] bg-[#FDF2F8] px-1.5 py-[1px] font-mono text-[10.5px] font-medium text-[#9D174D]">Instagram</span>
+                    Commented <strong>&ldquo;loved it&rdquo;</strong> on the clinic page post. A flow sent a review link.
+                  </p>
+                </li>
+
+                <li data-tl-channel="Phone" class="tl-item relative py-3 pl-7 transition-opacity duration-200">
+                  <span class="absolute left-[3px] top-[19px] h-[11px] w-[11px] rounded-full border-2 border-white bg-[#7C3AED] ring-1 ring-[#E5E5E5]"></span>
+                  <time class="font-mono text-[11px] text-[#71717A]">Sat 10:35 &middot; Preview</time>
+                  <p class="mt-0.5 text-[14px] leading-[1.55] text-[#3F3F46]">
+                    <span class="mr-2 inline-block rounded-[4px] bg-[#F5F3FF] px-1.5 py-[1px] font-mono text-[10.5px] font-medium text-[#5B21B6]">Phone</span>
+                    Called to reschedule. The voice agent booked Monday 11 am and saved the call summary here.
+                  </p>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Light Iridescent Voice AI Strip -->
+          <div class="relative mt-12 grid items-center gap-6 overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#D5DCE4] p-6 text-[#0A0A0A] lg:grid-cols-[270px_1fr_auto]">
+            <img
+              src="./public/images/iridescent-orb.webp"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute left-[-10%] top-[55%] w-[160%] max-w-none -translate-y-1/2 -scale-x-100 select-none"
+            />
+
+            <!-- Interactive Voice Teaser Card -->
+            <div id="voice-teaser-card" class="relative z-10 flex aspect-[16/9] flex-col justify-between rounded-[8px] border border-white/20 bg-[#0A0A0A] p-4 text-white shadow-md">
+              <div class="flex items-center justify-between font-mono text-[10px] text-neutral-400">
+                <span>VOICE AI TEASER</span>
+                <button
+                  type="button"
+                  id="voice-toggle-btn"
+                  class="rounded border border-white/20 bg-white/10 px-2 py-0.5 text-[9.5px] text-[#10B981] transition hover:bg-white/20"
+                >
+                  PAUSE
+                </button>
+              </div>
+              <div class="flex h-8 items-center justify-center gap-1">
+                <span class="voice-bar h-5 w-1 rounded-full bg-[#10B981]" style="animation-delay:0ms"></span>
+                <span class="voice-bar h-8 w-1 rounded-full bg-[#10B981]" style="animation-delay:120ms"></span>
+                <span class="voice-bar h-6 w-1 rounded-full bg-[#10B981]" style="animation-delay:240ms"></span>
+                <span class="voice-bar h-8 w-1 rounded-full bg-[#10B981]" style="animation-delay:360ms"></span>
+                <span class="voice-bar h-5 w-1 rounded-full bg-[#10B981]" style="animation-delay:480ms"></span>
+                <span class="voice-bar h-7 w-1 rounded-full bg-[#10B981]" style="animation-delay:600ms"></span>
+              </div>
+              <p class="font-mono text-[10px] text-neutral-300">24/7 Hindi &amp; English Voice Agent</p>
+            </div>
+
+            <div class="relative z-10">
+              <span class="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#3F3F46]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#7C3AED]"></span>
+                Coming soon to early-access teams
+              </span>
+              <h3 class="mt-0.5 font-display text-[25px] font-semibold tracking-[-0.025em] text-[#0A0A0A]">
+                Introducing Parsona Voice AI
+              </h3>
+              <p class="mt-1 max-w-[460px] text-[14.5px] text-[#3F3F46]">
+                Answer inbound calls 24/7, book appointments, and sync every call transcript directly to the same WhatsApp and CRM timeline.
+              </p>
+            </div>
+
+            <a
+              href="#waitlist"
+              class="relative z-10 inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[7px] bg-[#0A0A0A] px-5 text-[13.5px] font-medium text-white transition hover:bg-[#262626]"
+            >
+              <span>Get early access</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- INBOX + AI + WORKFLOWS (uses object-contain so text in card1..3.webp is never cropped!) -->
+      <section id="automation" class="bp-band bg-white">
+        <div class="bp-container px-5 py-16 sm:px-8 sm:py-20">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="reveal-up max-w-[660px]">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#71717A]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]"></span>
+              <span>Inbox + AI + Workflows</span>
+            </div>
+            <h2 class="mt-3 font-display text-[clamp(28px,3.5vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0A0A0A]">
+              Together, they convert every conversation
+            </h2>
+            <p class="mt-4 max-w-[540px] text-[16px] leading-[1.6] text-[#52525B]">
+              Build plain-language automations that connect Instagram comments, WhatsApp templates,
+              AI parsing, and teammate assignments &mdash; with every run logged.
+            </p>
+            <div class="mt-6 flex flex-wrap items-center gap-2.5">
+              <a href="#waitlist" class="inline-flex h-10 items-center rounded-[7px] bg-[#0A0A0A] px-5 text-[13.5px] font-medium text-white transition hover:bg-[#262626]">
+                Join waitlist
+              </a>
+              <a href="#demo-showcase" class="inline-flex h-10 items-center rounded-[7px] border border-[#D4D4D4] bg-white px-5 text-[13.5px] font-medium text-[#0A0A0A] transition hover:border-[#0A0A0A]">
+                View demo
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-12 grid gap-5 md:grid-cols-3">
+            <div class="flex flex-col overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#FAFAFA] transition hover:border-[#D4D4D4]">
+              <div class="aspect-square w-full overflow-hidden border-b border-[#E5E5E5] bg-white p-3">
+                <img src="./public/images/landing/card1.webp" alt="Work together, seamlessly" class="h-full w-full object-contain" />
+              </div>
+              <div class="p-5">
+                <h3 class="text-[16px] font-semibold text-[#0A0A0A]">Work together, seamlessly</h3>
+                <p class="mt-1.5 text-[14px] leading-[1.55] text-[#52525B]">
+                  AI handles routine questions and hands off complex leads to the right sales rep with full context.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-col overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#FAFAFA] transition hover:border-[#D4D4D4]">
+              <div class="aspect-square w-full overflow-hidden border-b border-[#E5E5E5] bg-white p-3">
+                <img src="./public/images/landing/card2.webp" alt="Self-improving workflows" class="h-full w-full object-contain" />
+              </div>
+              <div class="p-5">
+                <h3 class="text-[16px] font-semibold text-[#0A0A0A]">Self-improving workflows</h3>
+                <p class="mt-1.5 text-[14px] leading-[1.55] text-[#52525B]">
+                  Inspect every run log, spot drop-offs, and refine prompts or conditions in seconds.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-col overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#FAFAFA] transition hover:border-[#D4D4D4]">
+              <div class="aspect-square w-full overflow-hidden border-b border-[#E5E5E5] bg-white p-3">
+                <img src="./public/images/landing/card3.webp" alt="Centralized Knowledge Hub" class="h-full w-full object-contain" />
+              </div>
+              <div class="p-5">
+                <h3 class="text-[16px] font-semibold text-[#0A0A0A]">Centralized Knowledge Hub</h3>
+                <p class="mt-1.5 text-[14px] leading-[1.55] text-[#52525B]">
+                  Sync your product catalogue, pricing PDFs, and FAQs so AI answers stay accurate.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTEGRATIONS BAND -->
+      <section class="bp-band bg-[#FAFAFA]">
+        <div class="bp-container px-5 py-16 sm:px-8 sm:py-20">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
+            <div>
+              <div class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#71717A]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]"></span>
+                <span>Integrations</span>
+              </div>
+              <h2 class="mt-3 font-display text-[clamp(28px,3.4vw,40px)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0A0A0A]">
+                Works with the tools you already use
+              </h2>
+              <p class="mt-4 max-w-[480px] text-[16px] leading-[1.6] text-[#52525B]">
+                Connect Parsona to your store, payments, calendar, and spreadsheets so every customer update and order status lives right inside the conversation.
+              </p>
+              <div class="mt-6 flex flex-wrap items-center gap-2.5">
+                <a href="#waitlist" class="inline-flex h-10 items-center rounded-[7px] bg-[#0A0A0A] px-5 text-[13.5px] font-medium text-white transition hover:bg-[#262626]">
+                  Join waitlist
+                </a>
+                <a href="#demo-showcase" class="inline-flex h-10 items-center rounded-[7px] border border-[#D4D4D4] bg-white px-5 text-[13.5px] font-medium text-[#0A0A0A] transition hover:border-[#0A0A0A]">
+                  View demo
+                </a>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#25D366]"></span>WhatsApp API</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#E1306C]"></span>Instagram</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#1877F2]"></span>Messenger</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#7C3AED]"></span>Voice AI</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#95BF47]"></span>Shopify</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#0C2451]"></span>Razorpay</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#0F9D58]"></span>Google Sheets</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#4285F4]"></span>Calendar</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#0A0A0A]"></span>Webhooks</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#FF4A00]"></span>Zapier</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#FF7A59]"></span>HubSpot</div>
+              <div class="flex items-center gap-2.5 rounded-[8px] border border-[#E5E5E5] bg-white px-3.5 py-3 text-[13px] font-medium transition hover:border-[#0A0A0A]"><span class="h-2 w-2 rounded-full bg-[#52525B]"></span>REST API</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- USE CASES SECTION (All 5 public/images/use-cases/*.jpg photos cleanly rendered) -->
+      <section id="use-cases" class="bp-band overflow-hidden bg-white">
+        <div class="bp-container py-16 sm:py-20">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="flex flex-wrap items-end justify-between gap-6 px-5 sm:px-8">
+            <div class="max-w-[620px]">
+              <div class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#71717A]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]"></span>
+                <span>Use cases</span>
+              </div>
+              <h2 class="mt-3 font-display text-[clamp(28px,3.5vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0A0A0A]">
+                Whatever you sell, <span class="text-[#52525B]">chat is the shop</span>
+              </h2>
+              <p class="mt-3 text-[16px] leading-[1.6] text-[#52525B]">
+                Built for teams that close deals and book appointments directly over chat.
+              </p>
+            </div>
+            <span class="font-mono text-[11px] text-[#71717A]">Hover any card to pause scroll</span>
+          </div>
+
+          <div class="marquee-group relative mt-10 overflow-hidden">
+            <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent"></div>
+            <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent"></div>
+
+            <div id="use-case-track" class="marquee-track flex w-max gap-4 px-4"></div>
+          </div>
+
+          <!-- Iridescent Service Banner + Interactive 3-Tab Customer Quote Block -->
+          <div class="mt-12 space-y-8 px-5 sm:px-8">
+            <article class="relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#D5DCE4] p-7 text-[#0A0A0A] lg:flex-row lg:items-center">
+              <img
+                src="./public/images/iridescent-orb.webp"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute left-[30%] top-[45%] w-[135%] max-w-none -translate-y-1/2 -rotate-[18deg] select-none"
+              />
+              <div class="relative z-10 max-w-[600px]">
+                <span class="mb-2 inline-block font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#3F3F46]">
+                  Salons &middot; Travel &middot; Automotive &middot; Local teams
+                </span>
+                <h3 class="font-display text-[clamp(22px,2.5vw,27px)] font-semibold leading-[1.2] tracking-[-0.025em]">
+                  Built for every service business that closes on chat
+                </h3>
+                <p class="mt-2 text-[14.5px] leading-[1.6] text-[#3F3F46]">
+                  Confirm salon slots, share travel itineraries, book test drives, or collect Google reviews &mdash; Parsona keeps every follow-up moving automatically.
+                </p>
+              </div>
+              <a
+                href="#waitlist"
+                class="relative z-10 inline-flex h-10 shrink-0 items-center gap-2 rounded-[7px] bg-[#0A0A0A] px-5 text-[13.5px] font-medium text-white transition hover:bg-[#262626]"
+              >
+                <span>Join waitlist</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </article>
+
+            <!-- Interactive 3-Tab Customer Quote -->
+            <div class="overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#FAFAFA]">
+              <div class="grid grid-cols-3 border-b border-[#E5E5E5] bg-white font-mono text-[11px] uppercase">
+                <button type="button" data-quote-tab="clinic" class="quote-tab border-b-2 border-b-[#2563EB] border-r border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3 text-left font-semibold text-[#0A0A0A]">
+                  Clinic Operations
+                </button>
+                <button type="button" data-quote-tab="d2c" class="quote-tab border-r border-[#E5E5E5] px-4 py-3 text-left text-[#71717A] hover:text-[#0A0A0A]">
+                  D2C Support
+                </button>
+                <button type="button" data-quote-tab="realestate" class="quote-tab px-4 py-3 text-left text-[#71717A] hover:text-[#0A0A0A]">
+                  Real Estate
+                </button>
+              </div>
+              <div class="grid items-center gap-8 p-6 sm:p-8 md:grid-cols-[1.45fr_0.55fr]">
+                <div>
+                  <blockquote id="quote-text" class="font-display text-[clamp(20px,2.2vw,25px)] font-medium leading-[1.35] tracking-[-0.02em] text-[#0A0A0A]">
+                    &ldquo;We consolidated WhatsApp, Instagram DMs, and appointment reminders into one timeline &mdash; cutting our manual follow-up time by 75%.&rdquo;
+                  </blockquote>
+                  <div class="mt-5">
+                    <div id="quote-author" class="text-[14px] font-semibold text-[#0A0A0A]">Dr. Arjun Mehta</div>
+                    <div id="quote-role" class="text-[13px] text-[#71717A]">Founder, Krishna Skin &amp; Hair Clinic</div>
+                  </div>
+                </div>
+                <div class="mx-auto aspect-square w-full max-w-[190px] overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-white p-2 shadow-sm">
+                  <img
+                    id="quote-img"
+                    src="./public/images/use-cases/clinics-services.jpg"
+                    alt="Partner highlight"
+                    class="h-full w-full rounded-[6px] object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING (Flush 3-column architectural border grid) -->
+      <section id="pricing" class="bp-band bg-white">
+        <div class="bp-container px-5 py-16 sm:px-8 sm:py-20">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="mx-auto max-w-[640px] text-center">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#71717A]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]"></span>
+              <span>Pricing</span>
+            </div>
+            <h2 class="mt-3 font-display text-[clamp(30px,3.6vw,44px)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0A0A0A]">
+              Transparent pricing
+            </h2>
+            <p class="mx-auto mt-4 max-w-[500px] text-[16px] leading-[1.6] text-[#52525B]">
+              Early-access waitlist pricing in INR &mdash; lock in founding-team rates before public launch.
+            </p>
+
+            <div class="mt-8 inline-flex rounded-[8px] border border-[#E5E5E5] bg-[#FAFAFA] p-1">
+              <button
+                id="btn-monthly"
+                type="button"
+                onclick="setBilling('monthly')"
+                class="h-8 rounded-[5px] bg-[#0A0A0A] px-4 text-[13px] font-medium text-white transition"
+              >
+                Monthly
+              </button>
+              <button
+                id="btn-yearly"
+                type="button"
+                onclick="setBilling('yearly')"
+                class="h-8 rounded-[5px] px-4 text-[13px] font-medium text-[#52525B] transition hover:text-[#0A0A0A]"
+              >
+                Yearly <span class="ml-1 font-mono text-[11px] opacity-80">-20%</span>
+              </button>
+            </div>
+            <p id="billing-caption" class="mt-2.5 font-mono text-[11px] text-[#71717A]">PRICES IN INR</p>
+          </div>
+
+          <div class="mt-10 grid border-l border-t border-[#E5E5E5] lg:grid-cols-3">
+            <!-- Starter -->
+            <div class="flex flex-col justify-between border-b border-r border-[#E5E5E5] bg-white p-8">
+              <div>
+                <h3 class="text-[16px] font-semibold text-[#0A0A0A]">Starter</h3>
+                <div class="mt-4 flex items-baseline gap-1.5">
+                  <span id="price-starter" class="font-display text-[36px] font-bold tabular-nums leading-none tracking-[-0.03em] text-[#0A0A0A]">&#8377;1,499</span>
+                  <span class="font-mono text-[12px] text-[#71717A]">/ month</span>
+                </div>
+                <p class="mt-3 font-mono text-[11.5px] font-medium text-[#0A0A0A]">2,000 contacts &middot; 1 WhatsApp number</p>
+                <p class="mt-1.5 text-[13.5px] leading-[1.55] text-[#52525B]">
+                  For solo founders and small shops starting with WhatsApp automation.
+                </p>
+                <ul class="mt-6 space-y-2.5 border-t border-[#E5E5E5] pt-5 text-[13.5px] text-[#3F3F46]">
+                  <li>&#10003; 1 official WhatsApp Business number</li>
+                  <li>&#10003; Up to 3 team members in shared inbox</li>
+                  <li>&#10003; 2,000 contacts with tags &amp; notes</li>
+                  <li>&#10003; Basic rule-based flow automations</li>
+                  <li>&#10003; Order &amp; delivery template updates</li>
+                  <li>&#10003; Email support &amp; standard onboarding</li>
+                </ul>
+              </div>
+              <a href="#waitlist" class="mt-8 inline-flex h-10 w-full items-center justify-center rounded-[7px] border border-[#D4D4D4] bg-white text-[13.5px] font-medium text-[#0A0A0A] transition hover:border-[#0A0A0A]">
+                Join waitlist &rarr;
+              </a>
+            </div>
+
+            <!-- Growth (Recommended) -->
+            <div class="flex flex-col justify-between border-b border-r border-t-2 border-[#E5E5E5] border-t-[#0A0A0A] bg-[#FAFAFA] p-8">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-[16px] font-semibold text-[#0A0A0A]">Growth</h3>
+                  <span class="rounded bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#166534]">
+                    Recommended
+                  </span>
+                </div>
+                <div class="mt-4 flex items-baseline gap-1.5">
+                  <span id="price-growth" class="font-display text-[36px] font-bold tabular-nums leading-none tracking-[-0.03em] text-[#0A0A0A]">&#8377;4,999</span>
+                  <span class="font-mono text-[12px] text-[#71717A]">/ month</span>
+                </div>
+                <p class="mt-3 font-mono text-[11.5px] font-medium text-[#0A0A0A]">5,000 AI replies &middot; 25,000 contacts</p>
+                <p class="mt-1.5 text-[13.5px] leading-[1.55] text-[#52525B]">
+                  For growing teams handling high volume across WhatsApp, Instagram &amp; Facebook.
+                </p>
+                <ul class="mt-6 space-y-2.5 border-t border-[#E5E5E5] pt-5 text-[13.5px] text-[#3F3F46]">
+                  <li>&#10003; Everything in Starter</li>
+                  <li>&#10003; 3 WhatsApp numbers + Instagram &amp; Facebook</li>
+                  <li>&#10003; Up to 10 team members</li>
+                  <li>&#10003; Full visual flow builder &amp; broadcast campaigns</li>
+                  <li>&#10003; Built-in CRM pipeline &amp; automated stages</li>
+                  <li>&#10003; Priority live chat support</li>
+                </ul>
+              </div>
+              <a href="#waitlist" class="mt-8 inline-flex h-10 w-full items-center justify-center rounded-[7px] bg-[#0A0A0A] text-[13.5px] font-medium text-white transition hover:bg-[#262626]">
+                Join waitlist &rarr;
+              </a>
+            </div>
+
+            <!-- Custom -->
+            <div class="flex flex-col justify-between border-b border-r border-[#E5E5E5] bg-white p-8">
+              <div>
+                <h3 class="text-[16px] font-semibold text-[#0A0A0A]">Custom</h3>
+                <div class="mt-4 flex items-baseline gap-1.5">
+                  <span class="font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-[#0A0A0A]">Contact sales</span>
+                </div>
+                <p class="mt-3 font-mono text-[11.5px] font-medium text-[#0A0A0A]">Unlimited channels &amp; custom AI volume</p>
+                <p class="mt-1.5 text-[13.5px] leading-[1.55] text-[#52525B]">
+                  For agencies, multi-brand businesses, and complex custom workflows.
+                </p>
+                <ul class="mt-6 space-y-2.5 border-t border-[#E5E5E5] pt-5 text-[13.5px] text-[#3F3F46]">
+                  <li>&#10003; Unlimited WhatsApp, Instagram &amp; Facebook</li>
+                  <li>&#10003; Unlimited team members &amp; contacts</li>
+                  <li>&#10003; Full flow builder, webhooks &amp; API access</li>
+                  <li>&#10003; CRM pipeline with custom objects</li>
+                  <li>&#10003; Multi-brand workspace &amp; custom integrations</li>
+                  <li>&#10003; Dedicated account manager &amp; SLA</li>
+                </ul>
+              </div>
+              <a href="#waitlist" class="mt-8 inline-flex h-10 w-full items-center justify-center rounded-[7px] border border-[#D4D4D4] bg-white text-[13.5px] font-medium text-[#0A0A0A] transition hover:border-[#0A0A0A]">
+                Contact sales &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ SECTION -->
+      <section id="faq" class="bp-band bg-white">
+        <div class="bp-container px-5 py-16 sm:px-8 sm:py-20">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="mx-auto max-w-[680px] text-center">
+            <div class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#71717A]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]"></span>
+              <span>Questions</span>
+            </div>
+            <h2 class="mt-3 font-display text-[clamp(28px,3.5vw,42px)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0A0A0A]">
+              Before you join the waitlist.
+            </h2>
+          </div>
+
+          <div class="mx-auto mt-10 max-w-[880px] divide-y divide-[#E5E5E5] rounded-[10px] border border-[#E5E5E5] bg-white px-6 sm:px-8">
+            <div class="faq-item py-5">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 text-left text-[15.5px] font-semibold text-[#0A0A0A]">
+                <span>When does early access open, and how does the waitlist work?</span>
+                <span class="faq-icon grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-lg transition-transform duration-200">+</span>
+              </button>
+              <p class="faq-body pt-3 text-[14.5px] leading-[1.6] text-[#52525B]">
+                We onboard founding teams in weekly batches in the order they sign up. Joining the waitlist gives you priority workspace access, hands-on WhatsApp API setup support, and locked-in early-access pricing.
+              </p>
+            </div>
+            <div class="faq-item py-5">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 text-left text-[15.5px] font-semibold text-[#0A0A0A]">
+                <span>Do I need to pay or add a credit card to join the waitlist?</span>
+                <span class="faq-icon grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-lg transition-transform duration-200">+</span>
+              </button>
+              <p class="faq-body hidden pt-3 text-[14.5px] leading-[1.6] text-[#52525B]">
+                No. Joining the waitlist is completely free with zero commitment. You only pick a plan once your invite is ready and you have tested Parsona with your own team.
+              </p>
+            </div>
+            <div class="faq-item py-5">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 text-left text-[15.5px] font-semibold text-[#0A0A0A]">
+                <span>Will my existing WhatsApp Business number work with the official API?</span>
+                <span class="faq-icon grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-lg transition-transform duration-200">+</span>
+              </button>
+              <p class="faq-body hidden pt-3 text-[14.5px] leading-[1.6] text-[#52525B]">
+                Yes. Parsona connects through the official Meta WhatsApp Business API in about 10 minutes. You can bring an existing business number or set up a new one, with zero risk of unofficial-tool bans.
+              </p>
+            </div>
+            <div class="faq-item py-5">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 text-left text-[15.5px] font-semibold text-[#0A0A0A]">
+                <span>Can I review or edit AI replies before they go out to customers?</span>
+                <span class="faq-icon grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-lg transition-transform duration-200">+</span>
+              </button>
+              <p class="faq-body hidden pt-3 text-[14.5px] leading-[1.6] text-[#52525B]">
+                Yes. You choose per channel and per topic: AI draft suggestions only, automatic replies for FAQs like pricing and delivery, or full autopilot. A human teammate can take over any chat with one click.
+              </p>
+            </div>
+            <div class="faq-item py-5">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 text-left text-[15.5px] font-semibold text-[#0A0A0A]">
+                <span>Are Instagram, Facebook, and the upcoming Voice agent all in one inbox?</span>
+                <span class="faq-icon grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-lg transition-transform duration-200">+</span>
+              </button>
+              <p class="faq-body hidden pt-3 text-[14.5px] leading-[1.6] text-[#52525B]">
+                Yes. WhatsApp, Instagram DMs, story replies, comment-to-DM flows, and Facebook Messenger all land on one shared customer timeline from day one. Waitlist teams also get first access to Voice AI.
+              </p>
+            </div>
+            <div class="faq-item py-5">
+              <button type="button" class="faq-trigger flex w-full items-center justify-between gap-4 text-left text-[15.5px] font-semibold text-[#0A0A0A]">
+                <span>How is my business and customer data protected?</span>
+                <span class="faq-icon grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-lg transition-transform duration-200">+</span>
+              </button>
+              <p class="faq-body hidden pt-3 text-[14.5px] leading-[1.6] text-[#52525B]">
+                All conversations and contact records are encrypted in transit and at rest, powered exclusively by official Meta APIs. Every plan includes role-based team access and audit logs.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL WAITLIST CTA SECTION -->
+      <section id="waitlist" class="bp-band relative overflow-hidden bg-white">
+        <div class="bp-container relative px-5 py-20 sm:px-8 sm:py-24">
+          <span class="bp-corner-l"></span>
+          <span class="bp-corner-r"></span>
+
+          <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <img src="./public/images/waitlist-dots.webp" alt="" class="h-full w-full object-cover opacity-30" />
+          </div>
+
+          <div class="relative z-10 mx-auto grid max-w-[980px] items-center gap-12 lg:grid-cols-[1fr_420px]">
+            <div>
+              <div class="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#71717A]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]"></span>
+                <span>Get started</span>
+              </div>
+              <h2 class="mt-3 font-display text-[clamp(30px,3.6vw,44px)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#0A0A0A]">
+                Start with one number. Grow to every channel.
+              </h2>
+              <p class="mt-4 max-w-[480px] text-[16px] leading-[1.6] text-[#52525B]">
+                Connect WhatsApp in about 10 minutes, then add Instagram, Facebook and soon voice calls when you are ready.
+              </p>
+              <div class="mt-6 flex flex-wrap gap-5 font-mono text-[11.5px] text-[#52525B]">
+                <span><strong class="text-[#10B981]">&#10003;</strong> Early access soon</span>
+                <span><strong class="text-[#10B981]">&#10003;</strong> Priority onboarding</span>
+                <span><strong class="text-[#10B981]">&#10003;</strong> Official WhatsApp API</span>
+              </div>
+            </div>
+
+            <form id="waitlist-form" class="rounded-[12px] border border-[#E5E5E5] bg-white p-6 shadow-[0_12px_32px_-8px_rgba(10,10,10,0.08)] sm:p-7">
+              <h3 class="text-[16px] font-semibold text-[#0A0A0A]">Join the waitlist</h3>
+              <p class="mt-1 text-[13px] text-[#71717A]">Lock in founding-team INR pricing.</p>
+              <div class="mt-5 space-y-3.5">
+                <div>
+                  <label for="wl-name" class="block text-[12px] font-medium text-[#0A0A0A]">Full name</label>
+                  <input id="wl-name" type="text" required placeholder="Dr. Arjun Mehta" class="mt-1 h-10 w-full rounded-[7px] border border-[#E5E5E5] px-3 text-[13.5px] outline-none transition focus:border-[#0A0A0A]" />
+                </div>
+                <div>
+                  <label for="wl-email" class="block text-[12px] font-medium text-[#0A0A0A]">Work email</label>
+                  <input id="wl-email" type="email" required placeholder="arjun@clinic.in" class="mt-1 h-10 w-full rounded-[7px] border border-[#E5E5E5] px-3 text-[13.5px] outline-none transition focus:border-[#0A0A0A]" />
+                </div>
+                <div>
+                  <label for="wl-phone" class="block text-[12px] font-medium text-[#0A0A0A]">WhatsApp number</label>
+                  <input id="wl-phone" type="tel" required placeholder="+91 98123 45678" class="mt-1 h-10 w-full rounded-[7px] border border-[#E5E5E5] px-3 text-[13.5px] outline-none transition focus:border-[#0A0A0A]" />
+                </div>
+              </div>
+              <button type="submit" class="mt-5 inline-flex h-11 w-full items-center justify-center rounded-[7px] bg-[#0A0A0A] text-[13.5px] font-medium text-white transition hover:bg-[#262626]">
+                Join waitlist &rarr;
+              </button>
+              <p id="wl-success" class="mt-3 hidden rounded-[7px] border border-[#10B981]/30 bg-[#ECFDF5] px-3.5 py-2.5 text-[12.5px] text-[#065F46]">
+                Spot reserved! Check your WhatsApp &amp; email for onboarding updates.
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- DARK FOOTER -->
+    <footer class="border-t border-[#262626] bg-[#0A0A0A] pb-10 pt-16 text-white">
+      <div class="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div class="grid gap-10 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+          <div>
+            <a href="#top" class="inline-flex items-center gap-2.5 font-display text-[19px] font-bold tracking-[-0.035em] text-white">
+              <span class="grid h-8 w-8 place-items-center rounded-[8px] bg-[#080808] ring-1 ring-white/20">
+                <svg class="h-5 w-5" viewBox="12 12 76 76" fill="none" aria-hidden="true">
+                  <path d="M62.0004 71V68C62.0004 67.606 61.9228 67.2159 61.7721 66.8518C61.6213 66.488 61.4004 66.1573 61.1218 65.8785C60.8431 65.6 60.5123 65.379 60.1485 65.2283C59.7845 65.0776 59.3943 64.9999 59.0004 64.9999H46.9994C43.0211 64.9999 39.2057 63.4196 36.3926 60.6065C33.5795 57.7935 31.9991 53.9783 31.999 50C31.999 48.0302 32.387 46.0796 33.1409 44.2597C33.8947 42.4398 34.9996 40.7863 36.3925 39.3934C37.7855 38.0005 39.4391 36.8956 41.259 36.1418C43.0789 35.388 45.0295 35 46.9994 35.0001H58.9995C59.3934 35.0002 59.7838 34.9227 60.1478 34.772C60.5119 34.6212 60.8428 34.4003 61.1214 34.1217C61.4002 33.8431 61.6211 33.5123 61.7721 33.1483C61.9228 32.7843 62.0004 32.3941 62.0004 32V29H47.0001C44.2423 29 41.5115 29.5432 38.9636 30.5985C36.4158 31.6539 34.1007 33.2007 32.1507 35.1508C30.2007 37.1008 28.6538 39.4158 27.5985 41.9637C26.5431 44.5115 26 47.2423 26 50C26 55.5694 28.2125 60.9109 32.1508 64.8492C36.089 68.7874 41.4305 71 47.0001 71H62.0004Z" fill="#36FE32" />
+                  <path d="M37.9987 50C37.9987 52.3869 38.9469 54.676 40.6347 56.3637C42.3224 58.0515 44.6116 58.9996 46.9984 58.9996H61.9999C63.5913 58.9996 65.1172 59.6319 66.2424 60.7571C67.3676 61.8822 67.9999 63.4083 67.9999 64.9997V70.9998H74V64.9999C74 61.8174 72.7358 58.7652 70.4854 56.5146C68.2347 54.2643 65.1825 53 61.9999 53H46.9989C46.2032 53 45.4401 52.6839 44.8775 52.1214C44.3149 51.5587 43.9988 50.7957 43.9988 50C43.9988 49.2043 44.3149 48.4413 44.8775 47.8786C45.4401 47.316 46.2032 47 46.9989 47H61.7721C64.9546 47 68.2347 45.7357 70.4854 43.4853C72.7358 41.2349 74 38.1826 74 35.0001V29H67.999V35.0001C67.999 36.5912 67.3669 38.1171 66.242 39.2423C65.117 40.3674 63.5911 40.9997 61.9999 40.9999H46.9989C45.8169 40.9998 44.6466 41.2326 43.5546 41.6849C42.4626 42.1371 41.4704 42.8001 40.6347 43.6358C39.7989 44.4716 39.1359 45.4638 38.6837 46.5557C38.2314 47.6477 37.9986 48.8181 37.9987 50Z" fill="#36FE32" />
+                </svg>
+              </span>
+              <span>Parsona</span>
+            </a>
+            <p class="mt-3.5 max-w-[300px] text-[14px] leading-[1.6] text-[#A1A1AA]">
+              Business conversations on WhatsApp, Instagram, Facebook and soon voice &mdash; with inbox, CRM, campaigns and AI in one place.
+            </p>
+            <div class="mt-5 flex flex-col gap-2 font-mono text-[12px] text-[#E4E4E7]">
+              <a href="mailto:hello@parsona.live" class="hover:text-white">hello@parsona.live</a>
+              <a href="tel:+919111951752" class="hover:text-white">+91 91119 51752</a>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="mb-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#71717A]">Product</h4>
+            <ul class="space-y-2 text-[14px] text-[#D4D4D8]">
+              <li><a href="#platform" class="hover:text-white">Team inbox</a></li>
+              <li><a href="#platform" class="hover:text-white">Broadcasts</a></li>
+              <li><a href="#platform" class="hover:text-white">CRM</a></li>
+              <li><a href="#automation" class="hover:text-white">Flow builder</a></li>
+              <li><a href="#platform" class="hover:text-white">AI agents</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="mb-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#71717A]">Channels</h4>
+            <ul class="space-y-2 text-[14px] text-[#D4D4D8]">
+              <li><a href="#channels" class="hover:text-white">WhatsApp</a></li>
+              <li><a href="#channels" class="hover:text-white">Instagram</a></li>
+              <li><a href="#channels" class="hover:text-white">Facebook</a></li>
+              <li><a href="#channels" class="hover:text-white">Voice (soon)</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="mb-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#71717A]">Legal &amp; Company</h4>
+            <ul class="space-y-2 text-[14px] text-[#D4D4D8]">
+              <li><a href="#top" class="hover:text-white">About</a></li>
+              <li><a href="mailto:hello@parsona.live" class="hover:text-white">Contact</a></li>
+              <li><a href="#faq" class="hover:text-white">Privacy Policy</a></li>
+              <li><a href="#faq" class="hover:text-white">Terms &amp; Conditions</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-12 flex flex-wrap justify-between gap-3 border-t border-[#262626] pt-6 font-mono text-[11.5px] text-[#71717A]">
+          <span>&copy; 2026 Parsona. All rights reserved.</span>
+          <span>WhatsApp, Instagram and Facebook are trademarks of their respective owners.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Mobile menu toggle & auto-close on link click
+      const mobileMenu = document.getElementById('mobile-menu');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-item').forEach((item) => {
+        item.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // Scroll-spy active link in navbar
+      const navSections = ['platform', 'channels', 'automation', 'use-cases', 'pricing', 'faq']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      const navObserver = new IntersectionObserver(
+        (entries) => {
+          const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (!hit) return;
+          document.querySelectorAll('.nav-link').forEach((link) => {
+            const active = link.dataset.navLink === hit.target.id;
+            link.classList.toggle('bg-white', active);
+            link.classList.toggle('shadow-sm', active);
+            link.classList.toggle('text-[#0A0A0A]', active);
+            link.classList.toggle('font-semibold', active);
+          });
+        },
+        { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35] }
+      );
+      navSections.forEach((sec) => navObserver.observe(sec));
+
+      // One-way down-scroll reveal
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll('.reveal-up').forEach((el) => revealObserver.observe(el));
+
+      // Top Showcase toggle (Interactive Console vs Product Walkthrough)
+      function switchShowcaseTab(target) {
+        document.getElementById('showcase-panel-console').classList.toggle('hidden', target !== 'console');
+        document.getElementById('showcase-panel-video').classList.toggle('hidden', target !== 'video');
+        document.querySelectorAll('.showcase-tab').forEach((btn) => {
+          const active = btn.dataset.showcaseTab === target;
+          btn.classList.toggle('bg-[#0A0A0A]', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-[#52525B]', !active);
+        });
+      }
+      document.querySelectorAll('.showcase-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchShowcaseTab(btn.dataset.showcaseTab));
+      });
+
+      // Interactive Clinic Patients in Showcase Console
+      const PATIENTS = {
+        pooja: {
+          name: 'Pooja Khanna',
+          sub: 'WhatsApp · Skin consultation',
+          badge: 'Appointment Confirmed',
+          type: 'Skin Consultation',
+          slot: '27 Nov, 4:00 PM · Dr. Arjun Mehta',
+          stage: 'Appointment Booked',
+          messages: [
+            { from: 'user', text: 'Namaste, mujhe skin consultation ke liye appointment book karna hai.' },
+            { from: 'ai', text: 'Namaste Pooja ji! Available slots: 27 Nov – 4:00 PM · 28 Nov – 11:30 AM.' },
+            { from: 'user', text: '27 November, 4 PM theek hai.' },
+            { from: 'confirm', text: 'Appointment Confirmed · Krishna Skin & Hair Clinic · 27 Nov 2026, 4:00 PM' },
+          ],
+        },
+        amit: {
+          name: 'Amit Raj',
+          sub: 'Instagram DM · Treatment Pricing',
+          badge: 'AI Qualified',
+          type: 'Chemical Peel Session',
+          slot: '28 Nov, 11:30 AM · Dr. Arjun Mehta',
+          stage: 'Slot Offered',
+          messages: [
+            { from: 'user', text: 'Hi, chemical peel treatment cost kitna hoga?' },
+            { from: 'ai', text: 'Hi Amit! Glycolic & salicylic peels start at ₹2,800 per session. Would you like a skin assessment slot?' },
+            { from: 'user', text: 'Yes, 28 Nov morning works.' },
+          ],
+        },
+        rakesh: {
+          name: 'Rakesh Singh',
+          sub: 'Messenger · Clinic Inquiry',
+          badge: 'Auto-replied',
+          type: 'General Consultation',
+          slot: 'Pending slot selection · Noida, UP',
+          stage: 'New Lead',
+          messages: [
+            { from: 'user', text: 'Clinic address and timings please?' },
+            { from: 'ai', text: 'Krishna Skin & Hair Clinic, Sector 18 Noida. Open Mon–Sat, 10 AM – 7 PM. Shall I share the map pin?' },
+          ],
+        },
+        suman: {
+          name: 'Suman Patel',
+          sub: 'WhatsApp · Hair Care',
+          badge: 'Needs Doctor Slot',
+          type: 'Hair Fall & PRP Consultation',
+          slot: '30 Nov, 12:00 PM · Dr. Arjun Mehta',
+          stage: 'Follow-up Active',
+          messages: [
+            { from: 'user', text: 'Hair fall treatment available hai kya?' },
+            { from: 'ai', text: 'Haan ji Suman! PRP & dermatologist hair evaluation dono available hain. 30 Nov 12 PM slot reserve karein?' },
+          ],
+        },
+      };
+
+      function selectPatient(id) {
+        const p = PATIENTS[id];
+        if (!p) return;
+        document.getElementById('demo-thread-name').textContent = p.name;
+        document.getElementById('demo-thread-sub').textContent = p.sub;
+        document.getElementById('demo-thread-badge').textContent = p.badge;
+        document.getElementById('crm-patient').textContent = p.name;
+        document.getElementById('crm-type').textContent = p.type;
+        document.getElementById('crm-slot').textContent = p.slot;
+        document.getElementById('crm-stage').textContent = p.stage;
+
+        const container = document.getElementById('demo-thread-messages');
+        container.innerHTML = p.messages
+          .map((m) => {
+            if (m.from === 'user') {
+              return `<div class="max-w-[78%] rounded-xl rounded-tl-none border border-[#E5E5E5] bg-white px-3.5 py-2.5 text-[#0A0A0A]">${m.text}</div>`;
+            }
+            if (m.from === 'confirm') {
+              return `<div class="ml-auto max-w-[82%] rounded-xl rounded-tr-none border border-[#10B981]/30 bg-[#ECFDF5] px-3.5 py-2.5 text-[#065F46]"><strong>${m.text}</strong></div>`;
+            }
+            return `<div class="ml-auto max-w-[82%] rounded-xl rounded-tr-none bg-[#0A0A0A] px-3.5 py-2.5 text-white">${m.text}</div>`;
+          })
+          .join('');
+
+        document.querySelectorAll('.patient-btn').forEach((btn) => {
+          const active = btn.dataset.patient === id;
+          btn.classList.toggle('border-[#0A0A0A]', active);
+          btn.classList.toggle('bg-[#FAFAFA]', active);
+          btn.classList.toggle('border-[#E5E5E5]', !active);
+          btn.classList.toggle('bg-white', !active);
+        });
+      }
+      document.querySelectorAll('.patient-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectPatient(btn.dataset.patient));
+      });
+      selectPatient('pooja');
+
+      // Hero Auto-Cycling Channel Tile (1s rotation: WhatsApp, Instagram, Messenger, Phone)
+      const HERO_TILES = [
+        {
+          label: 'WhatsApp',
+          bg: '#25D366',
+          border: '#1EBE5D',
+          svg: '<svg class="h-[0.55em] w-[0.55em]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.03 2a9.95 9.95 0 0 0-8.46 15.22L2 22l4.93-1.54A9.96 9.96 0 1 0 12.03 2Zm5.8 14.12c-.25.7-1.44 1.34-1.99 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.22-1.62-1.22-3.09s.77-2.19 1.04-2.49c.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.83 2.07.98.3.15.5.23.58.35.07.13.07.73-.18 1.43Z"/></svg>',
+        },
+        {
+          label: 'Instagram',
+          bg: 'linear-gradient(135deg, #F58529 0%, #DD2A7B 52%, #8134AF 100%)',
+          border: 'rgba(221,42,123,0.45)',
+          svg: '<svg class="h-[0.52em] w-[0.52em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+        },
+        {
+          label: 'Messenger',
+          bg: '#1877F2',
+          border: '#1565D8',
+          svg: '<svg class="h-[0.54em] w-[0.54em]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.9 1.44 5.49 3.7 7.18V22l3.4-1.87c.91.25 1.88.39 2.9.39 5.52 0 10-4.14 10-9.27S17.52 2 12 2Zm1 12.46-2.55-2.72-4.98 2.72 5.48-5.82 2.61 2.72 4.92-2.72-5.48 5.82Z"/></svg>',
+        },
+        {
+          label: 'Phone',
+          bg: '#7C3AED',
+          border: '#6D28D9',
+          svg: '<svg class="h-[0.5em] w-[0.5em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>',
+        },
+      ];
+      let tileIdx = 0;
+      const tileBtn = document.getElementById('hero-channel-tile');
+      const tileIcon = document.getElementById('hero-tile-icon');
+      const tileTooltip = document.getElementById('hero-tile-tooltip');
+      function cycleHeroTile() {
+        if (!tileBtn || !tileIcon || !tileTooltip) return;
+        tileIdx = (tileIdx + 1) % HERO_TILES.length;
+        const item = HERO_TILES[tileIdx];
+        tileBtn.style.background = item.bg;
+        tileBtn.style.borderColor = item.border;
+        tileBtn.setAttribute('aria-label', `${item.label} — click to switch`);
+        tileIcon.innerHTML = item.svg;
+        tileIcon.classList.remove('tile-pop');
+        void tileIcon.offsetWidth;
+        tileIcon.classList.add('tile-pop');
+        tileTooltip.textContent = item.label;
+      }
+      if (tileBtn) tileBtn.addEventListener('click', cycleHeroTile);
+      setInterval(cycleHeroTile, 2500);
+
+      // Smooth 5s Progress Carousel using corosol1..5.webp
+      const SLIDES = [
+        { img: './public/images/landing/corosol1.webp', tint: '#ECFDF5', alt: 'Parsona shared team inbox preview' },
+        { img: './public/images/landing/corosol2.webp', tint: '#EFF6FF', alt: 'Parsona broadcast campaigns preview' },
+        { img: './public/images/landing/corosol3.webp', tint: '#F4F4F5', alt: 'Parsona built-in CRM preview' },
+        { img: './public/images/landing/corosol4.webp', tint: '#FFFBEB', alt: 'Parsona visual flow builder preview' },
+        { img: './public/images/landing/corosol5.webp', tint: '#F5F3FF', alt: 'Parsona AI agents preview' },
+      ];
+      const SLIDE_MS = 5000;
+      let currentSlide = 0;
+      let slideTimer = null;
+
+      function showSlide(idx) {
+        currentSlide = idx;
+        const imgEl = document.getElementById('carousel-img');
+        imgEl.style.opacity = '0.25';
+        setTimeout(() => {
+          imgEl.src = SLIDES[idx].img;
+          imgEl.alt = SLIDES[idx].alt;
+          imgEl.style.opacity = '1';
+        }, 120);
+        document.getElementById('carousel-viewport').style.backgroundColor = SLIDES[idx].tint;
+
+        document.querySelectorAll('.carousel-tab').forEach((tab, i) => {
+          const active = i === idx;
+          tab.classList.toggle('bg-white', active);
+          tab.classList.toggle('bg-[#FAFAFA]', !active);
+
+          const bar = tab.querySelector('.carousel-bar');
+          bar.style.transition = 'none';
+          bar.style.width = '0%';
+          if (active) {
+            void bar.offsetWidth;
+            bar.style.transition = `width ${SLIDE_MS}ms linear`;
+            bar.style.width = '100%';
+          }
+
+          const label = tab.querySelector('.carousel-label');
+          label.classList.toggle('font-semibold', active);
+          label.classList.toggle('text-[#0A0A0A]', active);
+          label.classList.toggle('font-medium', !active);
+          label.classList.toggle('text-[#71717A]', !active);
+        });
+
+        clearTimeout(slideTimer);
+        slideTimer = setTimeout(() => showSlide((currentSlide + 1) % SLIDES.length), SLIDE_MS);
+      }
+      document.querySelectorAll('.carousel-tab').forEach((tab) => {
+        tab.addEventListener('click', () => showSlide(Number(tab.dataset.slide)));
+      });
+      showSlide(0);
+
+      // Channel Filter on Unified Timeline
+      let activeChannel = 'all';
+      function resetTimeline() {
+        activeChannel = 'all';
+        applyTimelineFilter();
+      }
+      function applyTimelineFilter() {
+        document.querySelectorAll('.ch-btn').forEach((btn) => {
+          const active = btn.dataset.channel === activeChannel;
+          btn.classList.toggle('border-[#0A0A0A]', active);
+          btn.classList.toggle('bg-[#FAFAFA]', active);
+        });
+        document.querySelectorAll('.tl-item').forEach((item) => {
+          const match = activeChannel === 'all' || item.dataset.tlChannel === activeChannel;
+          item.style.opacity = match ? '1' : '0.25';
+        });
+      }
+      document.querySelectorAll('.ch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeChannel = activeChannel === btn.dataset.channel ? 'all' : btn.dataset.channel;
+          applyTimelineFilter();
+        });
+      });
+
+      // Voice AI teaser play/pause
+      const voiceCard = document.getElementById('voice-teaser-card');
+      const voiceBtn = document.getElementById('voice-toggle-btn');
+      voiceBtn.addEventListener('click', () => {
+        const paused = voiceCard.classList.toggle('voice-paused');
+        voiceBtn.textContent = paused ? 'PLAY' : 'PAUSE';
+      });
+
+      // Populate all 5 Use Cases dynamically into seamless infinite marquee
+      const USE_CASES = [
+        {
+          img: './public/images/use-cases/d2c-retail.jpg',
+          badge: 'Commerce',
+          badgeBg: '#ECFDF5',
+          badgeText: '#166534',
+          title: 'D2C & retail',
+          desc: 'WhatsApp catalogues, cart recovery, COD verification and live shipping updates.',
+          chips: ['Cart recovery', 'COD verify'],
+        },
+        {
+          img: './public/images/use-cases/real-estate.jpg',
+          badge: 'Property',
+          badgeBg: '#F5F3FF',
+          badgeText: '#5B21B6',
+          title: 'Real estate',
+          desc: 'Qualify Meta ad leads by budget & BHK, drop brochures and book site visits.',
+          chips: ['Site visits', 'Lead scoring'],
+        },
+        {
+          img: './public/images/use-cases/clinics-services.jpg',
+          badge: 'Healthcare',
+          badgeBg: '#EFF6FF',
+          badgeText: '#1E40AF',
+          title: 'Clinics & services',
+          desc: 'Bookings, reschedules and appointment reminders on autopilot with 1-tap handoff.',
+          chips: ['Appointments', 'Reminders'],
+        },
+        {
+          img: './public/images/use-cases/agencies.jpg',
+          badge: 'Partners',
+          badgeBg: '#FFFBEB',
+          badgeText: '#92400E',
+          title: 'Agencies',
+          desc: 'Manage multiple client brands from one login with separate numbers and roles.',
+          chips: ['Multi-brand', 'Roles'],
+        },
+        {
+          img: './public/images/use-cases/coaching-education.jpg',
+          badge: 'EdTech',
+          badgeBg: '#FFF1F2',
+          badgeText: '#9F1239',
+          title: 'Coaching & courses',
+          desc: 'Answer course FAQs instantly, book counselling calls and send batch reminders.',
+          chips: ['Admissions', 'Fee alerts'],
+        },
+      ];
+      document.getElementById('use-case-track').innerHTML = [...USE_CASES, ...USE_CASES]
+        .map(
+          (c) => `
+          <article class="flex w-[290px] shrink-0 flex-col rounded-[10px] border border-[#E5E5E5] bg-white p-3.5 transition hover:border-[#0A0A0A]">
+            <img src="${c.img}" alt="${c.title}" class="mb-3 aspect-[16/10] w-full rounded-[6px] object-cover" />
+            <span class="w-fit rounded-[4px] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em]" style="background:${c.badgeBg};color:${c.badgeText};">${c.badge}</span>
+            <h3 class="mt-1.5 text-[16px] font-semibold text-[#0A0A0A]">${c.title}</h3>
+            <p class="mt-1 flex-1 text-[13px] leading-[1.5] text-[#52525B]">${c.desc}</p>
+            <div class="mt-3 flex gap-1.5 border-t border-[#F4F4F5] pt-2.5 font-mono text-[10.5px] text-[#3F3F46]">
+              ${c.chips.map((ch) => `<span class="rounded border border-[#E5E5E5] bg-[#FAFAFA] px-2 py-0.5">${ch}</span>`).join('')}
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      // Customer Quote Switcher
+      const QUOTES = {
+        clinic: {
+          text: '“We consolidated WhatsApp, Instagram DMs, and appointment reminders into one timeline — cutting our manual follow-up time by 75%.”',
+          author: 'Dr. Arjun Mehta',
+          role: 'Founder, Krishna Skin & Hair Clinic',
+          img: './public/images/use-cases/clinics-services.jpg',
+        },
+        d2c: {
+          text: '“Abandoned cart recovery and COD confirmations on WhatsApp boosted our prepaid conversions within the first two weeks.”',
+          author: 'Rhea Kapoor',
+          role: 'Head of Growth, Loom & Thread D2C',
+          img: './public/images/use-cases/d2c-retail.jpg',
+        },
+        realestate: {
+          text: '“Every Meta lead gets an instant brochure and budget qualification on WhatsApp before our sales advisors even pick up the phone.”',
+          author: 'Vikram Deshmukh',
+          role: 'VP Sales, Horizon Realty Group',
+          img: './public/images/use-cases/real-estate.jpg',
+        },
+      };
+      document.querySelectorAll('.quote-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const q = QUOTES[tab.dataset.quoteTab];
+          document.getElementById('quote-text').textContent = q.text;
+          document.getElementById('quote-author').textContent = q.author;
+          document.getElementById('quote-role').textContent = q.role;
+          document.getElementById('quote-img').src = q.img;
+          document.querySelectorAll('.quote-tab').forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('border-b-2', active);
+            t.classList.toggle('border-b-[#2563EB]', active);
+            t.classList.toggle('bg-[#FAFAFA]', active);
+            t.classList.toggle('font-semibold', active);
+            t.classList.toggle('text-[#0A0A0A]', active);
+            t.classList.toggle('text-[#71717A]', !active);
+          });
+        });
+      });
+
+      // Monthly / Yearly Pricing Toggle
+      function setBilling(mode) {
+        const yearly = mode === 'yearly';
+        document.getElementById('price-starter').innerHTML = yearly ? '&#8377;1,199' : '&#8377;1,499';
+        document.getElementById('price-growth').innerHTML = yearly ? '&#8377;3,999' : '&#8377;4,999';
+        document.getElementById('billing-caption').textContent = yearly ? 'PRICES IN INR · BILLED ANNUALLY' : 'PRICES IN INR';
+        const m = document.getElementById('btn-monthly');
+        const y = document.getElementById('btn-yearly');
+        m.classList.toggle('bg-[#0A0A0A]', !yearly);
+        m.classList.toggle('text-white', !yearly);
+        m.classList.toggle('text-[#52525B]', yearly);
+        y.classList.toggle('bg-[#0A0A0A]', yearly);
+        y.classList.toggle('text-white', yearly);
+        y.classList.toggle('text-[#52525B]', !yearly);
+      }
+
+      // FAQ Accordion
+      const faqItems = document.querySelectorAll('.faq-item');
+      faqItems.forEach((item, idx) => {
+        const trigger = item.querySelector('.faq-trigger');
+        const body = item.querySelector('.faq-body');
+        const icon = item.querySelector('.faq-icon');
+        if (idx === 0) icon.classList.add('rotate-45');
+        trigger.addEventListener('click', () => {
+          const open = !body.classList.contains('hidden');
+          faqItems.forEach((other) => {
+            other.querySelector('.faq-body').classList.add('hidden');
+            other.querySelector('.faq-icon').classList.remove('rotate-45');
+          });
+          if (!open) {
+            body.classList.remove('hidden');
+            icon.classList.add('rotate-45');
+          }
+        });
+      });
+
+      // Waitlist Form Demo
+      document.getElementById('waitlist-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('wl-success').classList.remove('hidden');
+      });
+    </script>
+  </body>
+</html>

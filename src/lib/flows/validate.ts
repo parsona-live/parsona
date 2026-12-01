@@ -362,7 +362,7 @@ function validateNode(
       };
       if (
         !cfg.media_type ||
-        !["image", "video", "document"].includes(cfg.media_type)
+        !["image", "video", "document", "audio"].includes(cfg.media_type)
       ) {
         issues.push({
           severity: "error",
@@ -407,6 +407,131 @@ function validateNode(
           node_key: node.node_key,
           field: "next_node_key",
           message: t("sendMediaMissingNext", { key: cfg.next_node_key }),
+        });
+      }
+      break;
+    }
+
+    case "send_location": {
+      const cfg = node.config as {
+        latitude?: number | string;
+        longitude?: number | string;
+        name?: string;
+        address?: string;
+        next_node_key?: string;
+      };
+      if (cfg.latitude === undefined || cfg.latitude === null || `${cfg.latitude}`.trim() === "") {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "latitude",
+          message: t("sendLocationNeedsLatitude"),
+        });
+      }
+      if (cfg.longitude === undefined || cfg.longitude === null || `${cfg.longitude}`.trim() === "") {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "longitude",
+          message: t("sendLocationNeedsLongitude"),
+        });
+      }
+      if (!cfg.next_node_key) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: t("sendLocationNeedsNext"),
+        });
+      } else if (!knownKeys.has(cfg.next_node_key)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: t("sendLocationMissingNext", { key: cfg.next_node_key }),
+        });
+      }
+      break;
+    }
+
+    case "send_contact": {
+      const cfg = node.config as {
+        formatted_name?: string;
+        phone?: string;
+        next_node_key?: string;
+      };
+      if (!cfg.formatted_name?.trim()) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "formatted_name",
+          message: t("sendContactNeedsName"),
+        });
+      }
+      if (!cfg.next_node_key) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: t("sendContactNeedsNext"),
+        });
+      } else if (!knownKeys.has(cfg.next_node_key)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: t("sendContactMissingNext", { key: cfg.next_node_key }),
+        });
+      }
+      break;
+    }
+
+    case "request_address": {
+      const cfg = node.config as {
+        text?: string;
+        country?: string;
+        next_node_key?: string;
+      };
+      if (!cfg.text?.trim()) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "text",
+          message: t("requestAddressNeedsText"),
+        });
+      }
+      if (!cfg.country?.trim()) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "country",
+          message: t("requestAddressNeedsCountry"),
+        });
+      }
+      if (!cfg.next_node_key) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: t("requestAddressNeedsNext"),
+        });
+      } else if (!knownKeys.has(cfg.next_node_key)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: t("requestAddressMissingNext", { key: cfg.next_node_key }),
         });
       }
       break;
@@ -652,6 +777,180 @@ function validateNode(
       break;
     }
 
+    case "send_carousel": {
+      const cfg = node.config as {
+        text?: string;
+        cards?: Array<{
+          header_image_url?: string;
+          body_text?: string;
+          buttons?: Array<{
+            reply_id?: string;
+            title?: string;
+            next_node_key?: string;
+          }>;
+        }>;
+      };
+      if (!cfg.text?.trim()) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "text",
+          message: t("sendCarouselNeedsText"),
+        });
+      }
+      const cards = cfg.cards ?? [];
+      if (cards.length < INTERACTIVE_LIMITS.minCarouselCards) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "cards",
+          message: t("sendCarouselNeedsCards"),
+        });
+      } else if (cards.length > INTERACTIVE_LIMITS.maxCarouselCards) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "cards",
+          message: t("tooManyCarouselCards", { max: INTERACTIVE_LIMITS.maxCarouselCards }),
+        });
+      }
+      const seenButtonIds = new Set<string>();
+      const firstCardButtonCount = cards[0]?.buttons?.length ?? 0;
+      let hasButtonCountMismatch = false;
+
+      cards.forEach((card, ci) => {
+        const cardNum = ci + 1;
+        const field = `cards.${ci}`;
+        if (!card.header_image_url?.trim()) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: `${field}.header_image_url`,
+            message: t("carouselCardNeedsImage", { n: cardNum }),
+          });
+        }
+        if (
+          card.body_text &&
+          card.body_text.length > INTERACTIVE_LIMITS.carouselCardBodyMaxLength
+        ) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: `${field}.body_text`,
+            message: t("carouselCardBodyTooLong", {
+              n: cardNum,
+              max: INTERACTIVE_LIMITS.carouselCardBodyMaxLength,
+            }),
+          });
+        }
+        const buttons = card.buttons ?? [];
+        if (buttons.length < 1) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: `${field}.buttons`,
+            message: t("carouselCardNeedsButton", { n: cardNum }),
+          });
+        } else if (buttons.length > INTERACTIVE_LIMITS.maxCarouselCardButtons) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: `${field}.buttons`,
+            message: t("carouselCardTooManyButtons", {
+              n: cardNum,
+              max: INTERACTIVE_LIMITS.maxCarouselCardButtons,
+            }),
+          });
+        }
+        if (buttons.length !== firstCardButtonCount) {
+          hasButtonCountMismatch = true;
+        }
+        buttons.forEach((b, bi) => {
+          const btnNum = bi + 1;
+          const btnField = `${field}.buttons.${bi}`;
+          if (!b.reply_id?.trim()) {
+            issues.push({
+              severity: "error",
+              scope: "node",
+              node_key: node.node_key,
+              field: `${btnField}.reply_id`,
+              message: t("carouselButtonNeedsReplyId", { card: cardNum, btn: btnNum }),
+            });
+          } else if (seenButtonIds.has(b.reply_id)) {
+            issues.push({
+              severity: "error",
+              scope: "node",
+              node_key: node.node_key,
+              field: `${btnField}.reply_id`,
+              message: t("carouselDuplicateButtonReplyId", { id: b.reply_id }),
+            });
+          } else {
+            seenButtonIds.add(b.reply_id);
+          }
+          if (!b.title?.trim()) {
+            issues.push({
+              severity: "error",
+              scope: "node",
+              node_key: node.node_key,
+              field: `${btnField}.title`,
+              message: t("carouselButtonNeedsTitle", { card: cardNum, btn: btnNum }),
+            });
+          } else if (b.title.length > INTERACTIVE_LIMITS.carouselButtonTitleMaxLength) {
+            issues.push({
+              severity: "error",
+              scope: "node",
+              node_key: node.node_key,
+              field: `${btnField}.title`,
+              message: t("carouselButtonTitleTooLong", {
+                card: cardNum,
+                btn: btnNum,
+                max: INTERACTIVE_LIMITS.carouselButtonTitleMaxLength,
+              }),
+            });
+          }
+          if (!b.next_node_key) {
+            issues.push({
+              severity: "error",
+              scope: "node",
+              node_key: node.node_key,
+              field: `${btnField}.next_node_key`,
+              message: t("carouselButtonNeedsNext", { card: cardNum, btn: btnNum }),
+            });
+          } else if (!knownKeys.has(b.next_node_key)) {
+            issues.push({
+              severity: "error",
+              scope: "node",
+              node_key: node.node_key,
+              field: `${btnField}.next_node_key`,
+              message: t("carouselButtonMissingNext", {
+                card: cardNum,
+                btn: btnNum,
+                key: b.next_node_key,
+              }),
+            });
+          }
+        });
+      });
+
+      if (hasButtonCountMismatch && cards.length >= 2) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "cards",
+          message: t("carouselCardsButtonCountMismatch"),
+        });
+      }
+      break;
+    }
+
     case "collect_input": {
       const cfg = node.config as {
         prompt_text?: string;
@@ -824,10 +1123,125 @@ function validateNode(
     }
 
     case "handoff":
+    case "agent_handover":
+    case "close_conversation":
     case "end":
       // Terminal nodes have no outgoing edges; nothing to validate
-      // beyond their existence.
+      // beyond their existence. Never flag missing next_node_key.
       break;
+
+    case "trigger": {
+      const cfg = node.config as { starting_step?: string; next_node_key?: string };
+      if (!cfg.starting_step) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "starting_step",
+          message: "Please choose a starting step for the trigger.",
+        });
+      }
+      if (cfg.next_node_key && !knownKeys.has(cfg.next_node_key)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: `Connects to missing node "${cfg.next_node_key}"`,
+        });
+      }
+      break;
+    }
+
+    case "send_email": {
+      const cfg = node.config as { subject?: string; body?: string; next_node_key?: string };
+      if (!cfg.subject?.trim()) {
+        issues.push({
+          severity: "warning",
+          scope: "node",
+          node_key: node.node_key,
+          field: "subject",
+          message: "Email subject is empty.",
+        });
+      }
+      if (cfg.next_node_key && !knownKeys.has(cfg.next_node_key)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: `Connects to missing node "${cfg.next_node_key}"`,
+        });
+      }
+      break;
+    }
+
+    case "webhook":
+    case "http_fetch": {
+      const cfg = node.config as { url?: string; next_node_key?: string };
+      if (!cfg.url?.trim()) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "url",
+          message: "Webhook URL is required.",
+        });
+      }
+      if (cfg.next_node_key && !knownKeys.has(cfg.next_node_key)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: `Connects to missing node "${cfg.next_node_key}"`,
+        });
+      }
+      break;
+    }
+
+    case "add_to_group":
+    case "remove_from_group":
+    case "update_contact":
+    case "assign_label":
+    case "delay":
+    case "book_appointment":
+    case "ai_response":
+    case "whatsapp_payment":
+    case "catalog":
+    case "input_flow":
+    case "whatsapp_form":
+    case "create_deal": {
+      const cfg = node.config as { next_node_key?: string; success_next?: string; failure_next?: string };
+      if (cfg.next_node_key && !knownKeys.has(cfg.next_node_key)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "next_node_key",
+          message: `Connects to missing node "${cfg.next_node_key}"`,
+        });
+      }
+      if (cfg.success_next && !knownKeys.has(cfg.success_next)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "success_next",
+          message: `Connects to missing node "${cfg.success_next}"`,
+        });
+      }
+      if (cfg.failure_next && !knownKeys.has(cfg.failure_next)) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "failure_next",
+          message: `Connects to missing node "${cfg.failure_next}"`,
+        });
+      }
+      break;
+    }
 
     default:
       issues.push({
@@ -869,13 +1283,43 @@ export function reachableFromEntry(
 
 function outgoingEdges(node: NodeInput): string[] {
   switch (node.node_type) {
+    case "trigger":
     case "start":
     case "send_message":
     case "send_media":
+    case "send_location":
+    case "send_contact":
+    case "request_address":
     case "collect_input":
-    case "set_tag": {
+    case "input_flow":
+    case "set_tag":
+    case "add_to_group":
+    case "remove_from_group":
+    case "update_contact":
+    case "assign_label":
+    case "send_email":
+    case "delay":
+    case "webhook":
+    case "http_fetch":
+    case "book_appointment":
+    case "ai_response":
+    case "catalog":
+    case "whatsapp_form":
+    case "create_deal": {
       const cfg = node.config as { next_node_key?: string };
       return cfg.next_node_key ? [cfg.next_node_key] : [];
+    }
+    case "whatsapp_payment": {
+      const cfg = node.config as {
+        success_next?: string;
+        failure_next?: string;
+        next_node_key?: string;
+      };
+      const out: string[] = [];
+      if (cfg.success_next) out.push(cfg.success_next);
+      if (cfg.failure_next) out.push(cfg.failure_next);
+      if (cfg.next_node_key) out.push(cfg.next_node_key);
+      return out;
     }
     case "condition": {
       const cfg = node.config as {
@@ -903,6 +1347,18 @@ function outgoingEdges(node: NodeInput): string[] {
       for (const s of cfg.sections ?? []) {
         for (const r of s.rows ?? []) {
           if (r.next_node_key) out.push(r.next_node_key);
+        }
+      }
+      return out;
+    }
+    case "send_carousel": {
+      const cfg = node.config as {
+        cards?: Array<{ buttons?: Array<{ next_node_key?: string }> }>;
+      };
+      const out: string[] = [];
+      for (const c of cfg.cards ?? []) {
+        for (const b of c.buttons ?? []) {
+          if (b.next_node_key) out.push(b.next_node_key);
         }
       }
       return out;

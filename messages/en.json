@@ -27,6 +27,7 @@
     "broadcasts": "Broadcasts",
     "automations": "Automations",
     "flows": "Flows",
+    "businessProfile": "Business Profile",
     "aiAgents": "AI Agents",
     "settings": "Settings",
     "beta": "Beta",
@@ -457,7 +458,8 @@
       "downloadFailed": "Couldn't download the attachment",
       "viewImage": "View image",
       "expandVideo": "Expand video",
-      "imageAlt": "Shared image"
+      "imageAlt": "Shared image",
+      "contactShared": "Contact shared"
     },
     "mediaViewer": {
       "counter": "{index} of {total}",
@@ -1497,7 +1499,33 @@
         "uploadFailed": "Upload failed.",
         "fileTooLarge": "File is {size} MB — limit is 16 MB.",
         "defaultOptionTitle": "Option",
-        "optionN": "Option {n}"
+        "optionN": "Option {n}",
+        "carouselCardsHelp": "Carousel cards (2–10) — swipeable cards with images and buttons",
+        "cardN": "Card {n}",
+        "addCard": "Add card",
+        "removeCard": "Remove card",
+        "cardImageLabel": "Card header image (required)",
+        "cardImageUrlPlaceholder": "https://example.com/image.jpg or upload below",
+        "cardBodyLabel": "Card description (≤160 chars)",
+        "cardBodyPlaceholder": "Describe this item or offer…",
+        "cardButtonsHelp": "Card buttons — each routes to a flow step",
+        "cardButtonsMatchHint": "WhatsApp requires all cards to have the same number of buttons.",
+        "cardButtonTitlePlaceholder": "Button label (≤25 chars)",
+        "uploadCardImage": "Upload image",
+        "audioLabel": "Audio (MP3, OGG, AAC, AMR)",
+        "voiceMemoLabel": "Send as voice memo (playable audio waveform)",
+        "latitudeLabel": "Latitude (required)",
+        "longitudeLabel": "Longitude (required)",
+        "locationNameLabel": "Location name (optional)",
+        "locationAddressLabel": "Address (optional)",
+        "contactFullNameLabel": "Full name (required)",
+        "contactPhoneLabel": "Phone number",
+        "contactPhoneTypeLabel": "Phone type",
+        "contactEmailLabel": "Email",
+        "contactCompanyLabel": "Company / Organization",
+        "addressRequestPromptLabel": "Message text (required)",
+        "addressCountryLabel": "Country (2-letter ISO code)",
+        "addressHeaderLabel": "Header text (optional)"
       },
       "categories": {
         "messaging": "Messaging",
@@ -1525,6 +1553,10 @@
           "label": "Send media",
           "blurb": "Sends an image, video, or document"
         },
+        "send_carousel": {
+          "label": "Send carousel",
+          "blurb": "Sends scrollable cards with buttons"
+        },
         "collect_input": {
           "label": "Collect input",
           "blurb": "Asks a question, saves the reply"
@@ -1544,6 +1576,18 @@
         "end": {
           "label": "End",
           "blurb": "Ends the flow"
+        },
+        "send_location": {
+          "label": "Send location",
+          "blurb": "Sends coordinates with name and address"
+        },
+        "send_contact": {
+          "label": "Send contact",
+          "blurb": "Sends contact card with name and phone"
+        },
+        "request_address": {
+          "label": "Request address",
+          "blurb": "Requests customer delivery address"
         }
       }
     },
@@ -1959,6 +2003,7 @@
     },
     "sections": {
       "overview": "Overview",
+      "billing": "Plans & Billing",
       "profile": "Your profile",
       "security": "Login & security",
       "appearance": "Appearance",
@@ -2357,14 +2402,20 @@
       "empty": "No AI usage in the last {days} days yet.",
       "emptyHint": "This fills in as the assistant drafts and auto-replies.",
       "totalTokens": "Total tokens",
+      "actualCost": "API Cost (Real)",
+      "noCostReported": "Awaiting API cost data",
+      "avgCostPerCall": "Avg / Call",
       "llmCalls": "LLM calls",
       "autoReply": "Auto-reply",
       "drafts": "Drafts",
+      "flowTranslation": "Flow Translation",
       "tokens": "Tokens",
       "tokensPerDay": "Tokens per day",
       "byModel": "By model",
       "modelCalls": "{tokens} tok · {count, plural, =1 {# call} other {# calls}}",
-      "partialWindow": "Showing a partial window — usage is high enough that only the most recent records are summarized here."
+      "partialWindow": "Showing a partial window — usage is high enough that only the most recent records are summarized here.",
+      "requestLogs": "LLM Request Logs",
+      "requestLogsHint": "Recent LLM calls with actual OpenRouter/provider costs, token counts, and models."
     }
   },
   "Interactive": {
@@ -2625,6 +2676,21 @@
       "rowDescriptionTooLong": "Row {n} description exceeds {max} chars.",
       "rowNeedsNext": "Row {n} needs a next node.",
       "rowMissingNext": "Row {n} points to non-existent node \"{key}\".",
+      "sendCarouselNeedsText": "Send-carousel node needs a message body.",
+      "sendCarouselNeedsCards": "Send-carousel needs at least 2 cards (WhatsApp requirement).",
+      "tooManyCarouselCards": "WhatsApp allows at most {max} cards per carousel.",
+      "carouselCardNeedsImage": "Card {n} needs a header image.",
+      "carouselCardNeedsBody": "Card {n} needs description text.",
+      "carouselCardBodyTooLong": "Card {n} description exceeds {max} characters.",
+      "carouselCardNeedsButton": "Card {n} needs at least one button.",
+      "carouselCardTooManyButtons": "Card {n} can have at most {max} buttons.",
+      "carouselCardsButtonCountMismatch": "All cards in a carousel must have the same number of buttons (WhatsApp requirement).",
+      "carouselButtonNeedsReplyId": "Button {btn} on card {card} needs a reply ID.",
+      "carouselDuplicateButtonReplyId": "Duplicate button reply ID \"{id}\" on carousel.",
+      "carouselButtonNeedsTitle": "Button {btn} on card {card} needs a title.",
+      "carouselButtonTitleTooLong": "Button {btn} on card {card} title is over {max} chars (WhatsApp limit).",
+      "carouselButtonNeedsNext": "Button {btn} on card {card} needs a next node.",
+      "carouselButtonMissingNext": "Button {btn} on card {card} points to non-existent node \"{key}\".",
       "collectNeedsPrompt": "Collect-input needs a prompt to send the customer.",
       "collectNeedsVarKey": "Collect-input needs a var_key to store the answer under.",
       "invalidVarKey": "var_key \"{key}\" must be alphanumeric+underscore and start with a letter or underscore.",
@@ -2640,7 +2706,18 @@
       "setTagNeedsTag": "Set-tag needs a tag to apply.",
       "setTagNeedsNext": "Set-tag must point to a next node.",
       "setTagMissingNext": "Set-tag points to non-existent node \"{key}\".",
-      "unknownNodeType": "Unknown node type \"{type}\"."
+      "unknownNodeType": "Unknown node type \"{type}\".",
+      "sendLocationNeedsLatitude": "Location node needs latitude.",
+      "sendLocationNeedsLongitude": "Location node needs longitude.",
+      "sendLocationNeedsNext": "Location node must point to a next node.",
+      "sendLocationMissingNext": "Location node points to non-existent node \"{key}\".",
+      "sendContactNeedsName": "Contact node needs a full name.",
+      "sendContactNeedsNext": "Contact node must point to a next node.",
+      "sendContactMissingNext": "Contact node points to non-existent node \"{key}\".",
+      "requestAddressNeedsText": "Address request node needs message body text.",
+      "requestAddressNeedsCountry": "Address request node needs a 2-letter country code.",
+      "requestAddressNeedsNext": "Address request node must point to a next node.",
+      "requestAddressMissingNext": "Address request node points to non-existent node \"{key}\"."
     },
     "automations": {
       "needsStep": "active automations need at least one step",

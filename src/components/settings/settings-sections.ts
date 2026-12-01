@@ -1,9 +1,11 @@
 import {
   Coins,
+  CreditCard,
   FileText,
   Inbox,
   KeyRound,
   LayoutGrid,
+  Mail,
   Palette,
   PlugZap,
   Shield,
@@ -24,6 +26,7 @@ import {
  */
 export const SETTINGS_SECTIONS = [
   'overview',
+  'billing',
   'profile',
   'security',
   'appearance',
@@ -33,6 +36,7 @@ export const SETTINGS_SECTIONS = [
   'inbox',
   'fields',
   'deals',
+  'email',
   'members',
   'api',
 ] as const;
@@ -51,6 +55,7 @@ export interface SectionMeta {
 
 export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   overview: { id: 'overview', label: 'Overview', icon: LayoutGrid, group: 'top' },
+  billing: { id: 'billing', label: 'Plans & Billing', icon: CreditCard, group: 'top' },
   profile: { id: 'profile', label: 'Your profile', icon: User, group: 'account' },
   security: { id: 'security', label: 'Login & security', icon: Shield, group: 'account' },
   appearance: { id: 'appearance', label: 'Appearance', icon: Palette, group: 'account' },
@@ -60,6 +65,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   inbox: { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'workspace' },
   fields: { id: 'fields', label: 'Fields & tags', icon: Tags, group: 'workspace' },
   deals: { id: 'deals', label: 'Deals & currency', icon: Coins, group: 'workspace' },
+  email: { id: 'email', label: 'Email (Brevo / SMTP)', icon: Mail, group: 'workspace' },
   members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
 };
@@ -82,6 +88,7 @@ function isSection(value: string | null): value is SettingsSection {
  */
 export function resolveSection(raw: string | null): SettingsSection {
   if (raw === 'tags' || raw === 'custom-fields') return 'fields';
+  if (raw === 'smtp') return 'email';
   if (isSection(raw)) return raw;
   return DEFAULT_SECTION;
 }

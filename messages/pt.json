@@ -27,6 +27,7 @@
     "broadcasts": "Disparos",
     "automations": "Automações",
     "flows": "Fluxos",
+    "businessProfile": "Perfil da Empresa",
     "aiAgents": "Agentes de IA",
     "settings": "Configurações",
     "beta": "Beta",
@@ -457,7 +458,8 @@
       "downloadFailed": "Não foi possível baixar o anexo",
       "viewImage": "Ver imagem",
       "expandVideo": "Expandir vídeo",
-      "imageAlt": "Imagem compartilhada"
+      "imageAlt": "Imagem compartilhada",
+      "contactShared": "Contato compartilhado"
     },
     "mediaViewer": {
       "counter": "{index} de {total}",
@@ -1497,7 +1499,33 @@
         "uploadFailed": "Falha no upload.",
         "fileTooLarge": "O arquivo tem {size} MB — o limite é 16 MB.",
         "defaultOptionTitle": "Opção",
-        "optionN": "Opção {n}"
+        "optionN": "Opção {n}",
+        "carouselCardsHelp": "Cartões de carrossel (2–10) — cartões deslizáveis com imagens e botões",
+        "cardN": "Cartão {n}",
+        "addCard": "Adicionar cartão",
+        "removeCard": "Remover cartão",
+        "cardImageLabel": "Imagem do cabeçalho do cartão (obrigatória)",
+        "cardImageUrlPlaceholder": "https://exemplo.com/imagem.jpg ou enviar abaixo",
+        "cardBodyLabel": "Descrição do cartão (≤160 caracteres)",
+        "cardBodyPlaceholder": "Descreva este item ou oferta…",
+        "cardButtonsHelp": "Botões do cartão — cada um direciona para uma etapa do fluxo",
+        "cardButtonsMatchHint": "O WhatsApp exige que todos os cartões tenham o mesmo número de botões.",
+        "cardButtonTitlePlaceholder": "Rótulo do botão (≤25 caracteres)",
+        "uploadCardImage": "Enviar imagem",
+        "audioLabel": "Áudio (MP3, OGG, AAC, AMR)",
+        "voiceMemoLabel": "Enviar como mensagem de voz (com forma de onda)",
+        "latitudeLabel": "Latitude (obrigatório)",
+        "longitudeLabel": "Longitude (obrigatório)",
+        "locationNameLabel": "Nome do local (opcional)",
+        "locationAddressLabel": "Endereço (opcional)",
+        "contactFullNameLabel": "Nome completo (obrigatório)",
+        "contactPhoneLabel": "Número de telefone",
+        "contactPhoneTypeLabel": "Tipo de telefone",
+        "contactEmailLabel": "E-mail",
+        "contactCompanyLabel": "Empresa / Organização",
+        "addressRequestPromptLabel": "Texto da mensagem (obrigatório)",
+        "addressCountryLabel": "País (código ISO de 2 letras)",
+        "addressHeaderLabel": "Texto do cabeçalho (opcional)"
       },
       "categories": {
         "messaging": "Mensagens",
@@ -1525,6 +1553,10 @@
           "label": "Enviar mídia",
           "blurb": "Envia uma imagem, vídeo ou documento"
         },
+        "send_carousel": {
+          "label": "Enviar carrossel",
+          "blurb": "Envia cartões roláveis com botões"
+        },
         "collect_input": {
           "label": "Coletar resposta",
           "blurb": "Faz uma pergunta e salva a resposta"
@@ -1544,6 +1576,18 @@
         "end": {
           "label": "Fim",
           "blurb": "Encerra o fluxo"
+        },
+        "send_location": {
+          "label": "Enviar localização",
+          "blurb": "Envia coordenadas com nome e endereço"
+        },
+        "send_contact": {
+          "label": "Enviar contato",
+          "blurb": "Envia cartão de contato com nome e telefone"
+        },
+        "request_address": {
+          "label": "Solicitar endereço",
+          "blurb": "Solicita o endereço de entrega do cliente"
         }
       }
     },
@@ -1959,6 +2003,7 @@
     },
     "sections": {
       "overview": "Visão geral",
+      "billing": "Planos e faturamento",
       "profile": "Seu perfil",
       "security": "Login e segurança",
       "appearance": "Aparência",
@@ -2357,14 +2402,20 @@
       "empty": "Nenhum uso de IA nos últimos {days} dias ainda.",
       "emptyHint": "Isto é preenchido conforme o assistente redige e responde automaticamente.",
       "totalTokens": "Total de tokens",
+      "actualCost": "Custo de API (Real)",
+      "noCostReported": "Aguardando dados de custo da API",
+      "avgCostPerCall": "Média / chamada",
       "llmCalls": "Chamadas ao LLM",
       "autoReply": "Resposta automática",
       "drafts": "Rascunhos",
+      "flowTranslation": "Tradução de fluxo",
       "tokens": "Tokens",
       "tokensPerDay": "Tokens por dia",
       "byModel": "Por modelo",
       "modelCalls": "{tokens} tok · {count, plural, =1 {# chamada} other {# chamadas}}",
-      "partialWindow": "Exibindo uma janela parcial — o uso é alto o suficiente para que apenas os registros mais recentes sejam resumidos aqui."
+      "partialWindow": "Exibindo uma janela parcial — o uso é alto o suficiente para que apenas os registros mais recentes sejam resumidos aqui.",
+      "requestLogs": "Registros de solicitações LLM",
+      "requestLogsHint": "Chamadas LLM recentes com custos reais de provedor, contagens de tokens e modelos."
     }
   },
   "Interactive": {
@@ -2625,6 +2676,21 @@
       "rowDescriptionTooLong": "A descrição da linha {n} excede {max} caracteres.",
       "rowNeedsNext": "A linha {n} precisa de um próximo nó.",
       "rowMissingNext": "A linha {n} aponta para um nó inexistente: \"{key}\".",
+      "sendCarouselNeedsText": "O nó de envio de carrossel precisa de um corpo de mensagem.",
+      "sendCarouselNeedsCards": "O carrossel precisa de pelo menos 2 cartões (requisito do WhatsApp).",
+      "tooManyCarouselCards": "O WhatsApp permite no máximo {max} cartões por carrossel.",
+      "carouselCardNeedsImage": "O cartão {n} precisa de uma imagem de cabeçalho.",
+      "carouselCardNeedsBody": "O cartão {n} precisa de texto de descrição.",
+      "carouselCardBodyTooLong": "A descrição do cartão {n} excede {max} caracteres.",
+      "carouselCardNeedsButton": "O cartão {n} precisa de pelo menos um botão.",
+      "carouselCardTooManyButtons": "O cartão {n} pode ter no máximo {max} botões.",
+      "carouselCardsButtonCountMismatch": "Todos os cartões de um carrossel devem ter o mesmo número de botões (requisito do WhatsApp).",
+      "carouselButtonNeedsReplyId": "O botão {btn} no cartão {card} precisa de um ID de resposta.",
+      "carouselDuplicateButtonReplyId": "ID de resposta de botão duplicado \"{id}\" no carrossel.",
+      "carouselButtonNeedsTitle": "O botão {btn} no cartão {card} precisa de um título.",
+      "carouselButtonTitleTooLong": "O título do botão {btn} no cartão {card} tem mais de {max} caracteres (limite do WhatsApp).",
+      "carouselButtonNeedsNext": "O botão {btn} no cartão {card} precisa de um próximo nó.",
+      "carouselButtonMissingNext": "O botão {btn} no cartão {card} aponta para um nó inexistente \"{key}\".",
       "collectNeedsPrompt": "O nó Coletar resposta precisa de uma pergunta para enviar ao cliente.",
       "collectNeedsVarKey": "O nó Coletar resposta precisa de uma var_key para guardar a resposta.",
       "invalidVarKey": "A var_key \"{key}\" deve conter apenas letras, números e sublinhado, e começar com uma letra ou sublinhado.",
@@ -2640,7 +2706,18 @@
       "setTagNeedsTag": "O nó Marcar contato precisa de uma tag para aplicar.",
       "setTagNeedsNext": "O nó Marcar contato precisa apontar para um próximo nó.",
       "setTagMissingNext": "O nó Marcar contato aponta para um nó inexistente: \"{key}\".",
-      "unknownNodeType": "Tipo de nó desconhecido: \"{type}\"."
+      "unknownNodeType": "Tipo de nó desconhecido: \"{type}\".",
+      "sendLocationNeedsLatitude": "O nó de localização precisa de latitude.",
+      "sendLocationNeedsLongitude": "O nó de localização precisa de longitude.",
+      "sendLocationNeedsNext": "O nó de localização deve apontar para um próximo nó.",
+      "sendLocationMissingNext": "O nó de localização aponta para o nó inexistente \"{key}\".",
+      "sendContactNeedsName": "O nó de contato precisa de um nome completo.",
+      "sendContactNeedsNext": "O nó de contato deve apontar para um próximo nó.",
+      "sendContactMissingNext": "O nó de contato aponta para o nó inexistente \"{key}\".",
+      "requestAddressNeedsText": "O nó de solicitação de endereço precisa do texto do corpo da mensagem.",
+      "requestAddressNeedsCountry": "O nó de solicitação de endereço precisa de um código de país de 2 letras.",
+      "requestAddressNeedsNext": "O nó de solicitação de endereço deve apontar para um próximo nó.",
+      "requestAddressMissingNext": "O nó de solicitação de endereço aponta para o nó inexistente \"{key}\"."
     },
     "automations": {
       "needsStep": "automações ativas precisam de pelo menos uma etapa",

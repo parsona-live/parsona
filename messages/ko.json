@@ -27,6 +27,7 @@
     "broadcasts": "브로드캐스트",
     "automations": "자동화",
     "flows": "플로우",
+    "businessProfile": "비즈니스 프로필",
     "aiAgents": "AI 에이전트",
     "settings": "설정",
     "beta": "베타",
@@ -457,7 +458,8 @@
       "downloadFailed": "첨부파일을 다운로드할 수 없습니다",
       "viewImage": "이미지 보기",
       "expandVideo": "동영상 확대",
-      "imageAlt": "공유된 이미지"
+      "imageAlt": "공유된 이미지",
+      "contactShared": "공유된 연락처"
     },
     "mediaViewer": {
       "counter": "{total}개 중 {index}번째",
@@ -1497,7 +1499,33 @@
         "uploadFailed": "업로드에 실패했습니다.",
         "fileTooLarge": "파일이 {size}MB입니다 — 제한은 16MB입니다.",
         "defaultOptionTitle": "옵션",
-        "optionN": "옵션 {n}"
+        "optionN": "옵션 {n}",
+        "carouselCardsHelp": "캐러셀 카드 (2–10) — 이미지와 버튼이 있는 스와이프 가능한 카드",
+        "cardN": "카드 {n}",
+        "addCard": "카드 추가",
+        "removeCard": "카드 삭제",
+        "cardImageLabel": "카드 헤더 이미지 (필수)",
+        "cardImageUrlPlaceholder": "https://example.com/image.jpg 또는 아래에서 업로드",
+        "cardBodyLabel": "카드 설명 (최대 160자)",
+        "cardBodyPlaceholder": "이 항목 또는 제안을 설명하세요…",
+        "cardButtonsHelp": "카드 버튼 — 각 버튼이 플로우 단계로 연결됩니다",
+        "cardButtonsMatchHint": "WhatsApp 정책에 따라 모든 카드는 동일한 수의 버튼을 가져야 합니다.",
+        "cardButtonTitlePlaceholder": "버튼 라벨 (최대 25자)",
+        "uploadCardImage": "이미지 업로드",
+        "audioLabel": "오디오 (MP3, OGG, AAC, AMR)",
+        "voiceMemoLabel": "음성 메시지로 보내기 (오디오 파형 표시)",
+        "latitudeLabel": "위도 (필수)",
+        "longitudeLabel": "경도 (필수)",
+        "locationNameLabel": "위치 이름 (선택사항)",
+        "locationAddressLabel": "주소 (선택사항)",
+        "contactFullNameLabel": "전체 이름 (필수)",
+        "contactPhoneLabel": "전화번호",
+        "contactPhoneTypeLabel": "전화 유형",
+        "contactEmailLabel": "이메일",
+        "contactCompanyLabel": "회사 / 조직",
+        "addressRequestPromptLabel": "메시지 텍스트 (필수)",
+        "addressCountryLabel": "국가 (2자리 ISO 코드)",
+        "addressHeaderLabel": "헤더 텍스트 (선택사항)"
       },
       "categories": {
         "messaging": "메시징",
@@ -1525,6 +1553,10 @@
           "label": "미디어 보내기",
           "blurb": "이미지, 동영상, 문서를 보냅니다"
         },
+        "send_carousel": {
+          "label": "캐러셀 전송",
+          "blurb": "버튼이 포함된 스크롤 가능한 카드 전송"
+        },
         "collect_input": {
           "label": "입력 수집",
           "blurb": "질문을 하고 응답을 저장합니다"
@@ -1544,6 +1576,18 @@
         "end": {
           "label": "종료",
           "blurb": "플로우를 종료합니다"
+        },
+        "send_location": {
+          "label": "위치 보내기",
+          "blurb": "이름 및 주소와 함께 좌표를 전송합니다"
+        },
+        "send_contact": {
+          "label": "연락처 보내기",
+          "blurb": "이름 및 전화번호가 포함된 연락처 카드를 전송합니다"
+        },
+        "request_address": {
+          "label": "주소 요청",
+          "blurb": "고객 배송 주소를 요청합니다"
         }
       }
     },
@@ -1959,6 +2003,7 @@
     },
     "sections": {
       "overview": "개요",
+      "billing": "요금제 및 결제",
       "profile": "내 프로필",
       "security": "로그인 & 보안",
       "appearance": "화면 설정",
@@ -2357,14 +2402,20 @@
       "empty": "최근 {days}일 동안 AI 사용량이 없습니다.",
       "emptyHint": "어시스턴트가 초안을 작성하고 자동 응답하면 채워집니다.",
       "totalTokens": "총 토큰",
+      "actualCost": "API 사용 비용 (실제)",
+      "noCostReported": "API 비용 데이터 대기 중",
+      "avgCostPerCall": "호출당 평균",
       "llmCalls": "LLM 호출",
       "autoReply": "자동 응답",
       "drafts": "초안",
+      "flowTranslation": "플로우 번역",
       "tokens": "토큰",
       "tokensPerDay": "일별 토큰",
       "byModel": "모델별",
       "modelCalls": "{tokens} 토큰 · 호출 {count}회",
-      "partialWindow": "일부 기간만 표시 중 — 사용량이 많아 최근 기록만 요약되었습니다."
+      "partialWindow": "일부 기간만 표시 중 — 사용량이 많아 최근 기록만 요약되었습니다.",
+      "requestLogs": "LLM 요청 기록",
+      "requestLogsHint": "실제 제공자 비용, 토큰 수 및 모델이 포함된 최근 LLM 호출입니다."
     }
   },
   "Interactive": {
@@ -2625,6 +2676,21 @@
       "rowDescriptionTooLong": "행 {n}의 설명이 {max}자를 초과합니다.",
       "rowNeedsNext": "행 {n}에 다음 노드가 필요합니다.",
       "rowMissingNext": "행 {n}이(가) 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다.",
+      "sendCarouselNeedsText": "캐러셀 전송 노드에는 메시지 본문이 필요합니다.",
+      "sendCarouselNeedsCards": "캐러셀에는 2개 이상의 카드가 필요합니다 (WhatsApp 요구사항).",
+      "tooManyCarouselCards": "WhatsApp은 캐러셀당 최대 {max}개의 카드를 허용합니다.",
+      "carouselCardNeedsImage": "카드 {n}에 헤더 이미지가 필요합니다.",
+      "carouselCardNeedsBody": "카드 {n}에 설명 텍스트가 필요합니다.",
+      "carouselCardBodyTooLong": "카드 {n} 설명이 {max}자를 초과합니다.",
+      "carouselCardNeedsButton": "카드 {n}에 최소 하나의 버튼이 필요합니다.",
+      "carouselCardTooManyButtons": "카드 {n}에는 최대 {max}개의 버튼을 둘 수 있습니다.",
+      "carouselCardsButtonCountMismatch": "캐러셀의 모든 카드는 동일한 수의 버튼을 가져야 합니다 (WhatsApp 요구사항).",
+      "carouselButtonNeedsReplyId": "카드 {card}의 버튼 {btn}에 응답 ID가 필요합니다.",
+      "carouselDuplicateButtonReplyId": "캐러셀에 중복된 버튼 응답 ID \"{id}\"가 있습니다.",
+      "carouselButtonNeedsTitle": "카드 {card}의 버튼 {btn}에 제목이 필요합니다.",
+      "carouselButtonTitleTooLong": "카드 {card}의 버튼 {btn} 제목이 {max}자를 초과합니다 (WhatsApp 제한).",
+      "carouselButtonNeedsNext": "카드 {card}의 버튼 {btn}에 다음 노드가 필요합니다.",
+      "carouselButtonMissingNext": "카드 {card}의 버튼 {btn}이 존재하지 않는 노드 \"{key}\"를 가리킵니다.",
       "collectNeedsPrompt": "입력 수집에는 고객에게 보낼 질문이 필요합니다.",
       "collectNeedsVarKey": "입력 수집에는 답변을 저장할 var_key가 필요합니다.",
       "invalidVarKey": "var_key \"{key}\"는 영문자, 숫자, 밑줄만 사용할 수 있으며 영문자나 밑줄로 시작해야 합니다.",
@@ -2640,7 +2706,18 @@
       "setTagNeedsTag": "연락처 태그 지정에는 적용할 태그가 필요합니다.",
       "setTagNeedsNext": "연락처 태그 지정 노드는 다음 노드를 가리켜야 합니다.",
       "setTagMissingNext": "연락처 태그 지정 노드가 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다.",
-      "unknownNodeType": "알 수 없는 노드 유형 \"{type}\"."
+      "unknownNodeType": "알 수 없는 노드 유형 \"{type}\".",
+      "sendLocationNeedsLatitude": "위치 노드에 위도가 필요합니다.",
+      "sendLocationNeedsLongitude": "위치 노드에 경도가 필요합니다.",
+      "sendLocationNeedsNext": "위치 노드는 다음 노드를 가리켜야 합니다.",
+      "sendLocationMissingNext": "위치 노드가 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다.",
+      "sendContactNeedsName": "연락처 노드에 전체 이름이 필요합니다.",
+      "sendContactNeedsNext": "연락처 노드는 다음 노드를 가리켜야 합니다.",
+      "sendContactMissingNext": "연락처 노드가 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다.",
+      "requestAddressNeedsText": "주소 요청 노드에 메시지 본문 텍스트가 필요합니다.",
+      "requestAddressNeedsCountry": "주소 요청 노드에 2자리 국가 코드가 필요합니다.",
+      "requestAddressNeedsNext": "주소 요청 노드는 다음 노드를 가리켜야 합니다.",
+      "requestAddressMissingNext": "주소 요청 노드가 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다."
     },
     "automations": {
       "needsStep": "활성 자동화에는 단계가 하나 이상 필요합니다",

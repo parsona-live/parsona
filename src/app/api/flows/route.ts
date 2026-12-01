@@ -8,13 +8,8 @@ import { getT } from '@/lib/i18n/translate'
 const t = getT('Api')
 
 /**
- * GET /api/flows — list the caller's flows.
+ * GET /api/flows — list the caller's flows (excluding master templates).
  * POST /api/flows — create a new (draft) flow.
- *
- * Available to every authenticated user. The previous per-account
- * beta gate was removed when Flows went to soft-GA; the UI still
- * shows a "Beta" label so users know the surface is young, but the
- * routes themselves are open.
  */
 
 async function requireUser(): Promise<
@@ -36,12 +31,27 @@ export async function GET() {
   if (!guard.ok) {
     return NextResponse.json(guard.body, { status: guard.status })
   }
-  const { supabase } = guard
+  const { supabase, userId } = guard
 
-  const { data, error } = await supabase
+  // Resolve caller's account_id to scope to the tenant workspace
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('account_id')
+    .eq('user_id', userId)
+    .single()
+  const accountId = profile?.account_id as string | undefined
+
+  let query = supabase
     .from('flows')
     .select('*')
+    .eq('is_template', false)
     .order('created_at', { ascending: false })
+
+  if (accountId) {
+    query = query.eq('account_id', accountId)
+  }
+
+  const { data, error } = await query
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
@@ -158,6 +168,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: t('flows.nameRequired') }, { status: 400 })
   }
   const trigger_type = body.trigger_type ?? 'keyword'
+  const trigger_config = body.trigger_config ?? { keywords: [] }
+  const triggerNodeKey = 'trigger_1'
 
   const { data, error } = await admin
     .from('flows')
@@ -168,7 +180,8 @@ export async function POST(request: Request) {
       description: body.description ?? null,
       status: 'draft',
       trigger_type,
-      trigger_config: body.trigger_config ?? {},
+      trigger_config,
+      entry_node_id: triggerNodeKey,
     })
     .select()
     .single()
@@ -178,5 +191,25 @@ export async function POST(request: Request) {
       { status: 500 },
     )
   }
+
+  // Pre-seed default Trigger node so every new flow begins with an on-canvas Trigger node
+  const defaultStartingStep = trigger_type === 'first_inbound_message' ? 'new_contact' : 'keyword'
+  const defaultKeywords = Array.isArray((trigger_config as Record<string, unknown>)?.keywords)
+    ? ((trigger_config as Record<string, unknown>).keywords as string[])
+    : []
+
+  await admin.from('flow_nodes').insert({
+    flow_id: data.id,
+    node_key: triggerNodeKey,
+    node_type: 'trigger',
+    position_x: 80,
+    position_y: 120,
+    config: {
+      starting_step: defaultStartingStep,
+      keywords: defaultKeywords,
+      next_node_key: '',
+    },
+  })
+
   return NextResponse.json({ flow: data }, { status: 201 })
 }
