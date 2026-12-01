@@ -204,7 +204,7 @@ export function AutomationSection() {
                   alt={item.title}
                   fill
                   unoptimized
-                  className="object-contain border-0"
+                  className="object-contain "
                 />
               </div>
               <div className="p-5">
