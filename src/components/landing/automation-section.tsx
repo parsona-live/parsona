@@ -4,8 +4,6 @@ import React from 'react'
 import Image from 'next/image'
 import {
   BlueprintFrame,
-  BTN_PRIMARY,
-  BTN_SECONDARY,
   DISPLAY_FONT,
   SectionEyebrow,
   SERIF_FONT,
@@ -161,60 +159,52 @@ const INTEGRATIONS: IntegrationItem[] = [
 export function AutomationSection() {
   return (
     <section id="automation">
-      <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4">
+      <BlueprintFrame className="py-20 max-[720px]:py-12 px-6 max-[720px]:px-4">
         <FadeUp distance={10}>
           <div className="max-w-[680px]">
-            <SectionEyebrow label="Inbox + AI + Workflows" />
+            <SectionEyebrow label="AI Workflows & CRM" />
             <h2
               className={`${SERIF_FONT} text-[clamp(34px,4vw,50px)] font-normal tracking-[-0.025em] leading-[1.06] text-[#0A0A0A] text-balance`}
             >
-              Together, they convert every conversation
+              Automate every step from first DM to closed deal
             </h2>
-            <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[540px] leading-[1.6]">
-              Build plain-language automations that connect Instagram comments, WhatsApp templates,
-              AI parsing, and teammate assignments — with every run logged.
+            <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[560px] leading-[1.6]">
+              Trigger visual flows from WhatsApp messages, Instagram comments, or Meta ads — qualify
+              leads with AI, update CRM stages, and hand off hot buyers to your team.
             </p>
-            <div className="flex items-center gap-2.5 flex-wrap mt-6">
-              <a href="#waitlist" className={BTN_PRIMARY}>
-                Join waitlist
-              </a>
-              <a href="#inbox-demo" className={BTN_SECONDARY}>
-                View demo
-              </a>
-            </div>
           </div>
         </FadeUp>
 
         {/* 3-Card Showcase Row */}
-        <div className="grid grid-cols-3 max-[980px]:grid-cols-1 gap-5 mt-12">
+        <div className="grid grid-cols-3 max-[980px]:grid-cols-1 gap-4 mt-12">
           {[
             {
-              title: 'Work together, seamlessly',
-              desc: 'AI handles routine questions and hands off complex leads to the right sales rep with full context.',
-              image: '/images/landing/card1.webp',
+              title: 'Smart AI-to-human handoff',
+              desc: 'Parsona AI qualifies leads, answers FAQs, and seamlessly routes high-intent buyers to the right rep with full chat context.',
+              image: '/images/landing/cards/Handoff.png',
             },
             {
-              title: 'Self-improving workflows',
-              desc: 'Inspect every run log, spot drop-offs, and refine prompts or conditions in seconds.',
-              image: '/images/landing/card2.webp',
+              title: 'Visual flow builder & run logs',
+              desc: 'Connect triggers, WhatsApp templates, delays, and CRM field updates on a drag-and-drop canvas with live execution logs.',
+              image: '/images/landing/cards/flows.png',
             },
             {
-              title: 'Centralized Knowledge Hub',
-              desc: 'Sync your product catalogue, pricing PDFs, and FAQs so AI answers stay accurate.',
-              image: '/images/landing/card3.webp',
+              title: 'Live CRM & knowledge sync',
+              desc: 'Ground AI replies in your product catalogues, pricing sheets, and booking rules while syncing every contact to your CRM.',
+              image: '/images/landing/cards/Knowledge-CRM.png',
             },
           ].map((item) => (
             <div
               key={item.title}
               className="border border-[#E5E5E5] rounded-[10px] overflow-hidden bg-[#FAFAFA] flex flex-col"
             >
-              <div className="relative w-full aspect-[4/3] border-b border-[#E5E5E5] bg-white">
+              <div className="relative w-full aspect-square border-b border-[#E5E5E5] bg-white">
                 <Image
                   src={item.image}
                   alt={item.title}
                   fill
                   unoptimized
-                  className="object-cover"
+                  className="object-contain border-0"
                 />
               </div>
               <div className="p-5">
@@ -242,14 +232,6 @@ export function AutomationSection() {
               Connect Parsona to your store, payments, calendar, and spreadsheets so every customer
               update and order status lives right inside the conversation.
             </p>
-            <div className="flex items-center gap-2.5 flex-wrap mt-6">
-              <a href="#waitlist" className={BTN_PRIMARY}>
-                Join waitlist
-              </a>
-              <a href="#inbox-demo" className={BTN_SECONDARY}>
-                View demo
-              </a>
-            </div>
           </div>
 
           <div className="grid grid-cols-3 max-[520px]:grid-cols-2 border-t border-l border-[#E5E5E5] bg-white">

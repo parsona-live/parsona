@@ -10,6 +10,7 @@ import { ChannelsSection } from './channels-section'
 import { PlatformSection } from './platform-section'
 import { AutomationSection } from './automation-section'
 import { UseCasesSection } from './use-cases-section'
+import { TestimonialsSection } from './testimonials-section'
 import { PricingSection } from './pricing-section'
 import { FaqSection } from './faq-section'
 import { WaitlistSection } from './waitlist-section'
@@ -32,6 +33,7 @@ export const LandingPageView: React.FC<LandingPageViewProps> = ({ user }) => {
           <ChannelsSection />
           <AutomationSection />
           <UseCasesSection />
+          <TestimonialsSection />
           <PricingSection />
           <FaqSection />
           <WaitlistSection />

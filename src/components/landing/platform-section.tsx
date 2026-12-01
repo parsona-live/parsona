@@ -5,10 +5,7 @@ import Image from 'next/image'
 import { motion } from 'framer-motion'
 import {
   BlueprintFrame,
-  BTN_PRIMARY,
-  BTN_SECONDARY,
   DISPLAY_FONT,
-  MediaPlaceholder,
   SectionEyebrow,
   SERIF_FONT,
 } from './shared'
@@ -98,35 +95,18 @@ export function PlatformSection() {
     <section id="platform">
       <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4">
         <FadeUp distance={10}>
-          <div className="grid grid-cols-[1.15fr_0.85fr] max-[980px]:grid-cols-1 gap-10 items-center mb-12">
-            <div>
-              <SectionEyebrow label="Parsona Inbox" />
-              <h2
-                className={`${SERIF_FONT} text-[clamp(34px,4vw,50px)] font-normal tracking-[-0.025em] leading-[1.06] text-balance text-[#0A0A0A]`}
-              >
-                Parsona is a full-featured AI-powered team inbox
-              </h2>
-              <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[520px] leading-[1.6]">
-                With an omnichannel inbox, built-in CRM, and broadcast engine working alongside
-                your team, every lead is qualified, assigned, and followed up without switching
-                tools.
-              </p>
-              <div className="flex items-center gap-2.5 flex-wrap mt-6">
-                <a href="#waitlist" className={BTN_PRIMARY}>
-                  <span>Join waitlist</span>
-                </a>
-                <a href="#inbox-demo" className={BTN_SECONDARY}>
-                  <span>View demo</span>
-                </a>
-              </div>
-            </div>
-
-            <MediaPlaceholder
-              type="image"
-              label="Editorial Illustration / Product Graphic"
-              hint="4:3 monochrome line art or inbox preview graphic"
-              aspectClass="aspect-[4/3]"
-            />
+          <div className="max-w-[700px] mb-12">
+            <SectionEyebrow label="Parsona Inbox" />
+            <h2
+              className={`${SERIF_FONT} text-[clamp(34px,4vw,50px)] font-normal tracking-[-0.025em] leading-[1.06] text-balance text-[#0A0A0A]`}
+            >
+              Parsona is a full-featured AI-powered team inbox
+            </h2>
+            <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[600px] leading-[1.6]">
+              With an omnichannel inbox, built-in CRM, and broadcast engine working alongside
+              your team, every lead is qualified, assigned, and followed up without switching
+              tools.
+            </p>
           </div>
         </FadeUp>
 

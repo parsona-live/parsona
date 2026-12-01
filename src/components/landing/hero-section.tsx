@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -10,23 +10,24 @@ import {
   Car,
   GraduationCap,
   Megaphone,
+  Pause,
   Plane,
   Play,
   ShoppingBag,
   Sparkles,
   Stethoscope,
+  Volume2,
+  VolumeX,
   Wrench,
 } from 'lucide-react'
 import {
   BlueprintFrame,
   BTN_PRIMARY,
   BTN_SECONDARY,
-  MediaPlaceholder,
   MONO_FONT,
   SERIF_FONT,
 } from './shared'
 import { FadeUp } from './motion'
-import { InboxConsoleDemo } from './inbox-console-demo'
 
 interface HeroLogoTile {
   label: string
@@ -181,9 +182,131 @@ const INDUSTRY_BADGES = [
   { label: 'B2B Sales Teams', color: '#3B82F6', icon: Briefcase },
 ]
 
-export function HeroSection() {
-  const [showcaseMode, setShowcaseMode] = useState<'interactive' | 'video'>('video')
+function IntroVideoPlayer() {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const manuallyPausedRef = useRef(false)
+  const [isMuted, setIsMuted] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(false)
 
+  useEffect(() => {
+    const container = containerRef.current
+    const video = videoRef.current
+    if (!container || !video) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (!entry) return
+        if (entry.isIntersecting) {
+          if (!manuallyPausedRef.current) {
+            video.play().catch(() => {
+              video.muted = true
+              setIsMuted(true)
+              video.play().catch(() => {})
+            })
+          }
+        } else {
+          video.pause()
+        }
+      },
+      { threshold: 0.35 }
+    )
+
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [])
+
+  const togglePlay = () => {
+    const video = videoRef.current
+    if (!video) return
+    if (video.paused) {
+      manuallyPausedRef.current = false
+      video.play().catch(() => {
+        video.muted = true
+        setIsMuted(true)
+        video.play().catch(() => {})
+      })
+    } else {
+      manuallyPausedRef.current = true
+      video.pause()
+    }
+  }
+
+  const toggleMute = () => {
+    const nextMuted = !isMuted
+    setIsMuted(nextMuted)
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted
+      if (videoRef.current.paused && !manuallyPausedRef.current) {
+        videoRef.current.play().catch(() => {})
+      }
+    }
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="group relative aspect-[16/9] w-full overflow-hidden rounded-[8px] bg-[#0A0A0A]"
+    >
+      <video
+        ref={videoRef}
+        src="/videos/intro.mp4"
+        autoPlay
+        muted={isMuted}
+        loop
+        playsInline
+        preload="metadata"
+        onClick={togglePlay}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        className="w-full h-full object-cover cursor-pointer"
+        aria-label="Parsona product walkthrough video"
+      />
+
+      {/* Centered Play / Pause Button */}
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={isPlaying ? 'Pause video' : 'Play video'}
+        aria-pressed={isPlaying}
+        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 rounded-full bg-[#0A0A0A]/80 hover:bg-[#0A0A0A] text-white border border-white/20 backdrop-blur-sm grid place-items-center shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-opacity duration-200 cursor-pointer ${
+          isPlaying
+            ? 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+            : 'opacity-100'
+        }`}
+      >
+        {isPlaying ? (
+          <Pause className="w-5 h-5 fill-current" aria-hidden="true" />
+        ) : (
+          <Play className="w-5 h-5 fill-current ml-0.5" aria-hidden="true" />
+        )}
+      </button>
+
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+        aria-pressed={!isMuted}
+        className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A]/80 hover:bg-[#0A0A0A] text-white border border-white/15 backdrop-blur-sm px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer"
+      >
+        {isMuted ? (
+          <>
+            <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Unmute</span>
+          </>
+        ) : (
+          <>
+            <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Mute</span>
+          </>
+        )}
+      </button>
+    </div>
+  )
+}
+
+export function HeroSection() {
   return (
     <section className="bg-white">
       {/* Architectural Hero Band — no overflow-hidden so floating cards are never clipped */}
@@ -205,11 +328,25 @@ export function HeroSection() {
 
         <div className="max-w-[920px] mx-auto text-center relative z-20">
           <FadeUp trigger="mount" delay={0.02} distance={8}>
-            <div
-              className={`inline-flex items-center justify-center max-w-full ${MONO_FONT} text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.08em] text-[#52525B] bg-[#FAFAFA] border border-[#E5E5E5] rounded-2xl sm:rounded-full px-3.5 sm:px-4 py-1.5 mb-6 text-center leading-relaxed`}
+            <a
+              href="#waitlist"
+              className="group inline-flex items-center gap-2.5 max-w-full bg-white hover:bg-[#FAFAFA] border border-[#E5E5E5] hover:border-[#D4D4D4] rounded-full pl-2 pr-3.5 py-1 mb-6 shadow-[0_1px_2px_rgba(10,10,10,0.04)] transition-colors"
             >
-              <span>WHATSAPP · INSTAGRAM · FACEBOOK MESSENGER · VOICE AI (COMING SOON)</span>
-            </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] text-white px-2.5 py-0.5 text-[11px] font-medium tracking-[-0.01em] shrink-0">
+                <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#10B981]" />
+                </span>
+                <span>Early Access</span>
+              </span>
+              <span className="text-[12.5px] font-medium text-[#3F3F46] truncate">
+                WhatsApp, Instagram, Messenger &amp; Voice AI
+              </span>
+              <ArrowRight
+                className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#0A0A0A] group-hover:translate-x-0.5 transition-all shrink-0"
+                aria-hidden="true"
+              />
+            </a>
           </FadeUp>
 
           <FadeUp trigger="mount" delay={0.06} distance={10}>
@@ -256,63 +393,23 @@ export function HeroSection() {
 
       {/* See Parsona in action */}
       <BlueprintFrame className="px-8 max-[720px]:px-4 py-14 max-[720px]:py-10 bg-[#FAFAFA]">
-        <div className="flex items-end justify-between gap-4 flex-wrap mb-6">
-          <div className="max-w-[600px]">
-            <h2
-              className={`${SERIF_FONT} text-[32px] max-[720px]:text-[26px] tracking-[-0.02em] leading-[1.1] text-[#0A0A0A]`}
-            >
-              See Parsona in action.
-            </h2>
-            <p className="mt-2 text-[15px] leading-[1.55] text-[#52525B]">
-              Discover how Parsona brings customer conversations, AI agents and workflows together
-              in one workspace.
-            </p>
-          </div>
-
-          <div
-            className="inline-flex shrink-0 border border-[#E5E5E5] rounded-[8px] p-0.5 bg-white"
-            role="group"
-            aria-label="Demo view mode"
+        <div className="mb-6 max-w-[600px]">
+          <h2
+            className={`${SERIF_FONT} text-[32px] max-[720px]:text-[26px] tracking-[-0.02em] leading-[1.1] text-[#0A0A0A]`}
           >
-            <button
-              type="button"
-              onClick={() => setShowcaseMode('video')}
-              className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors cursor-pointer ${
-                showcaseMode === 'video'
-                  ? 'bg-[#0A0A0A] text-white'
-                  : 'text-[#52525B] hover:text-[#0A0A0A]'
-              }`}
-            >
-              Product Video
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowcaseMode('interactive')}
-              className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors cursor-pointer ${
-                showcaseMode === 'interactive'
-                  ? 'bg-[#0A0A0A] text-white'
-                  : 'text-[#52525B] hover:text-[#0A0A0A]'
-              }`}
-            >
-              Interactive Console
-            </button>
-          </div>
+            See Parsona in action.
+          </h2>
+          <p className="mt-2 text-[15px] leading-[1.55] text-[#52525B]">
+            Discover how Parsona brings customer conversations, AI agents and workflows together
+            in one workspace.
+          </p>
         </div>
 
         <div
           id="inbox-demo"
           className="scroll-mt-[84px] rounded-[12px] border border-[#E5E5E5] bg-white p-2 max-[720px]:p-1.5 shadow-[0_24px_60px_-20px_rgba(10,10,10,0.1)]"
         >
-          {showcaseMode === 'interactive' ? (
-            <InboxConsoleDemo embedded />
-          ) : (
-            <MediaPlaceholder
-              type="video"
-              label="Product Walkthrough Video Placeholder"
-              hint="16:9 MP4 / Loom / Screen Recording showing Parsona Inbox + AI Agent + CRM (recommended 1920×1080)"
-              aspectClass="aspect-[16/9]"
-            />
-          )}
+          <IntroVideoPlayer />
         </div>
       </BlueprintFrame>
 

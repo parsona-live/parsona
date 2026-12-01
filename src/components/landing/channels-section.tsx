@@ -6,7 +6,6 @@ import { ArrowRight, Phone } from 'lucide-react'
 import {
   BlueprintFrame,
   BTN_PRIMARY,
-  BTN_SECONDARY,
   DISPLAY_FONT,
   MediaPlaceholder,
   MONO_FONT,
@@ -152,35 +151,18 @@ export function ChannelsSection() {
     <section id="channels">
       <BlueprintFrame className="py-20 max-[720px]:py-12 px-8 max-[720px]:px-4">
         <FadeUp distance={10}>
-          <div className="grid grid-cols-[1.15fr_0.85fr] max-[980px]:grid-cols-1 gap-10 items-center mb-12">
-            <div>
-              <SectionEyebrow label="Parsona AI & Channels" />
-              <h2
-                className={`${SERIF_FONT} text-[clamp(34px,4vw,50px)] font-normal tracking-[-0.025em] leading-[1.06] text-[#0A0A0A] text-balance`}
-              >
-                One customer, three apps, and one unified timeline
-              </h2>
-              <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[520px] leading-[1.6]">
-                People do not stay on one channel, so your records should not either. Parsona
-                merges every message, comment, order and, soon, every call into one history per
-                customer.
-              </p>
-              <div className="flex items-center gap-2.5 flex-wrap mt-6">
-                <a href="#waitlist" className={BTN_PRIMARY}>
-                  <span>Join waitlist</span>
-                </a>
-                <a href="#inbox-demo" className={BTN_SECONDARY}>
-                  <span>View demo</span>
-                </a>
-              </div>
-            </div>
-
-            <MediaPlaceholder
-              type="image"
-              label="Omnichannel AI Agent Visual"
-              hint="4:3 illustration or channel routing screenshot"
-              aspectClass="aspect-[4/3]"
-            />
+          <div className="max-w-[700px] mb-12">
+            <SectionEyebrow label="Parsona AI & Channels" />
+            <h2
+              className={`${SERIF_FONT} text-[clamp(34px,4vw,50px)] font-normal tracking-[-0.025em] leading-[1.06] text-[#0A0A0A] text-balance`}
+            >
+              One customer, three apps, and one unified timeline
+            </h2>
+            <p className="mt-4 text-[16.5px] text-[#52525B] max-w-[600px] leading-[1.6]">
+              People do not stay on one channel, so your records should not either. Parsona
+              merges every message, comment, order and, soon, every call into one history per
+              customer.
+            </p>
           </div>
         </FadeUp>
 
