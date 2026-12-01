@@ -1,9 +1,8 @@
 import { ImageResponse } from "next/og";
 
-// Replaces the default Next.js favicon with the brand mark — Hostinger
-// violet rounded square + white chat-square glyph — matching the
-// sidebar logo in `src/components/layout/sidebar.tsx`. Next.js renders
-// this at build time and auto-injects <link rel="icon"> into <head>.
+// Replaces the default Next.js favicon with the official Parsona brand mark
+// (#080808 rounded square + #FFFFFF glyph from `public/logo/parsona-updated logo.svg`).
+// Next.js renders this at build time and auto-injects <link rel="icon"> into <head>.
 //
 // This route takes precedence over src/app/favicon.ico, which is the
 // Next.js default and can stay on disk harmlessly (or be removed).
@@ -23,7 +22,7 @@ export default function Icon() {
           alignItems: "center",
           justifyContent: "center",
           background: "#080808",
-          borderRadius: "50%",
+          borderRadius: "6px",
         }}
       >
         <svg width="26" height="26" viewBox="12 12 76 76" fill="none">

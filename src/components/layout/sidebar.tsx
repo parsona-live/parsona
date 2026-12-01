@@ -29,7 +29,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
-import { ParsonaLogoMark } from "@/components/ui/parsona-logo";
+import { ParsonaLogo } from "@/components/ui/parsona-logo";
 
 // Per-role chip metadata used in the sidebar's account strip + the
 // Members tab roster. Keeping this near both consumers in a single
@@ -183,12 +183,16 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         {/* Logo row. On mobile we put a close button here; on desktop the
             close button is hidden since the sidebar is always-visible. */}
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
-          <Link href="/dashboard" onClick={onClose} className="flex items-center gap-2.5">
-            <ParsonaLogoMark variant="primary" size={34} />
-            <span className="text-[18px] font-bold tracking-[-0.03em] text-foreground">
-              {t("title")}
-            </span>
-          </Link>
+          <ParsonaLogo
+            href="/dashboard"
+            onClick={onClose}
+            mode="light"
+            logoSize={34}
+            textSize={18}
+            rounded="lg"
+            text={t("title")}
+            textClassName="!font-sans !font-bold tracking-[-0.03em] text-foreground !mt-0 !translate-y-0"
+          />
           <button
             type="button"
             onClick={onClose}
