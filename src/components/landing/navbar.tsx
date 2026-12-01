@@ -6,7 +6,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 import { ArrowRight, Menu, X } from 'lucide-react'
-import { BTN_PRIMARY, BTN_SM, MONO_FONT, ParsonaMark, SERIF_FONT } from './shared'
+import { BTN_PRIMARY, BTN_SM, MONO_FONT } from './shared'
+import { ParsonaLogo } from '@/components/ui/parsona-logo'
 
 const NAV_LINKS = [
   { href: '#platform', pageHref: '/features', id: 'platform', label: 'Product' },
@@ -95,8 +96,9 @@ export function Navbar({ user: _user }: { user?: User | null }) {
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
         <div className="max-w-[1200px] mx-auto px-6 max-[720px]:px-4 flex items-center justify-between h-16 gap-6">
           {/* Brand */}
-          <Link
+          <ParsonaLogo
             href="/"
+            mode="light"
             onClick={(e) => {
               setActiveId('')
               setMobileMenuOpen(false)
@@ -108,12 +110,7 @@ export function Navbar({ user: _user }: { user?: User | null }) {
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }
             }}
-            className={`flex items-center gap-2.5 ${SERIF_FONT} text-[22px] font-normal tracking-[-0.025em] text-[#0A0A0A] shrink-0`}
-            aria-label="Parsona home"
-          >
-            <ParsonaMark variant="dark" className="!rounded" />
-            <span>Parsona</span>
-          </Link>
+          />
 
           {/* Desktop Navigation */}
           <nav aria-label="Main" className="hidden min-[981px]:flex items-center gap-1">

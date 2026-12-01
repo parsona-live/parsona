@@ -8,6 +8,8 @@ const DESCRIPTION =
   'Parsona brings WhatsApp, Instagram and Facebook into one team inbox with broadcasts, a built-in CRM, a visual flow builder and AI agents.'
 
 export const metadata: Metadata = {
+  title: 'Parsona | WhatsApp, Instagram and Facebook conversations, automated',
+  description: 'Parsona brings WhatsApp, Instagram and Facebook into one team inbox with broadcasts, a built-in CRM, a flow builder and AI agents.',
   ...buildPublicMetadata({
     title: TITLE,
     description: DESCRIPTION,

@@ -1,7 +1,8 @@
 import React from 'react'
 import Link from 'next/link'
 import { Mail, Phone } from 'lucide-react'
-import { MONO_FONT, ParsonaMark, SERIF_FONT } from './shared'
+import { MONO_FONT } from './shared'
+import { ParsonaLogo } from '@/components/ui/parsona-logo'
 
 const FOOTER_COLUMNS = [
   {
@@ -42,13 +43,7 @@ export function Footer() {
       <div className="max-w-[1200px] mx-auto px-6 max-[720px]:px-4">
         <div className="grid grid-cols-[1.5fr_repeat(3,1fr)] max-[980px]:grid-cols-2 gap-10 max-[720px]:gap-x-6 max-[720px]:gap-y-8">
           <div className="min-w-0 max-[720px]:col-span-2">
-            <Link
-              href="/"
-              className={`inline-flex items-center gap-2.5 ${SERIF_FONT} text-[22px] font-normal tracking-[-0.025em] text-white`}
-            >
-              <ParsonaMark variant="inverse" className="!rounded-full" />
-              <span>Parsona</span>
-            </Link>
+            <ParsonaLogo href="/" mode="dark" />
             <p className="text-[#A1A1AA] mt-3.5 max-w-[300px] text-[14px] leading-[1.6]">
               Business conversations on WhatsApp, Instagram, Facebook and soon voice — with inbox,
               CRM, campaigns and AI in one place.

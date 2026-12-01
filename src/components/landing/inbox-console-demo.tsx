@@ -40,7 +40,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { DISPLAY_FONT, MONO_FONT } from './shared'
-import { ParsonaLogoMark } from '@/components/ui/parsona-logo'
+import { ParsonaLogo } from '@/components/ui/parsona-logo'
 
 type ChannelType = 'WhatsApp' | 'Instagram' | 'Messenger'
 
@@ -716,7 +716,7 @@ export function InboxConsoleDemo({ embedded = false }: { embedded?: boolean } = 
               {/* Brand Header: Parsona Dashboard / Parsona.live */}
               <div className="flex items-center justify-between px-3.5 py-3 border-b border-[var(--border)] bg-white">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <ParsonaLogoMark variant="primary" size={28} className="rounded-[8px] shrink-0" />
+                  <ParsonaLogo showText={false} mode="light" logoSize={28} rounded="lg" className="shrink-0" />
                   <div className="min-w-0 leading-tight">
                     <span className={`block ${DISPLAY_FONT} text-[12.5px] font-bold text-[var(--text-heading)] truncate`}>
                       Parsona Dashboard
@@ -856,7 +856,7 @@ export function InboxConsoleDemo({ embedded = false }: { embedded?: boolean } = 
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border)] bg-white">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="hidden max-[1140px]:inline-flex items-center gap-1.5 mr-1 shrink-0">
-                  <ParsonaLogoMark variant="primary" size={22} className="rounded-[6px]" />
+                  <ParsonaLogo showText={false} mode="light" logoSize={22} rounded="md" />
                   <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                     Parsona Dashboard /
                   </span>
