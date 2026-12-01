@@ -160,7 +160,7 @@ export function UseCasesSection() {
 
   return (
     <section id="use-cases">
-      <BlueprintFrame className="py-20 max-[720px]:py-12 overflow-hidden">
+      <BlueprintFrame className="py-20 max-[720px]:py-12">
         <div className="px-8 max-[720px]:px-4">
           <FadeUp distance={10}>
             <div className="flex items-end justify-between gap-6 flex-wrap">

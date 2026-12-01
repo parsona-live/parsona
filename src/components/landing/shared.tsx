@@ -46,7 +46,7 @@ export function SectionEyebrow({
         align === 'center' ? 'justify-center mx-auto' : ''
       } mb-3.5 ${MONO_FONT} text-[11px] font-medium tracking-[0.1em] uppercase text-[#52525B] ${className}`}
     >
-      <span className="w-1.5 h-1.5 bg-[#2563EB] shrink-0" aria-hidden="true" />
+      <span className="w-1.5 h-1.5 bg-[#0A0A0A] shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </div>
   )
@@ -92,11 +92,11 @@ export function BlueprintFrame({
           <>
             <span
               aria-hidden="true"
-              className="hidden min-[1220px]:block absolute -top-[3px] -left-[3px] w-[6px] h-[6px] bg-[#10B981]"
+              className="hidden min-[1220px]:block absolute -top-[3px] -left-[3px] w-[6px] h-[6px] bg-[#0A0A0A]"
             />
             <span
               aria-hidden="true"
-              className="hidden min-[1220px]:block absolute -top-[3px] -right-[3px] w-[6px] h-[6px] bg-[#10B981]"
+              className="hidden min-[1220px]:block absolute -top-[3px] -right-[3px] w-[6px] h-[6px] bg-[#0A0A0A]"
             />
           </>
         )}
