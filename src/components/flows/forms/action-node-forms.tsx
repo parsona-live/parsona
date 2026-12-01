@@ -870,7 +870,14 @@ export function AgentHandoverForm({
     async function loadMembers() {
       try {
         const res = await fetch('/api/account/members');
-        let fetchedList: any[] = [];
+        let fetchedList: Array<{
+          user_id?: string;
+          userId?: string;
+          id?: string;
+          full_name?: string;
+          fullName?: string;
+          email?: string;
+        }> = [];
         if (res.ok) {
           const data = await res.json();
           fetchedList = Array.isArray(data)
@@ -885,7 +892,11 @@ export function AgentHandoverForm({
         // 1. Current logged-in user ("including me")
         const currentUserId = user?.id || profile?.id;
         if (currentUserId) {
-          const currentName = profile?.full_name || (user?.user_metadata as any)?.full_name || profile?.email || 'You';
+          const currentName =
+            profile?.full_name ||
+            (user?.user_metadata as { full_name?: string } | undefined)?.full_name ||
+            profile?.email ||
+            'You';
           const currentEmail = profile?.email || user?.email || '';
           map.set(currentUserId, {
             userId: currentUserId,

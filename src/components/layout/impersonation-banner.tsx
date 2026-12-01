@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, useSyncExternalStore } from "react";
 import { LogOut, ChevronDown, ChevronUp, GripVertical, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -38,60 +38,61 @@ export function ImpersonationBanner() {
   const { mode } = useTheme();
   const isDark = mode === "dark";
 
-  const [isImpersonating, setIsImpersonating] = useState(false);
-  const [tenantName, setTenantName] = useState<string>("");
+  const cookieString = useSyncExternalStore(
+    () => () => {},
+    () => (typeof document !== "undefined" ? document.cookie : ""),
+    () => "",
+  );
+  const cookies = cookieString ? cookieString.split(";").map((c) => c.trim()) : [];
+  const isImpersonating = cookies.some(
+    (c) => c.startsWith("wapp_is_impersonating=") || c.startsWith("wapp_impersonate_account_id="),
+  );
+  const nameCookie = cookies.find((c) => c.startsWith("wapp_impersonated_tenant_name="));
+  const tenantName = nameCookie ? safeDecode(nameCookie.split("=").slice(1).join("=")) : "";
+
   const [exiting, setExiting] = useState(false);
   const [minimized, setMinimized] = useState(false);
 
   // Live stopwatch timer state
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef<number>(0);
 
   // Dragging state (only active when expanded; defaults to top-center)
-  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+  const savedPosJson = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return sessionStorage.getItem("wapp_impersonate_banner_pos");
+      } catch {
+        return null;
+      }
+    },
+    () => null,
+  );
+  const persistedPosition = useMemo<{ x: number; y: number } | null>(() => {
+    if (!savedPosJson) return null;
+    try {
+      const parsed = JSON.parse(savedPosJson);
+      if (typeof parsed?.x === "number" && typeof parsed?.y === "number") {
+        return parsed;
+      }
+    } catch {}
+    return null;
+  }, [savedPosJson]);
+  const [dragPosition, setDragPosition] = useState<{ x: number; y: number } | null>(null);
+  const position = dragPosition ?? persistedPosition;
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<{ startX: number; startY: number; initialX: number; initialY: number } | null>(null);
 
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      const cookies = document.cookie.split(";").map((c) => c.trim());
-      const hasFlag = cookies.some(
-        (c) => c.startsWith("wapp_is_impersonating=") || c.startsWith("wapp_impersonate_account_id=")
-      );
-      setIsImpersonating(hasFlag);
-
-      const nameCookie = cookies.find((c) => c.startsWith("wapp_impersonated_tenant_name="));
-      if (nameCookie) {
-        const val = nameCookie.split("=").slice(1).join("=");
-        setTenantName(safeDecode(val));
-      }
-
-      // Read start timestamp for live timer
-      const atCookie = cookies.find((c) => c.startsWith("wapp_impersonated_at="));
-      if (atCookie) {
-        const ts = Number(atCookie.split("=")[1]);
-        if (!isNaN(ts) && ts > 0) {
-          startTimeRef.current = ts;
-        }
-      }
-
-      // Restore position if previously saved
-      try {
-        const savedPos = sessionStorage.getItem("wapp_impersonate_banner_pos");
-        if (savedPos) {
-          const parsed = JSON.parse(savedPos);
-          if (typeof parsed?.x === "number" && typeof parsed?.y === "number") {
-            setPosition(parsed);
-          }
-        }
-      } catch {}
-    }
-  }, []);
-
   // Timer interval: counts seconds from 0 to exit
   useEffect(() => {
     if (!isImpersonating) return;
+
+    const docCookies = document.cookie.split(";").map((c) => c.trim());
+    const atCookie = docCookies.find((c) => c.startsWith("wapp_impersonated_at="));
+    const ts = atCookie ? Number(atCookie.split("=")[1]) : NaN;
+    startTimeRef.current = !isNaN(ts) && ts > 0 ? ts : Date.now();
 
     const tick = () => {
       const diff = Math.max(0, Math.floor((Date.now() - startTimeRef.current) / 1000));
@@ -138,7 +139,7 @@ export function ImpersonationBanner() {
     const newY = Math.max(12, Math.min(window.innerHeight - pillH - 12, dragStartRef.current.initialY + deltaY));
 
     const nextPos = { x: newX, y: newY };
-    setPosition(nextPos);
+    setDragPosition(nextPos);
 
     try {
       sessionStorage.setItem("wapp_impersonate_banner_pos", JSON.stringify(nextPos));

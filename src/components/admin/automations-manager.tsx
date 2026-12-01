@@ -786,7 +786,7 @@ export function AutomationsManager({ initialTemplates, tenants }: AutomationsMan
                   onChange={(e) => setTriggerType(e.target.value)}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-1 focus:ring-ring"
                 >
-                  <option value="keyword">Keyword Match (e.g. 'hi', 'price')</option>
+                  <option value="keyword">Keyword Match (e.g. &apos;hi&apos;, &apos;price&apos;)</option>
                   <option value="first_inbound_message">First Inbound Message (Welcome Bot)</option>
                   <option value="manual">Manual Trigger Only</option>
                 </select>

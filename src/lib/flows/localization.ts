@@ -10,7 +10,18 @@
  * have 0ms latency and 0 AI token cost.
  */
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AiConfig } from "@/lib/ai/types";
+
+export type LocalizationDbClient =
+  | SupabaseClient
+  | {
+      from: (table: string) => {
+        update: (values: Record<string, unknown>) => {
+          eq: (col: string, val: string) => Promise<unknown>;
+        };
+      };
+    };
 import { generateReply } from "@/lib/ai/generate";
 import { logAiUsage } from "@/lib/ai/usage";
 import type {
@@ -40,7 +51,7 @@ export async function localizeText(
   text: string,
   targetLocale: string,
   aiConfig?: AiConfig | null,
-  db?: any,
+  db?: LocalizationDbClient,
   accountId?: string,
 ): Promise<string> {
   const trimmed = text.trim();
@@ -95,7 +106,7 @@ Guidelines:
 
     // Log AI token usage to ai_usage_log so it reflects in the usage dashboard
     if (res.usage && db && accountId) {
-      void logAiUsage(db, {
+      void logAiUsage(db as SupabaseClient, {
         accountId,
         conversationId: null,
         mode: "auto_reply",
@@ -230,13 +241,13 @@ export function applySavedTranslation(
  * Persist translated node config to Supabase asynchronously.
  */
 export async function persistNodeTranslation(
-  db: any,
+  db: LocalizationDbClient | undefined,
   nodeId: string,
   updatedConfig: Record<string, unknown>,
 ): Promise<void> {
   if (!db || !nodeId) return;
   try {
-    await db
+    await (db as SupabaseClient)
       .from("flow_nodes")
       .update({ config: updatedConfig })
       .eq("id", nodeId);
@@ -256,7 +267,7 @@ export async function localizeNode(
   node: FlowNodeRow,
   targetLocale: string,
   aiConfig?: AiConfig | null,
-  db?: any,
+  db?: LocalizationDbClient,
   accountId?: string,
 ): Promise<FlowNodeRow> {
   if (!targetLocale || targetLocale.toLowerCase().startsWith("en")) {

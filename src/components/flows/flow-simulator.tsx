@@ -133,31 +133,32 @@ export function FlowSimulator({
   // Advance simulation from a given node key
   const executeNode = useCallback(
     (nodeKey: string, currentHistory: ChatMessage[]): ChatMessage[] => {
-      const node = nodeMap.get(nodeKey);
-      if (!node) {
-        return [
-          ...currentHistory,
-          {
-            id: `sys-${Date.now()}`,
-            sender: 'system',
-            text: `Node "${nodeKey}" not found.`,
-            timestamp: getTimeString(),
-          },
-        ];
-      }
-
-      setCurrentNodeKey(node.node_key);
-      const cfg = node.config as Record<string, unknown>;
-      const time = getTimeString();
-
-      switch (node.node_type) {
-        case 'start': {
-          const next = cfg.next_node_key as string | undefined;
-          if (next) {
-            return executeNode(next, currentHistory);
-          }
-          return currentHistory;
+      const runNode = (key: string, currentHistory: ChatMessage[]): ChatMessage[] => {
+        const node = nodeMap.get(key);
+        if (!node) {
+          return [
+            ...currentHistory,
+            {
+              id: `sys-${Date.now()}`,
+              sender: 'system',
+              text: `Node "${key}" not found.`,
+              timestamp: getTimeString(),
+            },
+          ];
         }
+
+        setCurrentNodeKey(node.node_key);
+        const cfg = node.config as Record<string, unknown>;
+        const time = getTimeString();
+
+        switch (node.node_type) {
+          case 'start': {
+            const next = cfg.next_node_key as string | undefined;
+            if (next) {
+              return runNode(next, currentHistory);
+            }
+            return currentHistory;
+          }
 
         case 'send_message': {
           const text = interpolate(cfg.text as string);
@@ -185,7 +186,7 @@ export function FlowSimulator({
             },
           ];
           if (next) {
-            return executeNode(next, nextHistory);
+            return runNode(next, nextHistory);
           }
           return nextHistory;
         }
@@ -209,7 +210,7 @@ export function FlowSimulator({
             },
           ];
           if (next) {
-            return executeNode(next, nextHistory);
+            return runNode(next, nextHistory);
           }
           return nextHistory;
         }
@@ -233,7 +234,7 @@ export function FlowSimulator({
             },
           ];
           if (next) {
-            return executeNode(next, nextHistory);
+            return runNode(next, nextHistory);
           }
           return nextHistory;
         }
@@ -258,7 +259,7 @@ export function FlowSimulator({
             },
           ];
           if (next) {
-            return executeNode(next, nextHistory);
+            return runNode(next, nextHistory);
           }
           return nextHistory;
         }
@@ -280,7 +281,7 @@ export function FlowSimulator({
             },
           ];
           if (next) {
-            return executeNode(next, nextHistory);
+            return runNode(next, nextHistory);
           }
           return nextHistory;
         }
@@ -403,7 +404,7 @@ export function FlowSimulator({
             },
           ];
           if (target) {
-            return executeNode(target, branchHistory);
+            return runNode(target, branchHistory);
           }
           return branchHistory;
         }
@@ -421,7 +422,7 @@ export function FlowSimulator({
             },
           ];
           if (next) {
-            return executeNode(next, tagHistory);
+            return runNode(next, tagHistory);
           }
           return tagHistory;
         }
@@ -450,9 +451,11 @@ export function FlowSimulator({
           ];
         }
 
-        default:
-          return currentHistory;
-      }
+          default:
+            return currentHistory;
+        }
+      };
+      return runNode(nodeKey, currentHistory);
     },
     [nodeMap, interpolate]
   );
@@ -478,9 +481,11 @@ export function FlowSimulator({
   }, [entryKey, executeNode]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    const frameId = window.requestAnimationFrame(() => {
       handleRestart();
-    }
+    });
+    return () => window.cancelAnimationFrame(frameId);
   }, [isOpen, handleRestart]);
 
   useEffect(() => {
@@ -488,7 +493,7 @@ export function FlowSimulator({
   }, [messages]);
 
   // Handle user clicking an interactive button
-  const handleSelectOption = (title: string, nextNodeKey?: string) => {
+  const handleSelectOption = useCallback((title: string, nextNodeKey?: string) => {
     const userMsg: ChatMessage = {
       id: `usr-${Date.now()}`,
       sender: 'user',
@@ -510,7 +515,7 @@ export function FlowSimulator({
         },
       ]);
     }
-  };
+  }, [executeNode, messages]);
 
   // Handle user submitting text for collect_input
   const handleSendInput = (e?: React.FormEvent) => {

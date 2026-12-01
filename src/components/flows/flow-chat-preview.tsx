@@ -214,8 +214,8 @@ export function FlowChatPreview({
     }),
     []
   );
-  const [simVars, setSimVars] = useState<Record<string, any>>(initialVars);
-  const simVarsRef = useRef<Record<string, any>>(initialVars);
+  const [simVars, setSimVars] = useState<Record<string, unknown>>(initialVars);
+  const simVarsRef = useRef<Record<string, unknown>>(initialVars);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const nodeMap = useMemo(() => {
@@ -231,16 +231,20 @@ export function FlowChatPreview({
   );
 
   const triggerConfig = useMemo(() => {
-    const nodeCfg = (triggerNode?.config ?? {}) as Record<string, any>;
+    const nodeCfg = (triggerNode?.config ?? {}) as {
+      starting_step?: string;
+      keywords?: string[];
+    };
     const startingStep =
       nodeCfg.starting_step ||
       (flow.trigger_type === 'first_inbound_message' ? 'new_contact' : 'keyword');
 
+    const flowTriggerCfg = (flow.trigger_config ?? {}) as { keywords?: string[] };
     let keywords: string[] = [];
     if (Array.isArray(nodeCfg.keywords) && nodeCfg.keywords.length > 0) {
       keywords = nodeCfg.keywords;
-    } else if (Array.isArray((flow.trigger_config as any)?.keywords) && (flow.trigger_config as any).keywords.length > 0) {
-      keywords = (flow.trigger_config as any).keywords;
+    } else if (Array.isArray(flowTriggerCfg.keywords) && flowTriggerCfg.keywords.length > 0) {
+      keywords = flowTriggerCfg.keywords;
     }
 
     return { startingStep, keywords };
@@ -262,7 +266,7 @@ export function FlowChatPreview({
   };
 
   const interpolate = useCallback(
-    (text?: string, varsContext?: Record<string, any>) => {
+    (text?: string, varsContext?: Record<string, unknown>) => {
       if (!text) return '';
       const v = varsContext || simVarsRef.current || simVars;
       return text.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, rawKey) => {
@@ -279,9 +283,9 @@ export function FlowChatPreview({
         // Nested lookup (e.g. contact.name or vars.contact.name)
         if (rawKey.includes('.')) {
           const parts = rawKey.split('.');
-          let cur: any = v;
+          let cur: unknown = v;
           for (const p of parts) {
-            if (cur && typeof cur === 'object') cur = cur[p];
+            if (cur && typeof cur === 'object') cur = (cur as Record<string, unknown>)[p];
             else {
               cur = undefined;
               break;
@@ -290,9 +294,9 @@ export function FlowChatPreview({
           if (cur !== undefined && cur !== null) return String(cur);
         }
         // Contact attributes fallback simulation
-        if (rawKey === 'contact.name' || rawKey === 'vars.contact.name') return v['contact.name'] || 'Alex Johnson';
-        if (rawKey === 'contact.phone' || rawKey === 'vars.contact.phone') return v['contact.phone'] || '+1 (555) 019-2834';
-        if (rawKey === 'contact.email' || rawKey === 'vars.contact.email') return v['contact.email'] || 'alex@example.com';
+        if (rawKey === 'contact.name' || rawKey === 'vars.contact.name') return String(v['contact.name'] || 'Alex Johnson');
+        if (rawKey === 'contact.phone' || rawKey === 'vars.contact.phone') return String(v['contact.phone'] || '+1 (555) 019-2834');
+        if (rawKey === 'contact.email' || rawKey === 'vars.contact.email') return String(v['contact.email'] || 'alex@example.com');
         return `{{${rawKey}}}`;
       });
     },
@@ -320,7 +324,7 @@ export function FlowChatPreview({
       }
 
       setCurrentNodeKey(node.node_key);
-      const cfg = (node.config ?? {}) as Record<string, any>;
+      const cfg = (node.config ?? {}) as Record<string, unknown>;
       const time = getTimeString();
 
       switch (node.node_type) {
@@ -391,7 +395,9 @@ export function FlowChatPreview({
           const footerText = interpolate((cfg.footer_text as string) || '', vars);
           const headerMediaUrl = (cfg.header_media_url as string) || '';
           const headerType = (cfg.header_type as string) || 'none';
-          const buttons = Array.isArray(cfg.buttons) ? cfg.buttons : [];
+          const buttons = Array.isArray(cfg.buttons)
+            ? (cfg.buttons as ChatMessage['buttons'])
+            : [];
           setWaitingForInput(null);
           return [
             ...currentHistory,
@@ -416,7 +422,9 @@ export function FlowChatPreview({
           const headerText = interpolate((cfg.header_text as string) || '', vars);
           const footerText = interpolate((cfg.footer_text as string) || '', vars);
           const buttonLabel = (cfg.button_label as string) || 'View options';
-          const sections = Array.isArray(cfg.sections) ? cfg.sections : [];
+          const sections = Array.isArray(cfg.sections)
+            ? (cfg.sections as ChatMessage['listSections'])
+            : [];
           setWaitingForInput(null);
           return [
             ...currentHistory,
@@ -436,7 +444,9 @@ export function FlowChatPreview({
         }
 
         case 'send_carousel': {
-          const cards = Array.isArray(cfg.cards) ? cfg.cards : [];
+          const cards = Array.isArray(cfg.cards)
+            ? (cfg.cards as ChatMessage['carouselCards'])
+            : [];
           setWaitingForInput(null);
           return [
             ...currentHistory,
@@ -659,7 +669,11 @@ export function FlowChatPreview({
               id: `msg-${Date.now()}-${Math.random()}`,
               sender: 'bot',
               text: prompt,
-              actionBadge: { icon: Calendar, label: 'Appointment Booking', detail: cfg.booking_url || 'Calendar Link' },
+              actionBadge: {
+                icon: Calendar,
+                label: 'Appointment Booking',
+                detail: (cfg.booking_url as string) || 'Calendar Link',
+              },
               timestamp: time,
             },
           ];
@@ -1088,7 +1102,7 @@ export function FlowChatPreview({
   };
 
   // Handle clicking interactive button option
-  const handleButtonClick = (button: { reply_id: string; title: string; next_node_key?: string }) => {
+  const handleButtonClick = (button: { reply_id?: string; title: string; next_node_key?: string }) => {
     setActiveListModal(null);
     const time = getTimeString();
     const userChoiceMsg: ChatMessage = {
@@ -1311,7 +1325,7 @@ export function FlowChatPreview({
                               <button
                                 key={bIdx}
                                 type="button"
-                                onClick={() => handleButtonClick(b as any)}
+                                onClick={() => handleButtonClick(b)}
                                 className="w-full py-2 text-center text-xs font-semibold text-[#00a884] hover:bg-[#f5f6f6] transition-colors"
                               >
                                 {b.title}

@@ -110,9 +110,21 @@ export async function sendViaSmtp(
   html?: string
 ): Promise<SendEmailResult> {
   try {
-    let nodemailer: any;
+    interface NodemailerTransporter {
+      sendMail: (mailOptions: {
+        from: string;
+        to: string;
+        subject: string;
+        text: string;
+        html: string;
+      }) => Promise<{ messageId?: string }>;
+    }
+    interface NodemailerModule {
+      createTransport: (options: Record<string, unknown>) => NodemailerTransporter;
+    }
+    let nodemailer: NodemailerModule;
     try {
-      nodemailer = await (Function('return import("nodemailer")')() as Promise<any>);
+      nodemailer = await (Function('return import("nodemailer")')() as Promise<NodemailerModule>);
     } catch {
       return {
         success: false,

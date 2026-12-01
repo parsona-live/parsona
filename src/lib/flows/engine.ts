@@ -714,10 +714,10 @@ export function interpolateVars(template: string, vars: Record<string, unknown> 
     // 4. Check nested object (e.g. "contact.name" on vars.contact = { name: "..." })
     if (rawKey.includes(".")) {
       const parts = rawKey.split(".");
-      let cur: any = vars;
+      let cur: unknown = vars;
       for (const p of parts) {
         if (cur && typeof cur === "object") {
-          cur = cur[p];
+          cur = (cur as Record<string, unknown>)[p];
         } else {
           cur = undefined;
           break;
@@ -1284,7 +1284,7 @@ async function advanceFromNodeKey(
     }
     if (node.node_type === "send_email") {
       const cfg = node.config as unknown as SendEmailNodeConfig;
-      let rawTo = cfg.to_email || "{{contact.email}}";
+      const rawTo = cfg.to_email || "{{contact.email}}";
       let toEmail = interpolateVars(rawTo, run.vars).trim();
 
       // If toEmail unresolved, check run.vars.email or fetch from contact
@@ -1485,7 +1485,7 @@ async function showFlowTypingIndicator(
   if (!messageId || process.env.NODE_ENV === "test" || process.env.VITEST) return;
   try {
     const { phoneNumberId, accessToken } = await loadAccountMetaCredentials(
-      db as any,
+      db as Parameters<typeof loadAccountMetaCredentials>[0],
       accountId,
     );
     await sendTypingIndicator({
@@ -1545,12 +1545,13 @@ async function claimReplyTransition(
       run.transition_seq = nextSeq;
       run.reprompt_count = 0;
       return true;
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (attempt < 2) {
         await new Promise((r) => setTimeout(r, 100 * (attempt + 1)));
         continue;
       }
-      console.error("[flows] claimReplyTransition exception:", err?.message ?? err);
+      const message = err instanceof Error ? err.message : String(err);
+      console.error("[flows] claimReplyTransition exception:", message);
       return false;
     }
   }
@@ -2244,14 +2245,19 @@ async function startNewRun(
         .eq("id", input.contactId)
         .maybeSingle();
       if (contact) {
+        const c = contact as {
+          name?: string | null;
+          phone?: string | null;
+          email?: string | null;
+        };
         initialVars = {
-          "contact.name": (contact as any).name || "",
-          "contact.phone": (contact as any).phone || "",
-          "contact.email": (contact as any).email || "",
+          "contact.name": c.name || "",
+          "contact.phone": c.phone || "",
+          "contact.email": c.email || "",
           contact: {
-            name: (contact as any).name || "",
-            phone: (contact as any).phone || "",
-            email: (contact as any).email || "",
+            name: c.name || "",
+            phone: c.phone || "",
+            email: c.email || "",
           },
         };
       }

@@ -17,7 +17,8 @@ const mockGenerateReply = vi.fn(async ({ messages }) => {
 });
 
 vi.mock("@/lib/ai/generate", () => ({
-  generateReply: (...args: unknown[]) => mockGenerateReply(...(args as [any])),
+  generateReply: (...args: unknown[]) =>
+    mockGenerateReply(...(args as Parameters<typeof mockGenerateReply>)),
 }));
 
 describe("localization: localizeText", () => {
@@ -150,15 +151,20 @@ describe("localization: localizeNode and self-learning caching", () => {
     expect(cfg.buttons[0].next_node_key).toBe("k_yes"); // routing preserved!
 
     // Verify it saved into node.config.translations.hi
-    const translations = (node.config as any).translations;
+    const nodeCfg = node.config as {
+      text?: string;
+      buttons?: Array<{ title: string }>;
+      translations?: Record<string, { text?: string; buttons?: Array<{ title: string }> }>;
+    };
+    const translations = nodeCfg.translations;
     expect(translations?.hi).toBeDefined();
-    expect(translations.hi.text).toBe("स्वागत है");
-    expect(translations.hi.buttons[0].title).toBe("हाँ");
+    expect(translations?.hi.text).toBe("स्वागत है");
+    expect(translations?.hi.buttons?.[0].title).toBe("हाँ");
 
     // CRITICAL FIX: Verify the root English text on node.config was NEVER overwritten!
-    expect((node.config as any).text).toBe("Welcome");
-    expect((node.config as any).buttons[0].title).toBe("Yes");
-    expect((node.config as any).buttons[1].title).toBe("No");
+    expect(nodeCfg.text).toBe("Welcome");
+    expect(nodeCfg.buttons?.[0].title).toBe("Yes");
+    expect(nodeCfg.buttons?.[1].title).toBe("No");
 
     // Verify DB update was triggered with English root text + Hindi translation map
     expect(mockDb.from).toHaveBeenCalledWith("flow_nodes");
@@ -186,7 +192,13 @@ describe("localization: localizeNode and self-learning caching", () => {
     };
 
     const localized = await localizeNode(node, "hi", mockAiConfig);
-    const cfg = localized.config as Record<string, any>;
+    const cfg = localized.config as {
+      prompt_text?: string;
+      invalid_message?: string;
+      var_key?: string;
+      next_node_key?: string;
+      translations?: Record<string, { prompt_text?: string; invalid_message?: string }>;
+    };
 
     expect(cfg.prompt_text).toBe("स्वागत है");
     expect(cfg.invalid_message).toBe("नहीं");
@@ -213,7 +225,10 @@ describe("localization: localizeNode and self-learning caching", () => {
     };
 
     const localized = await localizeNode(node, "hi", mockAiConfig);
-    const cfg = localized.config as Record<string, any>;
+    const cfg = localized.config as {
+      message?: string;
+      translations?: Record<string, { message?: string }>;
+    };
 
     expect(cfg.message).toBe("स्वागत है");
     expect(cfg.translations?.hi?.message).toBe("स्वागत है");

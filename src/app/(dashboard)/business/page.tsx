@@ -145,7 +145,7 @@ export default function BusinessProfilePage() {
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                 <p>
-                  1. <strong>Zero-Guessing Answers</strong>: When customers ask questions like <em>"What are your prices?"</em> or <em>"What are your hours?"</em>, the AI auto-retrieves excerpts from the <strong>Knowledge Docs</strong> tab.
+                  1. <strong>Zero-Guessing Answers</strong>: When customers ask questions like <em>&ldquo;What are your prices?&rdquo;</em> or <em>&ldquo;What are your hours?&rdquo;</em>, the AI auto-retrieves excerpts from the <strong>Knowledge Docs</strong> tab.
                 </p>
                 <p>
                   2. <strong>Autonomous Booking Guidance</strong>: The AI knows your booking URL and will direct clients to schedule an appointment when they ask to book.
