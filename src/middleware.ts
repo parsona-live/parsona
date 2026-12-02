@@ -4,6 +4,17 @@ import { NextResponse, type NextRequest } from 'next/server'
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
+  const requestHost = (request.headers.get('host') ?? '').split(':')[0].toLowerCase()
+  const isNoIndexHost =
+    requestHost === 'test.parsona.live' || requestHost.endsWith('.workers.dev')
+
+  const finalizeResponse = <T extends NextResponse>(response: T): T => {
+    if (isNoIndexHost) {
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    }
+    return response
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey =
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
@@ -38,22 +49,22 @@ export async function middleware(request: NextRequest) {
     ) {
       const url = request.nextUrl.clone()
       url.pathname = '/login'
-      return NextResponse.redirect(url)
+      return finalizeResponse(NextResponse.redirect(url))
     }
     if (
       request.nextUrl.pathname.startsWith('/api/whatsapp/') &&
       !request.nextUrl.pathname.includes('/webhook')
     ) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return finalizeResponse(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }))
     }
-    return supabaseResponse
+    return finalizeResponse(supabaseResponse)
   }
 
   const withRefreshedCookies = <T extends NextResponse>(response: T): T => {
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       response.cookies.set(cookie)
     })
-    return response
+    return finalizeResponse(response)
   }
 
   let user = null
@@ -138,7 +149,7 @@ export async function middleware(request: NextRequest) {
     )
   }
 
-  return supabaseResponse
+  return finalizeResponse(supabaseResponse)
 }
 
 export const config = {

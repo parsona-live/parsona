@@ -3,6 +3,9 @@ import type { Metadata } from 'next'
 export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.parsona.live'
 export const DEFAULT_OG_IMAGE = '/images/landing/corosol/corosol1.png'
 
+const IS_PRODUCTION_SITE =
+  SITE_URL === 'https://www.parsona.live' || SITE_URL === 'https://parsona.live'
+
 interface PublicMetadataInput {
   title: string
   description: string
@@ -30,17 +33,22 @@ export function buildPublicMetadata({
     alternates: {
       canonical: path,
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-        'max-video-preview': -1,
-      },
-    },
+    robots: IS_PRODUCTION_SITE
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-image-preview': 'large',
+            'max-snippet': -1,
+            'max-video-preview': -1,
+          },
+        }
+      : {
+          index: false,
+          follow: false,
+        },
     openGraph: {
       type: 'website',
       url: fullUrl,

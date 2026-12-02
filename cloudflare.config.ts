@@ -1,9 +1,9 @@
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
-export default defineConfig({
+export default defineConfig((ctx) => ({
   accountId: "6013c5e70bc7b7edd13af857f0158499",
   worker: defineWorker({
-    name: "parsona",
+    name: ctx.mode === "staging" ? "parsona-staging" : "parsona",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-17",
     observability: {
@@ -21,4 +21,4 @@ export default defineConfig({
       ASSETS: bindings.assets(),
     },
   }),
-});
+}));

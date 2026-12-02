@@ -138,3 +138,30 @@ describe("middleware — every dashboard route requires a session", () => {
     expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
   });
 });
+
+describe("middleware — noindex header on staging and workers.dev hosts", () => {
+  it("sets X-Robots-Tag: noindex, nofollow on test.parsona.live and workers.dev", async () => {
+    const stagingRes = await middleware(
+      new NextRequest("https://test.parsona.live/", {
+        headers: { host: "test.parsona.live" },
+      }),
+    );
+    expect(stagingRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+
+    const previewRes = await middleware(
+      new NextRequest("https://parsona-staging.parsonalive1727.workers.dev/", {
+        headers: { host: "parsona-staging.parsonalive1727.workers.dev" },
+      }),
+    );
+    expect(previewRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  });
+
+  it("omits X-Robots-Tag on www.parsona.live", async () => {
+    const prodRes = await middleware(
+      new NextRequest("https://www.parsona.live/", {
+        headers: { host: "www.parsona.live" },
+      }),
+    );
+    expect(prodRes.headers.get("X-Robots-Tag")).toBeNull();
+  });
+});

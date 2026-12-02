@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next'
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.parsona.live'
+const IS_PRODUCTION_SITE =
+  SITE_URL === 'https://www.parsona.live' || SITE_URL === 'https://parsona.live'
 
 const DISALLOW_PRIVATE_PATHS = [
   '/api/',
@@ -38,6 +40,12 @@ const ALLOW_PUBLIC_PATHS = [
 ]
 
 export default function robots(): MetadataRoute.Robots {
+  if (!IS_PRODUCTION_SITE) {
+    return {
+      rules: [{ userAgent: '*', disallow: '/' }],
+    }
+  }
+
   return {
     rules: [
       {
