@@ -483,8 +483,19 @@ export function Sidebar({
   const unreadNotifications = useUnreadNotifications();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  // Desktop collapse
-  const [collapsed, setCollapsed] = useState(false);
+  // Desktop collapse (never applies to the mobile drawer below lg)
+  const [desktopCollapsed, setCollapsed] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mql.matches);
+    update();
+    mql.addEventListener("change", update);
+    return () => mql.removeEventListener("change", update);
+  }, []);
+
+  const collapsed = isDesktop && desktopCollapsed;
 
   // Expandable navigation
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
@@ -940,6 +951,16 @@ export function Sidebar({
     );
   };
 
+  // Close mobile drawer on Escape
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   // ====================================================
   // MAIN RENDER
   // ====================================================
@@ -965,8 +986,8 @@ export function Sidebar({
         aria-label={t("primaryNav")}
         data-collapsed={collapsed}
         className={cn(
-          "fixed inset-y-0 left-0 z-40  flex h-dvh flex-col",
-          "rounded-2xl",
+          "fixed inset-y-0 left-0 z-40 flex h-dvh flex-col bg-card border-r border-border shadow-xl",
+          "rounded-none lg:rounded-2xl lg:bg-transparent lg:border-0 lg:shadow-none",
           "transition-[width,transform] duration-200 ease-in-out",
 
           // Mobile drawer stays full width

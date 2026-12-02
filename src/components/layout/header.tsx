@@ -56,7 +56,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
     "U";
 
   return (
-    <header className="mt-1.5 mx-2 flex h-12 shrink-0 items-center justify-between gap-3 rounded-xl border border-border/70 bg-card px-3 lg:px-4">
+    <header className="m-0 flex h-12 shrink-0 items-center justify-between gap-3 rounded-none border-b border-border/70 bg-card px-3 lg:mt-1.5 lg:mx-2 lg:rounded-xl lg:border lg:px-4">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {/* Hamburger — mobile only. */}
         <button
