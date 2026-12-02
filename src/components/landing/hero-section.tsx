@@ -321,6 +321,7 @@ export function HeroSection() {
             src="/images/waitlist-dots.webp"
             alt=""
             fill
+            loading="eager"
             unoptimized
             className="select-none object-cover object-center opacity-35"
           />

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search, MessageSquare, Loader2, User } from "lucide-react";
 import { toast } from "sonner";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
@@ -185,17 +186,12 @@ export function NewConversationDialog({
                     disabled={isSelected}
                     className="w-full flex items-center gap-3 p-2.5 rounded-lg text-left hover:bg-muted/70 transition-colors cursor-pointer group disabled:opacity-50"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
-                      {c.avatar_url ? (
-                        <img
-                          src={c.avatar_url}
-                          alt=""
-                          className="h-9 w-9 rounded-full object-cover"
-                        />
-                      ) : (
-                        displayName.charAt(0).toUpperCase()
-                      )}
-                    </div>
+                    <Avatar className="h-9 w-9 shrink-0">
+                      {c.avatar_url && <AvatarImage src={c.avatar_url} alt="" />}
+                      <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
+                        {displayName.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-foreground truncate group-hover:text-primary transition-colors">
                         {displayName}

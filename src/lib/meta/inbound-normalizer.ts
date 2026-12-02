@@ -10,6 +10,8 @@ import {
   linkContacts,
 } from './identity'
 import { getDecryptedChannelToken, fetchSenderProfile } from './channels'
+import { mirrorMetaAvatar } from './mirror-avatar'
+import { isMetaCdnUrl } from './avatar-url'
 import { logContactActivity } from '@/lib/contacts/timeline'
 import type { ChannelType, Contact, Conversation, Message, MetaChannelConnection } from '@/types'
 
@@ -182,13 +184,19 @@ export async function processInboundMetaMessage(
           ? 'Instagram User'
           : 'Facebook User')
 
+    let resolvedAvatarUrl: string | null = profile?.profilePic || matchingContact?.avatar_url || null
+    if (profile?.profilePic) {
+      const mirrored = await mirrorMetaAvatar(db, accountId, channel, senderId, profile.profilePic)
+      if (mirrored) resolvedAvatarUrl = mirrored
+    }
+
     console.log(`[processInboundMetaMessage] Creating new contact with name: "${name}"`)
     contact = await createSocialContact(db, accountId, connection.user_id, {
       channel,
       socialId: senderId,
       name,
       username: profile?.username || null,
-      avatarUrl: profile?.profilePic || matchingContact?.avatar_url || null,
+      avatarUrl: resolvedAvatarUrl,
       linkedContactId: matchingContact?.id || null,
     })
 
@@ -257,9 +265,13 @@ export async function processInboundMetaMessage(
       updates.phone = phones[0]
     }
 
-    if (profile?.profilePic && profile.profilePic !== contact.avatar_url) {
-      console.log(`[processInboundMetaMessage] Updating contact avatar_url from profile`)
-      updates.avatar_url = profile.profilePic
+    if (profile?.profilePic && (!contact.avatar_url || isMetaCdnUrl(contact.avatar_url) || profile.profilePic !== contact.avatar_url)) {
+      const mirrored = await mirrorMetaAvatar(db, accountId, channel, senderId, profile.profilePic)
+      const nextAvatar = mirrored || profile.profilePic
+      if (nextAvatar !== contact.avatar_url) {
+        console.log(`[processInboundMetaMessage] Updating contact avatar_url from profile`)
+        updates.avatar_url = nextAvatar
+      }
     }
     if (channel === 'instagram' && profile?.username && profile.username.replace(/^@/, '') !== contact.ig_username) {
       updates.ig_username = profile.username.replace(/^@/, '')

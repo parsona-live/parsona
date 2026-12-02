@@ -69,6 +69,7 @@ import {
 } from "@/lib/whatsapp/template-message-view";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { AvatarChannelBadge, ChannelIcon, ChannelPillBadge } from "@/components/channels/channel-badge";
+import { getSafeAvatarUrl } from "@/lib/meta/avatar-url";
 import { DeleteConversationDialog } from "./delete-conversation-dialog";
 import { ClearChatDialog } from "./clear-chat-dialog";
 import { resolveAssignmentResult } from "@/lib/inbox/assignment";
@@ -1129,10 +1130,11 @@ export function MessageThread({
             </button>
           )}
           <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">
-            {contact?.avatar_url && !avatarFailed ? (
+            {getSafeAvatarUrl(contact?.avatar_url) && !avatarFailed ? (
               <img
-                src={contact.avatar_url}
+                src={getSafeAvatarUrl(contact?.avatar_url)}
                 alt=""
+                referrerPolicy="no-referrer"
                 className="h-9 w-9 rounded-full object-cover"
                 onError={() => setAvatarFailed(true)}
               />

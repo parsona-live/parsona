@@ -25,6 +25,7 @@ import { useTranslations } from "next-intl";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { LinkContactDialog } from "./link-contact-dialog";
 import { ChannelIcon, AvatarChannelBadge } from "@/components/channels/channel-badge";
+import { getSafeAvatarUrl } from "@/lib/meta/avatar-url";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 
@@ -431,10 +432,11 @@ export function ContactSidebar({
           <div className="flex items-center gap-3">
             {/* Single clean avatar with active channel badge */}
             <div className="relative shrink-0">
-              {contact.avatar_url && !avatarFailed ? (
+              {getSafeAvatarUrl(contact.avatar_url) && !avatarFailed ? (
                 <img
-                  src={contact.avatar_url}
+                  src={getSafeAvatarUrl(contact.avatar_url)}
                   alt={headerTitle}
+                  referrerPolicy="no-referrer"
                   className="h-14 w-14 rounded-full object-cover ring-2 ring-border shadow-xs"
                   onError={() => setAvatarFailed(true)}
                 />

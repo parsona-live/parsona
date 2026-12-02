@@ -4,6 +4,7 @@ import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
 
 import { cn } from "@/lib/utils"
+import { getSafeAvatarUrl } from "@/lib/meta/avatar-url"
 
 function Avatar({
   className,
@@ -25,10 +26,18 @@ function Avatar({
   )
 }
 
-function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
+function AvatarImage({
+  className,
+  src,
+  referrerPolicy = "no-referrer",
+  ...props
+}: AvatarPrimitive.Image.Props) {
+  const safeSrc = typeof src === "string" ? getSafeAvatarUrl(src) : src
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
+      src={safeSrc}
+      referrerPolicy={referrerPolicy}
       className={cn(
         "aspect-square size-full rounded-full object-cover",
         className

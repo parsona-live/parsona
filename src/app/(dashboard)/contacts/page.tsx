@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Contact, Tag, ContactTag, ContactGroup } from '@/types';
 import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -1268,17 +1269,17 @@ export default function ContactsPage() {
                           <div className="flex items-center gap-3">
                             {/* Avatar with primary channel badge */}
                             <div className="relative shrink-0">
-                              {contact.avatar_url ? (
-                                <img
-                                  src={contact.avatar_url}
-                                  alt={contact.name || 'Avatar'}
-                                  className="h-9 w-9 rounded-full object-cover ring-1 ring-border shadow-2xs"
-                                />
-                              ) : (
-                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground ring-1 ring-border">
+                              <Avatar className="h-9 w-9 ring-1 ring-border shadow-2xs">
+                                {contact.avatar_url && (
+                                  <AvatarImage
+                                    src={contact.avatar_url}
+                                    alt={contact.name || 'Avatar'}
+                                  />
+                                )}
+                                <AvatarFallback className="bg-muted text-xs font-semibold text-muted-foreground">
                                   {((contact.name || igHandle || fbUser || contact.phone || 'CU').replace(/^@/, '')[0] || 'C').toUpperCase()}
-                                </div>
-                              )}
+                                </AvatarFallback>
+                              </Avatar>
                               <AvatarChannelBadge channel={primaryChannel} size="sm" />
                             </div>
 

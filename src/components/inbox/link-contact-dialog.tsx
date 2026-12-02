@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { createClient } from '@/lib/supabase/client';
 import { ChannelIcon } from '@/components/channels/channel-badge';
+import { getSafeAvatarUrl } from '@/lib/meta/avatar-url';
 import type { Contact } from '@/types';
 
 interface LinkContactDialogProps {
@@ -157,9 +158,17 @@ export function LinkContactDialog({
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted shrink-0 text-xs font-semibold">
-                        {c.avatar_url ? (
-                          <img src={c.avatar_url} alt="" className="h-7 w-7 rounded-full object-cover" />
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted shrink-0 text-xs font-semibold overflow-hidden">
+                        {getSafeAvatarUrl(c.avatar_url) ? (
+                          <img
+                            src={getSafeAvatarUrl(c.avatar_url)}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                            className="h-7 w-7 rounded-full object-cover"
+                          />
                         ) : (
                           c.name?.charAt(0).toUpperCase() || '?'
                         )}

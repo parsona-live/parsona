@@ -36,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ConversationListSkeleton } from "@/components/skeletons/page-skeletons";
 
 import { AvatarChannelBadge, ChannelIcon } from "@/components/channels/channel-badge";
@@ -681,22 +682,14 @@ function ConversationItem({
     >
       {/* Avatar with Channel Badge */}
       <span className="relative shrink-0">
-        <span
-          className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium",
-            avatarColor
+        <Avatar className="h-10 w-10">
+          {contact?.avatar_url && (
+            <AvatarImage src={contact.avatar_url} alt={displayName} />
           )}
-        >
-          {contact?.avatar_url ? (
-            <img
-              src={contact.avatar_url}
-              alt={displayName}
-              className="h-10 w-10 rounded-full object-cover"
-            />
-          ) : (
-            initials
-          )}
-        </span>
+          <AvatarFallback className={cn("text-sm font-medium", avatarColor)}>
+            {initials}
+          </AvatarFallback>
+        </Avatar>
         <AvatarChannelBadge channel={conversation.channel} />
       </span>
 
