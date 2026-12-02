@@ -42,14 +42,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://www.parsona.live"),
   title: {
-    default: "wacrm",
-    template: "%s — wacrm",
+    default: "Parsona — WhatsApp, Instagram & Facebook Automation CRM",
+    template: "%s — Parsona",
   },
+  applicationName: "Parsona",
   robots: {
     index: false,
     follow: false,
   },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   icons: {
     icon: [{ url: "/icon" }],
   },

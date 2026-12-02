@@ -421,7 +421,7 @@ export function EmailSettings() {
                   </Label>
                   <Select
                     value={smtpEncryption}
-                    onValueChange={(val) => setSmtpEncryption(val as any)}
+                    onValueChange={(val) => setSmtpEncryption(val as 'tls' | 'ssl' | 'none')}
                     disabled={!canEditSettings}
                   >
                     <SelectTrigger id="smtp-enc" className="bg-background">

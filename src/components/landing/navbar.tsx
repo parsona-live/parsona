@@ -3,20 +3,25 @@
 import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 import { ArrowRight, Menu, X } from 'lucide-react'
-import { BTN_PRIMARY, BTN_SECONDARY, BTN_SM, DISPLAY_FONT, MONO_FONT, ParsonaMark, SERIF_FONT } from './shared'
+import { BTN_PRIMARY, BTN_SM, MONO_FONT } from './shared'
+import { ParsonaLogo } from '@/components/ui/parsona-logo'
 
 const NAV_LINKS = [
-  { href: '#platform', id: 'platform', label: 'Product' },
-  { href: '#channels', id: 'channels', label: 'Channels' },
-  { href: '#automation', id: 'automation', label: 'Workflows' },
-  { href: '#use-cases', id: 'use-cases', label: 'Use cases' },
-  { href: '#pricing', id: 'pricing', label: 'Pricing' },
-  { href: '#faq', id: 'faq', label: 'FAQ' },
+  { href: '#platform', pageHref: '/features', id: 'platform', label: 'Product' },
+  { href: '#channels', pageHref: '/channels', id: 'channels', label: 'Channels' },
+  { href: '#automation', pageHref: '/features#automation', id: 'automation', label: 'Workflows' },
+  { href: '#use-cases', pageHref: '/channels#use-cases', id: 'use-cases', label: 'Use cases' },
+  { href: '#pricing', pageHref: '/pricing', id: 'pricing', label: 'Pricing' },
+  { href: '#faq', pageHref: '/faq', id: 'faq', label: 'FAQ' },
 ]
 
-export function Navbar({ user }: { user?: User | null }) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function Navbar({ user: _user }: { user?: User | null }) {
+  const pathname = usePathname()
+  const isHome = pathname === '/'
   const [bannerVisible, setBannerVisible] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState<string>('')
@@ -49,7 +54,7 @@ export function Navbar({ user }: { user?: User | null }) {
     <>
       {/* Top Announcement Bar */}
       {bannerVisible && (
-        <div className="relative overflow-hidden bg-[#D5DCE4] text-[#0A0A0A] border-b border-[#E5E5E5] px-10 py-2 text-center">
+        <div className="relative overflow-hidden bg-[#D5DCE4] text-[#0A0A0A] border-b border-[#E5E5E5] pl-4 pr-9 sm:px-10 py-2 text-center">
           <Image
             src="/images/iridescent-orb.webp"
             alt=""
@@ -70,10 +75,10 @@ export function Navbar({ user }: { user?: User | null }) {
           />
           <a
             href="#waitlist"
-            className={`relative z-10 inline-flex items-center justify-center gap-2 ${MONO_FONT} text-[11.5px] tracking-[0.02em] text-[#27272A] hover:text-[#0A0A0A] transition-colors`}
+            className={`relative z-10 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 ${MONO_FONT} text-[11px] sm:text-[11.5px] tracking-[0.02em] text-[#27272A] hover:text-[#0A0A0A] transition-colors`}
           >
-            <span>Early access opening soon for founding teams — Priority onboarding included</span>
-            <span className="underline underline-offset-4 text-[#0A0A0A] font-semibold">Join waitlist</span>
+            <span>Early access opening soon for founding teams — Priority onboarding included.</span>
+            <span className="underline underline-offset-4 text-[#0A0A0A] font-semibold">Join the waitlist</span>
             <ArrowRight className="w-3 h-3" />
           </a>
           <button
@@ -91,8 +96,9 @@ export function Navbar({ user }: { user?: User | null }) {
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
         <div className="max-w-[1200px] mx-auto px-6 max-[720px]:px-4 flex items-center justify-between h-16 gap-6">
           {/* Brand */}
-          <Link
+          <ParsonaLogo
             href="/"
+            mode="light"
             onClick={(e) => {
               setActiveId('')
               setMobileMenuOpen(false)
@@ -104,21 +110,17 @@ export function Navbar({ user }: { user?: User | null }) {
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }
             }}
-            className={`flex items-center gap-2.5 ${SERIF_FONT} text-[22px] font-normal tracking-[-0.02em] text-[#0A0A0A] shrink-0`}
-            aria-label="Parsona home"
-          >
-            <ParsonaMark variant="dark" />
-            <span className="leading-none">Parsona</span>
-          </Link>
+          />
 
           {/* Desktop Navigation */}
           <nav aria-label="Main" className="hidden min-[981px]:flex items-center gap-1">
             {NAV_LINKS.map((link) => {
-              const isActive = activeId === link.id
+              const targetHref = isHome ? link.href : link.pageHref
+              const isActive = isHome ? activeId === link.id : pathname === link.pageHref
               return (
-                <a
+                <Link
                   key={link.href}
-                  href={link.href}
+                  href={targetHref}
                   onClick={() => setActiveId(link.id)}
                   className={`px-3 py-1.5 rounded-[6px] text-[13.5px] transition-colors whitespace-nowrap ${
                     isActive
@@ -127,28 +129,20 @@ export function Navbar({ user }: { user?: User | null }) {
                   }`}
                 >
                   {link.label}
-                </a>
+                </Link>
               )
             })}
           </nav>
 
           {/* Desktop Actions */}
           <div className="hidden min-[981px]:flex items-center gap-2 shrink-0">
-            {user ? (
-              <Link href="/inbox" className={`${BTN_PRIMARY} ${BTN_SM}`}>
-                <span>Open workspace</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className={`${BTN_SECONDARY} ${BTN_SM}`}>
-                  Sign in
-                </Link>
-                <a href="#waitlist" className={`${BTN_PRIMARY} ${BTN_SM}`}>
-                  Join waitlist
-                </a>
-              </>
-            )}
+            <Link
+              href={isHome ? '#waitlist' : '/#waitlist'}
+              className={`${BTN_PRIMARY} ${BTN_SM} !bg-[#0A0A0A] !text-white !border-[#0A0A0A] hover:!bg-[#0A0A0A] hover:!text-white`}
+            >
+              <span>Join waitlist</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           {/* Mobile Toggle */}
@@ -173,9 +167,9 @@ export function Navbar({ user }: { user?: User | null }) {
           >
             <div className="flex flex-col divide-y divide-[#E5E5E5]">
               {NAV_LINKS.map((link) => (
-                <a
+                <Link
                   key={link.href}
-                  href={link.href}
+                  href={isHome ? link.href : link.pageHref}
                   onClick={() => {
                     setActiveId(link.id)
                     setMobileMenuOpen(false)
@@ -183,36 +177,18 @@ export function Navbar({ user }: { user?: User | null }) {
                   className="py-3.5 text-[15px] font-medium text-[#0A0A0A]"
                 >
                   {link.label}
-                </a>
+                </Link>
               ))}
             </div>
             <div className="mt-5 flex flex-col gap-2.5">
-              {user ? (
-                <Link
-                  href="/inbox"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`${BTN_PRIMARY} w-full`}
-                >
-                  Open workspace
-                </Link>
-              ) : (
-                <>
-                  <a
-                    href="#waitlist"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`${BTN_PRIMARY} w-full`}
-                  >
-                    Join waitlist
-                  </a>
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`${BTN_SECONDARY} w-full`}
-                  >
-                    Sign in
-                  </Link>
-                </>
-              )}
+              <Link
+                href={isHome ? '#waitlist' : '/#waitlist'}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`${BTN_PRIMARY} w-full !bg-[#0A0A0A] !text-white !border-[#0A0A0A] hover:!bg-[#0A0A0A] hover:!text-white`}
+              >
+                <span>Join waitlist</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </nav>
         )}

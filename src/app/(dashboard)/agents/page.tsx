@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { Settings2, BarChart3 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
@@ -20,11 +20,11 @@ export default function AgentsPage() {
   const { accountRole } = useAuth();
   const canViewUsage = accountRole ? canEditSettings(accountRole) : false;
   const [tab, setTab] = useState<Tab>('setup');
-  const [decided, setDecided] = useState(false);
-
-  useEffect(() => {
-    setDecided(true);
-  }, []);
+  const decided = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   if (!decided) {
     return <AgentsPageSkeleton />;

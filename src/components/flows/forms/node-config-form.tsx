@@ -104,14 +104,22 @@ export function NodeConfigForm({
         />
       );
 
-    case "send_message":
+    case "send_message": {
+      const msgCfg = cfg as {
+        header_type?: "none" | "text" | "image" | "video" | "document";
+        header_text?: string;
+        header_media_url?: string;
+        header_filename?: string;
+        text?: string;
+        next_node_key?: string;
+      };
       return (
         <div className="space-y-3">
           <HeaderMediaSelector
-            headerType={(cfg as any).header_type}
-            headerText={(cfg as any).header_text}
-            headerMediaUrl={(cfg as any).header_media_url}
-            headerFilename={(cfg as any).header_filename}
+            headerType={msgCfg.header_type}
+            headerText={msgCfg.header_text}
+            headerMediaUrl={msgCfg.header_media_url}
+            headerFilename={msgCfg.header_filename}
             onChange={(patch) => onUpdateConfig(patch)}
           />
           <PromptOrTextInput
@@ -125,7 +133,7 @@ export function NodeConfigForm({
           />
           <TranslationsSection node={node} onUpdateConfig={onUpdateConfig} />
           <NextNodeRow
-            value={(cfg as { next_node_key?: string }).next_node_key ?? ""}
+            value={msgCfg.next_node_key ?? ""}
             allNodes={allNodes}
             currentKey={node.node_key}
             onChange={(v) => onUpdateConfig({ next_node_key: v })}
@@ -133,6 +141,7 @@ export function NodeConfigForm({
           />
         </div>
       );
+    }
 
     case "send_buttons":
       return (

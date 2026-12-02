@@ -1,13 +1,12 @@
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
 import {
   BlueprintFrame,
   BTN_PRIMARY,
   DISPLAY_FONT,
-  MediaPlaceholder,
   MONO_FONT,
   SectionEyebrow,
   SERIF_FONT,
@@ -20,6 +19,7 @@ interface UseCaseCard {
   badgeText: string
   title: string
   description: string
+  image?: string
   slot: string
   chips: string[]
 }
@@ -31,6 +31,7 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#166534',
     title: 'D2C & retail',
     description: 'WhatsApp catalogues, cart recovery, COD verification and live shipping updates.',
+    image: '/images/use-cases/d2c-retail.jpg',
     slot: 'Image · D2C Store',
     chips: ['Cart recovery', 'COD verify'],
   },
@@ -40,6 +41,7 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#5B21B6',
     title: 'Real estate',
     description: 'Qualify Meta ad leads by budget & BHK, drop brochures and book site visits.',
+    image: '/images/use-cases/real-estate.jpg',
     slot: 'Image · Real Estate',
     chips: ['Site visits', 'Lead scoring'],
   },
@@ -49,6 +51,7 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#1E40AF',
     title: 'Clinics & services',
     description: 'Bookings, reschedules and appointment reminders on autopilot with 1-tap handoff.',
+    image: '/images/use-cases/clinics-services.jpg',
     slot: 'Image · Clinic Desk',
     chips: ['Appointments', 'Reminders'],
   },
@@ -58,6 +61,7 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#92400E',
     title: 'Agencies',
     description: 'Manage multiple client brands from one login with separate numbers and roles.',
+    image: '/images/use-cases/agencies.jpg',
     slot: 'Image · Agency Team',
     chips: ['Multi-brand', 'Roles'],
   },
@@ -67,56 +71,33 @@ const USE_CASE_CARDS: UseCaseCard[] = [
     badgeText: '#9F1239',
     title: 'Coaching & courses',
     description: 'Answer course FAQs instantly, book counselling calls and send batch reminders.',
+    image: '/images/use-cases/coaching-education.jpg',
     slot: 'Image · Coaching',
     chips: ['Admissions', 'Fee alerts'],
-  },
-  {
-    badge: 'Local',
-    badgeBg: '#ECFDF5',
-    badgeText: '#166534',
-    title: 'Salons & automotive',
-    description: 'Confirm bookings, schedule test drives and collect Google reviews automatically.',
-    slot: 'Image · Local Studio',
-    chips: ['Rebooking', 'Reviews'],
-  },
-]
-
-const QUOTES = [
-  {
-    tab: 'Clinic Operations',
-    quote:
-      '“We consolidated WhatsApp, Instagram DMs, and appointment reminders into one timeline — cutting our manual follow-up time by 75%.”',
-    author: 'Dr. Arjun Mehta',
-    role: 'Founder, Krishna Skin & Hair Clinic',
-    slot: 'Portrait · Dr. Arjun Mehta',
-  },
-  {
-    tab: 'D2C Support',
-    quote:
-      '“Abandoned cart recovery and COD confirmations on WhatsApp boosted our prepaid conversions within the first two weeks.”',
-    author: 'Rhea Kapoor',
-    role: 'Head of Growth, Loom & Thread D2C',
-    slot: 'Portrait · Rhea Kapoor',
-  },
-  {
-    tab: 'Real Estate',
-    quote:
-      '“Every Meta lead gets an instant brochure and budget qualification on WhatsApp before our sales advisors even pick up the phone.”',
-    author: 'Vikram Deshmukh',
-    role: 'VP Sales, Horizon Realty Group',
-    slot: 'Portrait · Vikram Deshmukh',
   },
 ]
 
 function CompactUseCaseCard({ card }: { card: UseCaseCard }) {
   return (
-    <article className="w-[300px] shrink-0 bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 shadow-[var(--shadow-card)] hover:border-[#0A0A0A] transition-colors flex flex-col">
-      <MediaPlaceholder
-        type="image"
-        label={card.slot}
-        aspectClass="aspect-[16/10]"
-        className="mb-3"
-      />
+    <article className="group w-[280px] sm:w-[300px] shrink-0 bg-white border border-[#E5E5E5] rounded-[10px] p-3.5 shadow-[var(--shadow-card)] hover:border-[#0A0A0A] transition-colors flex flex-col">
+      {card.image ? (
+        <div className="relative aspect-[16/10] w-full rounded-[7px] overflow-hidden border border-[#E5E5E5] bg-[#FAFAFA] mb-3">
+          <Image
+            src={card.image}
+            alt={card.title}
+            fill
+            unoptimized
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        </div>
+      ) : (
+        <MediaPlaceholder
+          type="image"
+          label={card.slot}
+          aspectClass="aspect-[16/10]"
+          className="mb-3"
+        />
+      )}
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span
           className={`${MONO_FONT} font-medium text-[10px] uppercase tracking-[0.06em] px-2 py-0.5 rounded-[4px]`}
@@ -146,12 +127,9 @@ function CompactUseCaseCard({ card }: { card: UseCaseCard }) {
 }
 
 export function UseCasesSection() {
-  const [activeQuote, setActiveQuote] = useState(0)
-  const currentQuote = QUOTES[activeQuote]
-
   return (
     <section id="use-cases">
-      <BlueprintFrame className="py-20 max-[720px]:py-12 overflow-hidden">
+      <BlueprintFrame className="py-20 max-[720px]:py-12">
         <div className="px-8 max-[720px]:px-4">
           <FadeUp distance={10}>
             <div className="flex items-end justify-between gap-6 flex-wrap">
@@ -229,54 +207,6 @@ export function UseCasesSection() {
               <ArrowRight className="w-4 h-4" />
             </a>
           </article>
-
-          {/* Interactive 3-Tab Customer Quote Block */}
-          <div className="border border-[#E5E5E5] rounded-[10px] overflow-hidden bg-[#FAFAFA]">
-            <div className="grid grid-cols-3 border-b border-[#E5E5E5] bg-white" role="tablist">
-              {QUOTES.map((q, idx) => {
-                const active = activeQuote === idx
-                return (
-                  <button
-                    key={q.tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveQuote(idx)}
-                    className={`px-4 py-3 text-left ${MONO_FONT} text-[11px] uppercase transition-colors cursor-pointer ${
-                      idx < QUOTES.length - 1 ? 'border-r border-[#E5E5E5]' : ''
-                    } ${
-                      active
-                        ? 'font-semibold text-[#0A0A0A] bg-[#FAFAFA] border-b-2 border-b-[#2563EB]'
-                        : 'text-[#71717A] hover:text-[#0A0A0A]'
-                    }`}
-                  >
-                    {q.tab}
-                  </button>
-                )
-              })}
-            </div>
-            <div className="p-8 max-[720px]:p-5 grid grid-cols-[1.4fr_0.6fr] max-[860px]:grid-cols-1 gap-8 items-center">
-              <div>
-                <blockquote
-                  className={`${SERIF_FONT} text-[clamp(22px,2.5vw,29px)] leading-[1.25] tracking-[-0.015em] text-[#0A0A0A]`}
-                >
-                  {currentQuote.quote}
-                </blockquote>
-                <div className="mt-5">
-                  <div className="text-[14px] font-semibold text-[#0A0A0A]">
-                    {currentQuote.author}
-                  </div>
-                  <div className="text-[13px] text-[#71717A]">{currentQuote.role}</div>
-                </div>
-              </div>
-              <MediaPlaceholder
-                type="image"
-                label={currentQuote.slot}
-                hint="1:1 customer headshot"
-                aspectClass="aspect-square max-w-[200px] w-full mx-auto"
-              />
-            </div>
-          </div>
         </div>
       </BlueprintFrame>
     </section>

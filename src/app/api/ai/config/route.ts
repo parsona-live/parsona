@@ -8,7 +8,13 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
 import { validateAiCredentials } from '@/lib/ai/validate'
 import { embedTexts } from '@/lib/ai/embeddings'
-import { AiError, type AiProvider } from '@/lib/ai/types'
+import {
+  AiError,
+  type AiLanguage,
+  type AiProvider,
+  type AiResponseLength,
+  type AiTone,
+} from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
 import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
 import { parseAiPersona, injectAiPersona } from '@/lib/ai/defaults'
@@ -244,9 +250,9 @@ export async function POST(request: Request) {
     let finalSystemPrompt = systemPrompt
     if (language || tone || responseLength) {
       finalSystemPrompt = injectAiPersona(systemPrompt, {
-        language: language as any,
-        tone: tone as any,
-        responseLength: responseLength as any,
+        language: language as AiLanguage | undefined,
+        tone: tone as AiTone | undefined,
+        responseLength: responseLength as AiResponseLength | undefined,
       })
     }
 

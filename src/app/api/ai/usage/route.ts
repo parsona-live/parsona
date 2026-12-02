@@ -70,10 +70,11 @@ export async function GET(request: Request) {
             .range(from, to),
         MAX_ROWS + 1,
       )
-    } catch (queryErr: any) {
+    } catch (queryErr: unknown) {
       // If DB has not applied migration 070 (cost column), retry without cost
-      const msg = String(queryErr?.message || '')
-      if (msg.includes('cost') || queryErr?.code === '42703') {
+      const errObj = queryErr as { message?: string; code?: string } | null
+      const msg = String(errObj?.message || '')
+      if (msg.includes('cost') || errObj?.code === '42703') {
         try {
           all = await fetchPagesUpTo<UsageRow>(
             (from, to) =>
@@ -188,7 +189,7 @@ export async function GET(request: Request) {
 
       if (i < 50) {
         recentLogs.push({
-          id: (r as any).id,
+          id: r.id,
           created_at: r.created_at,
           mode: r.mode,
           provider: r.provider,

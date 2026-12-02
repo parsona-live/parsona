@@ -185,11 +185,11 @@ function BodyText({ children, lines = 3 }: { children: React.ReactNode; lines?: 
 }
 
 function NodeBodyVisual({ node }: { node: BuilderNode }) {
-  const cfg = (node.config ?? {}) as Record<string, any>;
-  const headerType = cfg.header_type;
-  const headerMediaUrl = cfg.header_media_url;
-  const headerText = cfg.header_text;
-  const headerFilename = cfg.header_filename;
+  const cfg = (node.config ?? {}) as Record<string, unknown>;
+  const headerType = cfg.header_type as string | undefined;
+  const headerMediaUrl = cfg.header_media_url as string | undefined;
+  const headerText = cfg.header_text as string | undefined;
+  const headerFilename = cfg.header_filename as string | undefined;
 
   // Optional header (image / video / document / text) shared by the
   // message-like nodes. Kept to a single quiet line, or a short
@@ -280,7 +280,7 @@ function NodeBodyVisual({ node }: { node: BuilderNode }) {
           {address && <BodyText lines={2}>{address}</BodyText>}
           {lat !== undefined && lng !== undefined && (
             <Chip>
-              {lat}, {lng}
+              {String(lat)}, {String(lng)}
             </Chip>
           )}
         </>
@@ -639,7 +639,7 @@ function NodeBodyVisual({ node }: { node: BuilderNode }) {
       const unit = (cfg.unit as string) || 'minutes';
       return (
         <IconLine icon={Clock}>
-          Wait {amt} {unit}
+          Wait {String(amt)} {unit}
         </IconLine>
       );
     }
@@ -1122,7 +1122,11 @@ function FlowNodeCard({ data, selected }: NodeProps) {
   const c = nodeColors(node.node_type);
   const slots = outgoingSlots(node);
   const isMultiSlot = slots.length > 1;
-  const cfg = (node.config ?? {}) as Record<string, any>;
+  const cfg = (node.config ?? {}) as {
+    assign_to?: string;
+    agent_name?: string;
+    agent_email?: string;
+  };
 
   // Custom Trigger Card (Matching User Screenshot)
   if (node.node_type === 'trigger') {

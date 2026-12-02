@@ -660,7 +660,7 @@ export function MessageBubble({
 
   const effectiveChannel: ChannelType = (message.channel || channel || "whatsapp") as ChannelType;
   const isAgent = message.sender_type === "agent" || message.sender_type === "bot";
-  const isSystem = (message as any).sender_type === "system";
+  const isSystem = (message.sender_type as string) === "system";
   const time = format(new Date(message.created_at), "HH:mm");
   const isFlowTrigger = message.content_text?.startsWith("⚡ Flow:");
 

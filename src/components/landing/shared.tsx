@@ -11,16 +11,22 @@ export const MONO_FONT = '[font-family:var(--font-lmono)]'
 export const BTN_BASE =
   'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[6px] font-medium text-[14px] border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55'
 
-export const BTN_PRIMARY = `${BTN_BASE} bg-[#0A0A0A] text-white border-[#0A0A0A] hover:bg-[#262626] active:bg-black`
+export const BTN_PRIMARY = `${BTN_BASE} bg-[#0A0A0A] text-white border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white active:bg-black`
 export const BTN_DARK = BTN_PRIMARY
 export const BTN_SECONDARY = `${BTN_BASE} bg-white text-[#0A0A0A] border-[#E5E5E5] hover:bg-[#F7F7F7] hover:border-[#D4D4D4]`
 export const BTN_OUTLINE = BTN_SECONDARY
 export const BTN_GREEN = `${BTN_BASE} bg-white text-[#0A0A0A] border-white hover:bg-[#F4F4F5] font-medium`
 export const BTN_SM = '!h-9 !px-3.5 !text-[13.5px]'
 
-export function ParsonaMark({ variant = 'dark' }: { variant?: 'dark' | 'green' | 'inverse' }) {
+export function ParsonaMark({
+  variant = 'dark',
+  className = '',
+}: {
+  variant?: 'dark' | 'green' | 'inverse'
+  className?: string
+}) {
   const isInverse = variant === 'green' || variant === 'inverse'
-  return <ParsonaLogoMark variant={isInverse ? 'inverse' : 'primary'} size={30} />
+  return <ParsonaLogoMark variant={isInverse ? 'inverse' : 'primary'} size={30} className={className} />
 }
 
 interface SectionEyebrowProps {
@@ -40,7 +46,7 @@ export function SectionEyebrow({
         align === 'center' ? 'justify-center mx-auto' : ''
       } mb-3.5 ${MONO_FONT} text-[11px] font-medium tracking-[0.1em] uppercase text-[#52525B] ${className}`}
     >
-      <span className="w-1.5 h-1.5 bg-[#2563EB] shrink-0" aria-hidden="true" />
+      <span className="w-1.5 h-1.5 bg-[#0A0A0A] shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </div>
   )
@@ -86,11 +92,11 @@ export function BlueprintFrame({
           <>
             <span
               aria-hidden="true"
-              className="hidden min-[1220px]:block absolute -top-[3px] -left-[3px] w-[6px] h-[6px] bg-[#2563EB]"
+              className="hidden min-[1220px]:block absolute -top-[3px] -left-[3px] w-[6px] h-[6px] bg-[#0A0A0A]"
             />
             <span
               aria-hidden="true"
-              className="hidden min-[1220px]:block absolute -top-[3px] -right-[3px] w-[6px] h-[6px] bg-[#2563EB]"
+              className="hidden min-[1220px]:block absolute -top-[3px] -right-[3px] w-[6px] h-[6px] bg-[#0A0A0A]"
             />
           </>
         )}

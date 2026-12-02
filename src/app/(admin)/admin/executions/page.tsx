@@ -25,17 +25,33 @@ export default async function AdminExecutionsPage() {
     .order("started_at", { ascending: false })
     .limit(100);
 
-  const initialExecutions: ExecutionRow[] = (runs || []).map((r: any) => ({
-    id: r.id,
-    flow_id: r.flow_id,
-    flow_name: r.flows?.name || "Automated Flow",
-    account_id: r.account_id,
-    account_name: r.accounts?.name || "Unknown Tenant",
-    status: r.status,
-    started_at: r.started_at,
-    completed_at: r.completed_at,
-    error_message: r.error_message,
-  }));
+  type RawRunRow = {
+    id: string;
+    flow_id: string;
+    account_id: string;
+    status: string;
+    started_at: string;
+    completed_at: string | null;
+    error_message: string | null;
+    flows: { name?: string | null } | { name?: string | null }[] | null;
+    accounts: { name?: string | null } | { name?: string | null }[] | null;
+  };
+
+  const initialExecutions: ExecutionRow[] = ((runs || []) as unknown as RawRunRow[]).map((r) => {
+    const flowObj = Array.isArray(r.flows) ? r.flows[0] : r.flows;
+    const accountObj = Array.isArray(r.accounts) ? r.accounts[0] : r.accounts;
+    return {
+      id: r.id,
+      flow_id: r.flow_id,
+      flow_name: flowObj?.name || "Automated Flow",
+      account_id: r.account_id,
+      account_name: accountObj?.name || "Unknown Tenant",
+      status: r.status,
+      started_at: r.started_at,
+      completed_at: r.completed_at,
+      error_message: r.error_message,
+    };
+  });
 
   return <ExecutionsMonitor initialExecutions={initialExecutions} />;
 }

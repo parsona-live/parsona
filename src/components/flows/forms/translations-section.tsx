@@ -35,17 +35,32 @@ const LANGUAGE_LABELS: Record<string, { name: string; flag: string }> = {
   ar: { name: "Arabic", flag: "🇦🇪" },
 };
 
+interface TranslationItem {
+  text?: string;
+  prompt_text?: string;
+  caption?: string;
+  message?: string;
+  invalid_message?: string;
+  header_text?: string;
+  footer_text?: string;
+  buttons?: Array<{ reply_id: string; title: string }>;
+}
+
 export function TranslationsSection({ node, onUpdateConfig }: TranslationsSectionProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const cfg = (node.config || {}) as Record<string, any>;
-  const translations = (cfg.translations || {}) as Record<string, any>;
+  const cfg = (node.config || {}) as {
+    translations?: Record<string, TranslationItem>;
+    header_text?: string;
+    footer_text?: string;
+  };
+  const translations = cfg.translations || {};
   const locales = Object.keys(translations);
 
   const [selectedLocale, setSelectedLocale] = useState<string>(locales[0] || "hinglish");
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   // Active translation object for the selected locale
-  const activeTranslation = (translations[selectedLocale] || {}) as Record<string, any>;
+  const activeTranslation: TranslationItem = translations[selectedLocale] || {};
 
   // Form states for active locale
   const [formText, setFormText] = useState<string>(

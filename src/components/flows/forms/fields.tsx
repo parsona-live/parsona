@@ -52,7 +52,7 @@ export function VariableDropdown({
   const seen = new Set<string>();
 
   for (const n of allNodes) {
-    const cfg = (n.config || {}) as Record<string, any>;
+    const cfg = (n.config || {}) as { var_key?: string };
     if ((n.node_type === "collect_input" || n.node_type === "input_flow") && cfg.var_key) {
       let key = String(cfg.var_key).trim();
       if (key.startsWith("vars.")) {
@@ -362,7 +362,7 @@ export function HeaderMediaSelector({
               type="button"
               onClick={() =>
                 onChange({
-                  header_type: opt.id as any,
+                  header_type: opt.id as "none" | "text" | "image" | "video" | "document",
                   ...(opt.id === "none"
                     ? { header_text: "", header_media_url: "", header_filename: "" }
                     : {}),

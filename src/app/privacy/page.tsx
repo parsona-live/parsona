@@ -3,9 +3,16 @@ import Link from 'next/link'
 import { LegalPageShell, type LegalSection } from '@/components/landing/legal-page-shell'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Parsona',
+  title: 'Privacy Policy',
   description:
     'How Parsona collects, processes, protects, and deletes personal data in compliance with India’s Digital Personal Data Protection Act, 2023 (DPDP Act) and IT Act, 2000.',
+  alternates: {
+    canonical: '/privacy',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 }
 
 const SECTIONS: LegalSection[] = [

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { Suspense, useMemo, useState, useCallback, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -55,14 +55,16 @@ function SettingsPageInner() {
   // section — deep-linkable, and it keeps the existing links in the
   // app sidebar/header working. Legacy tab values (tags, custom-fields)
   // resolve onto their new home; unknown/empty → the Overview landing.
+  const tabParam = searchParams.get('tab');
+  const [prevTabParam, setPrevTabParam] = useState(tabParam);
   const [section, setSection] = useState<SettingsSection>(() =>
-    resolveSection(searchParams.get('tab')),
+    resolveSection(tabParam),
   );
 
-  useEffect(() => {
-    const tabParam = searchParams.get('tab');
+  if (tabParam !== prevTabParam) {
+    setPrevTabParam(tabParam);
     setSection(resolveSection(tabParam));
-  }, [searchParams]);
+  }
 
   const go = useCallback((next: SettingsSection) => {
     setSection(next);

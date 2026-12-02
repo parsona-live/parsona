@@ -1,0 +1,35 @@
+# Parsona
+
+> Parsona is an omnichannel customer communication and CRM platform that brings WhatsApp Business API, Instagram DMs, and Facebook Messenger into one shared team inbox with broadcasts, a built-in sales CRM, a visual flow builder, and AI agents.
+
+## Website & Source
+- Website: https://www.parsona.live
+- GitHub: https://github.com/parsona-live/parsona
+- Contact: hello@parsona.live
+
+## Key Pages
+- Home: https://www.parsona.live/
+- How It Works (Inbox, CRM, Flow Builder, AI): https://www.parsona.live/features
+- Channels (WhatsApp, Instagram, Facebook): https://www.parsona.live/channels
+- Pricing: https://www.parsona.live/pricing
+- About Parsona: https://www.parsona.live/about
+- FAQ & Onboarding: https://www.parsona.live/faq
+
+## Core Platform Capabilities
+- **Shared Omnichannel Inbox:** Manage WhatsApp, Instagram DMs, story replies, comment-to-DM flows, and Facebook Messenger from a single unified customer timeline with team assignment, internal notes, and quick replies.
+- **Official Meta Business API Integration:** Built exclusively on official Meta APIs for WhatsApp Business, Instagram, and Facebook Messenger (zero risk of unofficial-tool bans). Connects in ~10 minutes.
+- **Visual Flow Builder & Automations:** No-code drag-and-drop flow builder with interactive buttons, lists, carousels, input validation, conditional branching, webhook actions, and multilingual translation caching.
+- **Broadcast Campaigns:** Send approved WhatsApp template broadcasts with CSV imports, segment targeting, delivery tracking, and retry controls.
+- **Built-in CRM & Sales Pipelines:** Unified contact profiles with custom fields, tags, order history, and visual deal pipelines.
+- **AI Agents & Knowledge Base (RAG):** Configurable AI auto-reply and draft-assist modes grounded in your uploaded business profile and knowledge documents, with one-click human handoff.
+
+## Plans & Early-Access Pricing (INR)
+- **Starter (₹1,499/mo or ₹1,199/mo billed yearly):** 1 official WhatsApp Business number, up to 3 team members, 2,000 contacts, basic rule-based automations.
+- **Growth (₹4,999/mo or ₹3,999/mo billed yearly):** 3 WhatsApp numbers + Instagram & Facebook, up to 10 team members, 25,000 contacts, 5,000 AI replies, full visual flow builder, broadcasts, and CRM pipelines.
+- **Custom (Contact sales):** Unlimited channels, unlimited team members & contacts, webhooks & API access, multi-brand workspace, dedicated account manager & SLA.
+
+## Compliance & Policies
+- Privacy Policy (DPDP Act, 2023 & IT Act, 2000): https://www.parsona.live/privacy
+- Terms & Conditions: https://www.parsona.live/terms
+- Personal Data Protection & Meta Data Deletion: https://www.parsona.live/data-policy
+- Sitemap: https://www.parsona.live/sitemap.xml

@@ -1893,7 +1893,7 @@ async function advanceFromNodeKey(
     }
     if (node.node_type === "send_email") {
       const cfg = node.config as unknown as SendEmailNodeConfig;
-      let rawTo = cfg.to_email || "{{contact.email}}";
+      const rawTo = cfg.to_email || "{{contact.email}}";
       let toEmail = interpolateVars(rawTo, run.vars).trim();
 
       // If toEmail unresolved, check run.vars.email or fetch from contact
@@ -3095,12 +3095,13 @@ async function claimReplyTransition(
       run.transition_seq = nextSeq;
       run.reprompt_count = 0;
       return true;
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (attempt < 2) {
         await new Promise((r) => setTimeout(r, 100 * (attempt + 1)));
         continue;
       }
-      console.error("[flows] claimReplyTransition exception:", err?.message ?? err);
+      const message = err instanceof Error ? err.message : String(err);
+      console.error("[flows] claimReplyTransition exception:", message);
       return false;
     }
   }

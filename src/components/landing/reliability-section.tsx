@@ -25,7 +25,7 @@ export function ReliabilitySection() {
             </h2>
           </div>
 
-          <div className="mt-14 bg-white border border-[var(--border)] rounded-[20px] p-8 shadow-[var(--shadow-card)]">
+          <div className="mt-14 bg-white border border-[var(--border)] rounded-[20px] p-8 max-[720px]:p-5 shadow-[var(--shadow-card)]">
             <div className="flex items-center justify-between gap-[14px] flex-wrap">
               <b className={`flex items-center gap-[10px] ${DISPLAY_FONT} text-[22px] tracking-[-0.025em] text-[var(--text-heading)]`}>
                 <span className="w-2.5 h-2.5 rounded-full bg-[var(--success)]" />

@@ -110,7 +110,7 @@ export async function engineSendInteractive(
       sections: payload.sections,
     })
   }
-  throw new Error(`Unsupported interactive payload kind for automations: ${(payload as any).kind}`)
+  throw new Error(`Unsupported interactive payload kind for automations: ${(payload as { kind?: string }).kind}`)
 }
 
 type SendInput =
