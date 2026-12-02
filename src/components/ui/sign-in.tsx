@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
-import { ParsonaLogoMark } from '@/components/ui/parsona-logo';
+import { ParsonaLogo } from '@/components/ui/parsona-logo';
 
 // --- HELPER COMPONENTS (ICONS) ---
 
@@ -179,14 +179,16 @@ export const AuthSplitShell = ({
 
       {/* Centered Brand + Auth Card */}
       <div className="relative z-10 flex w-full max-w-[460px] flex-col items-center gap-6">
-        <Link
+        <ParsonaLogo
           href="/"
-          className="inline-flex items-center gap-2.5 [font-family:var(--font-serif),Georgia,serif] text-[24px] leading-none font-normal tracking-[-0.02em] text-foreground transition-opacity hover:opacity-80"
-          aria-label="Parsona home"
-        >
-          <ParsonaLogoMark size={30} />
-          <span className="leading-none">Parsona</span>
-        </Link>
+          mode="auto"
+          logoSize={30}
+          textSize={24}
+          rounded="sm"
+          gap={10}
+          className="transition-opacity hover:opacity-80"
+          textClassName="!mt-0 !translate-y-0"
+        />
 
         <div className="w-full rounded-xl border border-border bg-card/95 p-6 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-8">
           <div className="flex flex-col gap-5">
