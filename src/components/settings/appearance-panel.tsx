@@ -31,8 +31,8 @@ export function AppearancePanel() {
         description={t("description")}
       />
 
-      <div className="space-y-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+      <div className="space-y-3">
+        <h3 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-foreground">
           <SunMoon className="size-4 text-muted-foreground" />
           {t("mode")}
         </h3>
@@ -40,7 +40,7 @@ export function AppearancePanel() {
         <div
           role="radiogroup"
           aria-label={t("colorMode")}
-          className="grid max-w-md grid-cols-2 gap-3"
+          className="grid max-w-md grid-cols-2 gap-2.5 sm:gap-3"
         >
           {MODES.map((m) => (
             <ModeCard
@@ -53,13 +53,13 @@ export function AppearancePanel() {
         </div>
       </div>
 
-      <div className="mt-8 space-y-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+      <div className="mt-6 sm:mt-8 space-y-3">
+        <h3 className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-foreground">
           <Palette className="size-4 text-muted-foreground" />
           {t("accentColor")}
         </h3>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid max-w-md grid-cols-1 gap-3">
           {THEMES.map((tObj) => (
             <ThemeCard
               key={tObj.id}
@@ -67,7 +67,7 @@ export function AppearancePanel() {
               name={tObj.name}
               tagline={tObj.tagline}
               swatch={tObj.swatch}
-              isActive={tObj.id === theme}
+              isActive={tObj.id === theme || THEMES.length === 1}
               onPick={() => setTheme(tObj.id)}
             />
           ))}
@@ -97,7 +97,7 @@ function ModeCard({
       aria-checked={isActive}
       aria-label={t("useMode", { mode })}
       className={cn(
-        "flex items-center gap-3 rounded-lg border bg-card p-4 text-left transition-colors",
+        "flex items-center gap-2.5 sm:gap-3 rounded-lg border bg-card p-3 sm:p-4 text-left transition-colors min-w-0",
         isActive
           ? "border-primary/60 ring-2 ring-primary/40"
           : "border-border hover:border-border hover:bg-muted/40",
@@ -105,15 +105,15 @@ function ModeCard({
     >
       <span
         aria-hidden
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
+        className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
       >
         <Icon className="h-4 w-4" />
       </span>
-      <span className="flex-1 text-sm font-semibold capitalize text-foreground">
+      <span className="min-w-0 flex-1 truncate text-xs sm:text-sm font-semibold capitalize text-foreground">
         {mode}
       </span>
       {isActive && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+        <span className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
           <Check className="h-3 w-3" />
           {t("active")}
         </span>
@@ -145,7 +145,7 @@ function ThemeCard({
       aria-pressed={isActive}
       aria-label={t("useTheme", { name })}
       className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors",
+        "flex flex-col gap-2.5 sm:gap-3 rounded-lg border bg-card p-3 sm:p-4 text-left transition-colors",
         isActive
           ? "border-primary/60 ring-2 ring-primary/40"
           : "border-border hover:border-border hover:bg-muted/40",

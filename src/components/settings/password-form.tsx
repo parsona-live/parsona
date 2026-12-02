@@ -83,21 +83,21 @@ export function PasswordForm() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
+    <Card className="py-3 sm:py-4 gap-3">
+      <CardHeader className="px-3.5 sm:px-5 pb-0">
+        <CardTitle className="flex items-center gap-2 text-sm sm:text-base text-foreground">
           <KeyRound className="size-4 text-primary" />
           {t('passwordTitle')}
         </CardTitle>
-        <CardDescription className="text-muted-foreground">
+        <CardDescription className="text-xs text-muted-foreground">
           {t('passwordDesc', { min: MIN_PASSWORD })}
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="current-password" className="text-foreground">
+      <CardContent className="px-3.5 sm:px-5">
+        <form onSubmit={onSubmit} className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor="current-password" className="text-xs text-foreground">
               {t('currentPassword')}
             </Label>
             <Input
@@ -108,12 +108,13 @@ export function PasswordForm() {
               autoComplete="current-password"
               disabled={saving}
               required
+              className="h-8 sm:h-9 text-xs sm:text-sm"
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="new-password" className="text-foreground">
+          <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="new-password" className="text-xs text-foreground">
                 {t('newPassword')}
               </Label>
               <Input
@@ -125,10 +126,11 @@ export function PasswordForm() {
                 minLength={MIN_PASSWORD}
                 disabled={saving}
                 required
+                className="h-8 sm:h-9 text-xs sm:text-sm"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm-password" className="text-foreground">
+            <div className="space-y-1">
+              <Label htmlFor="confirm-password" className="text-xs text-foreground">
                 {t('confirmPassword')}
               </Label>
               <Input
@@ -140,6 +142,7 @@ export function PasswordForm() {
                 minLength={MIN_PASSWORD}
                 disabled={saving}
                 required
+                className="h-8 sm:h-9 text-xs sm:text-sm"
               />
             </div>
           </div>
@@ -150,14 +153,16 @@ export function PasswordForm() {
             </p>
           )}
 
-          <div className="flex justify-end">
+          <div className="flex justify-end pt-1">
             <Button
               type="submit"
+              size="sm"
               disabled={saving || !current || !next || !confirm}
+              className="h-8 sm:h-9 w-full sm:w-auto text-xs"
             >
               {saving ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="mr-1.5 size-3.5 animate-spin" />
                   {t('updating')}
                 </>
               ) : (

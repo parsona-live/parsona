@@ -13,9 +13,7 @@ import { SecurityPanel } from '@/components/settings/security-panel';
 import { AppearancePanel } from '@/components/settings/appearance-panel';
 import { ChannelsIntegrationsConfig } from '@/components/settings/channels-integrations-config';
 import { TemplateManager } from '@/components/settings/template-manager';
-import { FieldsAndTagsPanel } from '@/components/settings/fields-and-tags-panel';
-import { DealsSettings } from '@/components/settings/deals-settings';
-import { InboxSettings } from '@/components/settings/inbox-settings';
+import { AdditionalSettingsPanel } from '@/components/settings/additional-settings-panel';
 import { EmailSettings } from '@/components/settings/email-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
@@ -81,7 +79,7 @@ function SettingsPageInner() {
   const hints: Partial<Record<SettingsSection, ReactNode>> = useMemo(
     () => ({
       appearance: mode.charAt(0).toUpperCase() + mode.slice(1),
-      deals: defaultCurrency,
+      additional: defaultCurrency,
     }),
     [mode, defaultCurrency],
   );
@@ -93,11 +91,9 @@ function SettingsPageInner() {
     security: <SecurityPanel />,
     appearance: <AppearancePanel />,
     channels: <ChannelsIntegrationsConfig />,
-    templates: <TemplateManager />,
-    fields: <FieldsAndTagsPanel />,
-    inbox: <InboxSettings />,
-    deals: <DealsSettings />,
     email: <EmailSettings />,
+    templates: <TemplateManager />,
+    additional: <AdditionalSettingsPanel />,
     members: <MembersTab />,
     api: <ApiKeysSettings />,
   };
@@ -135,7 +131,7 @@ function SettingsPageInner() {
       title={activeMeta.label}
       subtitle={t('pageDesc')}
     >
-      <div className="min-w-0 max-w-5xl">
+      <div className="settings-compact min-w-0 max-w-5xl">
         <Suspense key={section} fallback={<SettingsTabSkeleton />}>
           {panel[section]}
         </Suspense>

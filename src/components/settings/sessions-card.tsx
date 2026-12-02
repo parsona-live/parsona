@@ -51,23 +51,25 @@ export function SessionsCard() {
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
+      <Card className="py-3 sm:py-4 gap-3">
+        <CardHeader className="px-3.5 sm:px-5 pb-0">
+          <CardTitle className="flex items-center gap-2 text-sm sm:text-base text-foreground">
             <LogOut className="size-4 text-primary" />
             {t('sessionsTitle')}
           </CardTitle>
-          <CardDescription className="text-muted-foreground">
+          <CardDescription className="text-xs text-muted-foreground">
             {t('sessionsDesc')}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-3.5 sm:px-5">
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={() => setOpen(true)}
+            className="h-8 sm:h-9 w-full sm:w-auto gap-1.5 text-xs"
           >
-            <LogOut className="size-4" />
+            <LogOut className="size-3.5" />
             {t('signOutAll')}
           </Button>
         </CardContent>

@@ -18,7 +18,6 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
-import { SettingsPanelHead } from "./settings-panel-head";
 
 /**
  * Deals settings — account-wide default currency.
@@ -73,7 +72,6 @@ export function DealsSettings() {
   if (profileLoading) {
     return (
       <section className="max-w-2xl animate-in fade-in-50 duration-200">
-        <SettingsPanelHead title={t("title")} description={t("description")} />
         <Card className="p-6 space-y-4">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-64" />
@@ -85,10 +83,6 @@ export function DealsSettings() {
 
   return (
     <section className="max-w-2xl animate-in fade-in-50 duration-200">
-      <SettingsPanelHead
-        title={t("title")}
-        description={t("description")}
-      />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
@@ -106,7 +100,7 @@ export function DealsSettings() {
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
               disabled={!canEditSettings || profileLoading}
-              className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-8 sm:h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-xs sm:text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>

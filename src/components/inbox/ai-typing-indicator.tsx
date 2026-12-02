@@ -239,41 +239,30 @@ export function BotCharacter({
 }
 
 const WAVE_OFFSETS = [
-  "-translate-y-1.5",
-  "translate-y-2.5",
-  "-translate-y-3",
-  "translate-y-3",
-  "-translate-y-2.5",
-  "translate-y-2",
-  "-translate-y-1",
-  "translate-y-1.5",
-  "-translate-y-2",
+  "sm:-translate-y-1.5",
+  "sm:translate-y-2",
+  "sm:-translate-y-2.5",
+  "sm:translate-y-2.5",
+  "sm:-translate-y-2",
+  "sm:translate-y-1.5",
+  "sm:-translate-y-1",
+  "sm:translate-y-1.5",
+  "sm:-translate-y-2",
 ];
 
 /**
  * Showcase strip of all 9 bot characters arranged in a playful staggered
- * wave — displayed on the AI Agents page. Shuffles client-side on mount.
+ * wave on desktop and a compact single/balanced row on small screens.
  */
 export function BotCrewBanner({ className }: { className?: string }) {
-  const [bots, setBots] = useState<BotPreset[]>(BOT_PRESETS);
-
-  useEffect(() => {
-    const copy = [...BOT_PRESETS];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    setBots(copy);
-  }, []);
-
   return (
     <div
       className={cn(
-        "relative flex flex-wrap items-center justify-center gap-4 sm:gap-6 overflow-hidden rounded-2xl border border-border/80 bg-[#0b0c0e] px-6 py-7 shadow-sm",
+        "relative flex flex-wrap items-center justify-center gap-2 sm:gap-5 md:gap-6 overflow-hidden rounded-xl border border-border/80 bg-card px-3 py-3.5 sm:px-6 sm:py-6",
         className,
       )}
     >
-      {bots.map((bot, idx) => (
+      {BOT_PRESETS.map((bot, idx) => (
         <div
           key={bot.id}
           className={cn(
@@ -282,7 +271,12 @@ export function BotCrewBanner({ className }: { className?: string }) {
           )}
           title={bot.id}
         >
-          <BotCharacter preset={bot} state="active" size="lg" />
+          <BotCharacter
+            preset={bot}
+            state="active"
+            size="lg"
+            className="size-8 sm:size-11 md:size-[54px]"
+          />
         </div>
       ))}
     </div>

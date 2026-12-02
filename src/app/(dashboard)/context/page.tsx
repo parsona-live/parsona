@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { PageHeader } from '@/components/layout/page-header'
 import {
   Table,
   TableBody,
@@ -340,110 +341,109 @@ export default function ContextHubPage() {
   }
 
   return (
-    <div className="space-y-6 p-6 max-w-7xl mx-auto">
-      {/* 1. Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            Customer Context Hub
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Unified customer memory, intent signals, business milestones, and connected channels.
+    <div className="space-y-4 sm:space-y-5">
+      {/* 1. Header — matching Broadcasts PageHeader */}
+      <PageHeader
+        eyebrow="Workspace · Context Hub"
+        title="Customer Context Hub"
+        description="Unified customer memory, intent signals, business milestones, and connected channels."
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                loadKpis()
+                fetchUnifiedContacts()
+              }}
+              className="h-8 gap-1.5 rounded-[6px] text-xs"
+            >
+              <RefreshCw className="size-3.5" />
+              Refresh
+            </Button>
+
+            <div className="inline-flex h-8 items-center rounded-[6px] border border-border bg-muted/40 p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                className={`inline-flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${viewMode === 'cards' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                <LayoutGrid className="size-3.5" />
+                Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`inline-flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${viewMode === 'table' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                <List className="size-3.5" />
+                Table
+              </button>
+            </div>
+          </div>
+        }
+      />
+
+      {/* 2. Summary Stats — matching Broadcasts KPI strip */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        <div className="rounded-lg border border-border bg-card p-3 sm:p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-xs font-medium text-muted-foreground">Total Contacts</span>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              <Users className="size-3.5" />
+            </span>
+          </div>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            {kpis.total.toLocaleString()}
           </p>
+          <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground">Unified profiles</p>
         </div>
 
-        {/* Global View Controls */}
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              loadKpis()
-              fetchUnifiedContacts()
-            }}
-            className="h-8 gap-1.5 text-xs rounded-md"
-          >
-            <RefreshCw className="size-3.5" />
-            Refresh
-          </Button>
-
-          <div className="flex items-center border border-border rounded-md p-0.5 bg-card">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewMode('cards')}
-              className={`h-7 px-2.5 text-xs rounded ${viewMode === 'cards' ? 'bg-muted text-foreground font-medium' : 'text-muted-foreground'}`}
-            >
-              <LayoutGrid className="size-3.5 mr-1" />
-              Cards
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewMode('table')}
-              className={`h-7 px-2.5 text-xs rounded ${viewMode === 'table' ? 'bg-muted text-foreground font-medium' : 'text-muted-foreground'}`}
-            >
-              <List className="size-3.5 mr-1" />
-              Table
-            </Button>
+        <div className="rounded-lg border border-border bg-card p-3 sm:p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-xs font-medium text-muted-foreground">High Intent</span>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/12 text-emerald-500">
+              <TrendingUp className="size-3.5" />
+            </span>
           </div>
-        </div>
-      </div>
-
-      {/* 2. KPI Overview */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-md border border-border bg-card flex items-center justify-between">
-          <div>
-            <p className="text-xs text-muted-foreground font-medium">Total Contacts</p>
-            <p className="text-2xl font-semibold text-foreground mt-0.5 tabular-nums">{kpis.total}</p>
-          </div>
-          <div className="size-9 rounded-md bg-muted flex items-center justify-center text-muted-foreground">
-            <Users className="size-4" />
-          </div>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            {kpis.highIntent.toLocaleString()}
+          </p>
+          <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground">Hot leads</p>
         </div>
 
-        <div className="p-4 rounded-md border border-border bg-card flex items-center justify-between">
-          <div>
-            <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-              <Flame className="size-3.5 text-emerald-500" /> High Intent Leads
-            </p>
-            <p className="text-2xl font-semibold text-foreground mt-0.5 tabular-nums">{kpis.highIntent}</p>
+        <div className="rounded-lg border border-border bg-card p-3 sm:p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-xs font-medium text-muted-foreground">Needs Attention</span>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-rose-500/12 text-rose-500">
+              <Clock className="size-3.5" />
+            </span>
           </div>
-          <div className="size-9 rounded-md bg-emerald-500/10 flex items-center justify-center text-emerald-500">
-            <TrendingUp className="size-4" />
-          </div>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            {kpis.needsAttention.toLocaleString()}
+          </p>
+          <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground">Pending follow-up</p>
         </div>
 
-        <div className="p-4 rounded-md border border-border bg-card flex items-center justify-between">
-          <div>
-            <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-              <AlertTriangle className="size-3.5 text-rose-500" /> Needs Attention
-            </p>
-            <p className="text-2xl font-semibold text-foreground mt-0.5 tabular-nums">{kpis.needsAttention}</p>
+        <div className="rounded-lg border border-border bg-card p-3 sm:p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-xs font-medium text-muted-foreground">Active / Converted</span>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-blue-500/12 text-blue-500">
+              <CheckCircle2 className="size-3.5" />
+            </span>
           </div>
-          <div className="size-9 rounded-md bg-rose-500/10 flex items-center justify-center text-rose-500">
-            <Clock className="size-4" />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-md border border-border bg-card flex items-center justify-between">
-          <div>
-            <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-              <Target className="size-3.5 text-blue-500" /> Active / Converted
-            </p>
-            <p className="text-2xl font-semibold text-foreground mt-0.5 tabular-nums">{kpis.activeCustomers}</p>
-          </div>
-          <div className="size-9 rounded-md bg-blue-500/10 flex items-center justify-center text-blue-500">
-            <CheckCircle2 className="size-4" />
-          </div>
+          <p className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            {kpis.activeCustomers.toLocaleString()}
+          </p>
+          <p className="mt-0.5 text-[11px] sm:text-xs text-muted-foreground">Engaged customers</p>
         </div>
       </div>
 
-      {/* 3. Search & Filter Strip */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* 3. Filter Toolbar — matching Broadcasts toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         {/* Universal Search */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => {
@@ -451,57 +451,53 @@ export default function ContextHubPage() {
               setPage(0)
             }}
             placeholder="Search name, phone, handle, or intent..."
-            className="pl-9 h-9 text-xs rounded-md"
+            className="h-8 rounded-md pl-8 text-xs"
           />
         </div>
 
-        {/* Intent Temperature Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => { setIntentFilter('all'); setPage(0); }}
-            className={`h-8 px-2.5 text-xs rounded-md ${intentFilter === 'all' ? 'bg-muted text-foreground font-medium' : 'text-muted-foreground'}`}
-          >
-            All Leads
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => { setIntentFilter('hot'); setPage(0); }}
-            className={`h-8 px-2.5 text-xs rounded-md ${intentFilter === 'hot' ? 'bg-emerald-500/10 text-emerald-500 font-medium' : 'text-muted-foreground'}`}
-          >
-            <Flame className="size-3 mr-1 text-emerald-500" />
-            Hot
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => { setIntentFilter('warm'); setPage(0); }}
-            className={`h-8 px-2.5 text-xs rounded-md ${intentFilter === 'warm' ? 'bg-amber-500/10 text-amber-500 font-medium' : 'text-muted-foreground'}`}
-          >
-            <Zap className="size-3 mr-1 text-amber-500" />
-            Evaluating
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => { setIntentFilter('attention'); setPage(0); }}
-            className={`h-8 px-2.5 text-xs rounded-md ${intentFilter === 'attention' ? 'bg-rose-500/10 text-rose-500 font-medium' : 'text-muted-foreground'}`}
-          >
-            <AlertTriangle className="size-3 mr-1 text-rose-500" />
-            Attention
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => { setIntentFilter('cold'); setPage(0); }}
-            className={`h-8 px-2.5 text-xs rounded-md ${intentFilter === 'cold' ? 'bg-blue-500/10 text-blue-500 font-medium' : 'text-muted-foreground'}`}
-          >
-            <Snowflake className="size-3 mr-1 text-blue-500" />
-            Cold
-          </Button>
-        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Intent Temperature Segmented Tabs */}
+          <div className="inline-flex flex-wrap items-center gap-0.5 rounded-md border border-border bg-muted/40 p-0.5">
+            <button
+              type="button"
+              onClick={() => { setIntentFilter('all'); setPage(0); }}
+              className={`rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${intentFilter === 'all' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              onClick={() => { setIntentFilter('hot'); setPage(0); }}
+              className={`inline-flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${intentFilter === 'hot' ? 'bg-background text-emerald-500 shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              <Flame className="size-3 text-emerald-500" />
+              Hot
+            </button>
+            <button
+              type="button"
+              onClick={() => { setIntentFilter('warm'); setPage(0); }}
+              className={`inline-flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${intentFilter === 'warm' ? 'bg-background text-amber-500 shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              <Zap className="size-3 text-amber-500" />
+              Warm
+            </button>
+            <button
+              type="button"
+              onClick={() => { setIntentFilter('attention'); setPage(0); }}
+              className={`inline-flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${intentFilter === 'attention' ? 'bg-background text-rose-500 shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              <AlertTriangle className="size-3 text-rose-500" />
+              Attention
+            </button>
+            <button
+              type="button"
+              onClick={() => { setIntentFilter('cold'); setPage(0); }}
+              className={`inline-flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${intentFilter === 'cold' ? 'bg-background text-blue-500 shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              <Snowflake className="size-3 text-blue-500" />
+              Cold
+            </button>
+          </div>
 
         {/* Channel Selector with proper brand icons */}
         <div className="flex items-center gap-1 border border-border rounded-md p-0.5 bg-card shrink-0">
@@ -543,6 +539,7 @@ export default function ContextHubPage() {
             <ChannelIcon channel="facebook" size="xs" className="text-[#0084FF]" />
             <span>Facebook</span>
           </Button>
+        </div>
         </div>
       </div>
 

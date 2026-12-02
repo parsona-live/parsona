@@ -11,6 +11,10 @@ import {
   EyeOff,
   Languages,
   Smile,
+  Briefcase,
+  MessageCircle,
+  TrendingUp,
+  Target,
   MessageSquare,
   AlignLeft,
 } from 'lucide-react';
@@ -36,7 +40,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { SettingsPanelHead } from './settings-panel-head';
 import { AiKnowledgeCard } from './ai-knowledge';
 import {
   AI_PROVIDER_DEFAULT_MODEL,
@@ -72,23 +75,23 @@ const KEY_PLACEHOLDER: Record<AiProvider, string> = {
   openrouter: 'sk-or-v1-...',
 };
 
-const LANGUAGE_OPTIONS: { value: AiLanguage; label: string; flag: string }[] = [
-  { value: 'auto', label: 'Auto-detect (Match Customer Language)', flag: '🌐' },
-  { value: 'hinglish', label: 'Hinglish (Hindi in English Script)', flag: '🇮🇳' },
-  { value: 'marathi', label: 'Marathi (मराठी)', flag: '🇮🇳' },
-  { value: 'hindi', label: 'Hindi (हिन्दी)', flag: '🇮🇳' },
-  { value: 'english', label: 'English', flag: '🇬🇧' },
-  { value: 'spanish', label: 'Spanish (Español)', flag: '🇪🇸' },
-  { value: 'portuguese', label: 'Portuguese (Português)', flag: '🇧🇷' },
-  { value: 'arabic', label: 'Arabic (العربية)', flag: '🇦🇪' },
+const LANGUAGE_OPTIONS: { value: AiLanguage; label: string; code: string }[] = [
+  { value: 'auto', label: 'Auto-detect (Match Customer Language)', code: 'AUTO' },
+  { value: 'hinglish', label: 'Hinglish (Hindi in English Script)', code: 'HI-EN' },
+  { value: 'marathi', label: 'Marathi (मराठी)', code: 'MR' },
+  { value: 'hindi', label: 'Hindi (हिन्दी)', code: 'HI' },
+  { value: 'english', label: 'English', code: 'EN' },
+  { value: 'spanish', label: 'Spanish (Español)', code: 'ES' },
+  { value: 'portuguese', label: 'Portuguese (Português)', code: 'PT' },
+  { value: 'arabic', label: 'Arabic (العربية)', code: 'AR' },
 ];
 
-const TONE_OPTIONS: { value: AiTone; label: string; desc: string; icon: string }[] = [
-  { value: 'friendly', label: 'Friendly', desc: 'Warm & conversational', icon: '😊' },
-  { value: 'professional', label: 'Professional', desc: 'Formal & polite', icon: '👔' },
-  { value: 'casual', label: 'Casual', desc: 'Modern & relaxed', icon: '💬' },
-  { value: 'persuasive', label: 'Persuasive', desc: 'Benefit-focused & sales', icon: '🚀' },
-  { value: 'direct', label: 'Direct', desc: 'Crisp & strictly facts', icon: '🎯' },
+const TONE_OPTIONS: { value: AiTone; label: string; desc: string; icon: typeof Smile }[] = [
+  { value: 'friendly', label: 'Friendly', desc: 'Warm & conversational', icon: Smile },
+  { value: 'professional', label: 'Professional', desc: 'Formal & polite', icon: Briefcase },
+  { value: 'casual', label: 'Casual', desc: 'Modern & relaxed', icon: MessageCircle },
+  { value: 'persuasive', label: 'Persuasive', desc: 'Benefit-focused & sales', icon: TrendingUp },
+  { value: 'direct', label: 'Direct', desc: 'Crisp & strictly facts', icon: Target },
 ];
 
 const LENGTH_OPTIONS: { value: AiResponseLength; label: string; hint: string; words: string }[] = [
@@ -322,18 +325,13 @@ export function AiConfig() {
 
   return (
     <div>
-      <SettingsPanelHead
-        title={t('title')}
-        description={t('description')}
-      />
-
       {!canEdit && (
         <p className="mb-4 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
           {t('adminOnlyConfig')}
         </p>
       )}
 
-      <div className="space-y-6">
+      <div className="space-y-3.5 sm:space-y-4">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -353,7 +351,7 @@ export function AiConfig() {
                 onValueChange={(v) => handleProviderChange(v as AiProvider)}
                 disabled={disabled}
               >
-                <SelectTrigger id="ai-provider" className="w-full h-11 text-sm bg-background">
+                <SelectTrigger id="ai-provider" className="w-full h-8 sm:h-9 text-xs sm:text-sm bg-background">
                   <SelectValue placeholder="Select AI Provider" />
                 </SelectTrigger>
                 <SelectContent className="w-[--radix-select-trigger-width]">
@@ -501,29 +499,30 @@ export function AiConfig() {
         </Card>
 
         {/* AI Persona & Voice Card */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Languages className="h-4 w-4 text-primary" /> AI Persona & Voice
+        <Card className="py-3 sm:py-4 gap-3">
+          <CardHeader className="px-3.5 sm:px-5 pb-0">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 space-y-1">
+                <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
+                  <Languages className="h-4 w-4 shrink-0 text-primary" /> AI Persona & Voice
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-xs">
                   Configure the response language, conversational tone, and message length for WhatsApp replies.
                 </CardDescription>
               </div>
-              <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-                <Sparkles className="h-3 w-3" />
-                {TONE_OPTIONS.find((t) => t.value === tone)?.icon}{' '}
-                {TONE_OPTIONS.find((t) => t.value === tone)?.label} •{' '}
-                {LANGUAGE_OPTIONS.find((l) => l.value === language)?.label.split(' ')[0]} •{' '}
-                {LENGTH_OPTIONS.find((len) => len.value === responseLength)?.label}
+              <div className="hidden sm:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-[11px] font-medium text-primary">
+                <Sparkles className="h-3 w-3 shrink-0" />
+                <span>
+                  {TONE_OPTIONS.find((t) => t.value === tone)?.label} •{' '}
+                  {LANGUAGE_OPTIONS.find((l) => l.value === language)?.label.split(' ')[0]} •{' '}
+                  {LENGTH_OPTIONS.find((len) => len.value === responseLength)?.label}
+                </span>
               </div>
             </div>
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="px-3.5 sm:px-5 space-y-3.5 sm:space-y-4">
             {/* Language Selection */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="ai-language" className="text-xs font-semibold">
                 Default Conversation Language
               </Label>
@@ -532,13 +531,13 @@ export function AiConfig() {
                 onValueChange={(v) => setLanguage(v as AiLanguage)}
                 disabled={disabled}
               >
-                <SelectTrigger id="ai-language" className="w-full h-10 bg-background text-sm">
+                <SelectTrigger id="ai-language" className="w-full h-8 sm:h-9 bg-background text-xs sm:text-sm">
                   <SelectValue placeholder="Select Language" />
                 </SelectTrigger>
                 <SelectContent>
                   {LANGUAGE_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value} className="py-2">
-                      <span className="mr-2">{opt.flag}</span>
+                    <SelectItem key={opt.value} value={opt.value} className="py-1.5 text-xs sm:text-sm">
+                      <span className="mr-2 inline-block w-9 font-mono text-[10px] font-semibold text-muted-foreground">{opt.code}</span>
                       {opt.label}
                     </SelectItem>
                   ))}
@@ -554,31 +553,32 @@ export function AiConfig() {
             </div>
 
             {/* Conversational Tone */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
                 <Label className="text-xs font-semibold flex items-center gap-1.5">
                   <Smile className="h-3.5 w-3.5 text-muted-foreground" /> Conversational Tone
                 </Label>
-                <span className="text-[11px] text-muted-foreground font-medium">
+                <span className="text-[11px] text-muted-foreground font-medium truncate">
                   {TONE_OPTIONS.find((t) => t.value === tone)?.desc}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              <div className="grid grid-cols-2 gap-1.5 sm:gap-2 sm:grid-cols-5">
                 {TONE_OPTIONS.map((opt) => {
                   const isSelected = tone === opt.value;
+                  const ToneIcon = opt.icon;
                   return (
                     <button
                       key={opt.value}
                       type="button"
                       disabled={disabled}
                       onClick={() => setTone(opt.value)}
-                      className={`flex flex-col items-center justify-center gap-1 rounded-lg border p-2.5 text-xs font-medium transition-all ${
+                      className={`flex flex-col items-center justify-center gap-1 rounded-lg border p-2 sm:p-2.5 text-xs font-medium transition-all ${
                         isSelected
                           ? 'border-primary bg-primary/10 text-primary shadow-sm font-semibold'
                           : 'border-border bg-card hover:bg-muted/50 text-muted-foreground'
                       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                     >
-                      <span className="text-base">{opt.icon}</span>
+                      <ToneIcon className="h-4 w-4 shrink-0" />
                       <span>{opt.label}</span>
                     </button>
                   );
@@ -587,8 +587,8 @@ export function AiConfig() {
             </div>
 
             {/* Response Length */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
                 <Label className="text-xs font-semibold flex items-center gap-1.5">
                   <AlignLeft className="h-3.5 w-3.5 text-muted-foreground" /> Response Length
                 </Label>
@@ -596,7 +596,7 @@ export function AiConfig() {
                   {LENGTH_OPTIONS.find((l) => l.value === responseLength)?.words}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 {LENGTH_OPTIONS.map((opt) => {
                   const isSelected = responseLength === opt.value;
                   return (
@@ -605,7 +605,7 @@ export function AiConfig() {
                       type="button"
                       disabled={disabled}
                       onClick={() => setResponseLength(opt.value)}
-                      className={`flex flex-col items-center justify-center gap-0.5 rounded-lg border p-2.5 text-xs transition-all ${
+                      className={`flex flex-col items-center justify-center gap-0.5 rounded-lg border p-2 sm:p-2.5 text-xs transition-all ${
                         isSelected
                           ? 'border-primary bg-primary/10 text-primary shadow-sm font-semibold'
                           : 'border-border bg-card hover:bg-muted/50 text-muted-foreground'

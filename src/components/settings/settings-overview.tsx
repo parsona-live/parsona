@@ -198,17 +198,12 @@ export function SettingsOverview({
             }`,
     },
     {
-      section: 'deals',
-      loading: false,
-      subtitle: `${defaultCurrency} — ${currencyLabel}`,
-    },
-    {
-      section: 'fields',
+      section: 'additional',
       loading: countsLoading,
       subtitle:
         counts?.tags == null && counts?.customFields == null
-          ? t('tagsAndFields')
-          : `${t('tagsCount', { count: counts?.tags ?? 0 })} · ${t('fieldsCount', {
+          ? `${defaultCurrency} — ${currencyLabel}`
+          : `${defaultCurrency} · ${t('tagsCount', { count: counts?.tags ?? 0 })} · ${t('fieldsCount', {
               count: counts?.customFields ?? 0,
             })}`,
     },
@@ -225,23 +220,23 @@ export function SettingsOverview({
   ];
 
   return (
-    <section className="animate-in fade-in-50 duration-200">
+    <section className="space-y-3.5 sm:space-y-4 animate-in fade-in-50 duration-200">
       {/* Identity */}
-      <Card className="flex-row items-center gap-4 px-5 py-5">
-        <Avatar size="lg" className="size-14">
+      <Card className="flex-row flex-wrap sm:flex-nowrap items-center gap-3 px-3.5 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
+        <Avatar size="lg" className="size-11 sm:size-12 shrink-0">
           {profile?.avatar_url ? (
             <AvatarImage src={profile.avatar_url} alt={displayName} />
           ) : null}
-          <AvatarFallback className="bg-primary/10 text-xl text-primary">
+          <AvatarFallback className="bg-primary/10 text-base sm:text-lg font-semibold text-primary">
             {initial}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-base font-semibold text-foreground">
+          <div className="truncate text-sm sm:text-base font-semibold text-foreground">
             {displayName}
           </div>
           {profile?.email ? (
-            <div className="truncate text-sm text-muted-foreground">
+            <div className="truncate text-xs sm:text-sm text-muted-foreground">
               {profile.email}
             </div>
           ) : null}
@@ -255,7 +250,7 @@ export function SettingsOverview({
       </Card>
 
       {/* Status tiles */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {tiles.map(({ section, loading, subtitle }) => {
           const meta = SECTION_META[section];
           const Icon = meta.icon;
@@ -265,22 +260,22 @@ export function SettingsOverview({
               type="button"
               onClick={() => onSelect(section)}
               className={cn(
-                'group flex items-start gap-3.5 rounded-xl border border-border bg-card p-4 text-left transition-colors',
-                'hover:border-primary-soft-2 hover:bg-card-2',
+                'group flex items-center gap-3 rounded-xl border border-border bg-card p-3 sm:p-4 text-left transition-all cursor-pointer',
+                'hover:border-foreground/20 hover:bg-muted/40',
               )}
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <span className="flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Icon className="size-4" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">
+                <span className="block truncate text-xs sm:text-sm font-semibold text-foreground">
                   {tSections.has(section) ? tSections(section) : SECTION_META[section]?.label}
                 </span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] sm:text-xs text-muted-foreground">
                   {loading ? (
                     <Skeleton className="h-3.5 w-20" />
                   ) : (
-                    subtitle
+                    <span className="truncate flex items-center gap-1.5">{subtitle}</span>
                   )}
                 </span>
               </span>

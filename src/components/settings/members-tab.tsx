@@ -334,14 +334,14 @@ export function MembersTab() {
   }
 
   return (
-    <section className="animate-in fade-in-50 space-y-6 duration-200">
+    <section className="animate-in fade-in-50 space-y-4 sm:space-y-5 duration-200">
       <SettingsPanelHead
         title={t('title')}
         description={t('description')}
         action={
           <RequireRole min="admin">
-            <Button onClick={() => setInviteOpen(true)}>
-              <Plus className="size-4" />
+            <Button size="sm" onClick={() => setInviteOpen(true)} className="h-8 gap-1.5 text-xs">
+              <Plus className="size-3.5" />
               {t('inviteMember')}
             </Button>
           </RequireRole>
@@ -375,7 +375,7 @@ export function MembersTab() {
         })()}
 
       {/* Roster */}
-      <Card>
+      <Card className="py-0 gap-0">
         <CardContent className="p-0">
           <ul className="divide-y divide-border">
             {members.map((member) => {
@@ -400,13 +400,13 @@ export function MembersTab() {
                   // 128px width doesn't force the name into a 50-pixel
                   // truncation. Desktop (sm+): everything inline as
                   // before.
-                  className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"
+                  className="flex flex-col gap-2.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-3"
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
                     <Tooltip>
                       <TooltipTrigger
                         render={
-                          <Avatar className="size-9 shrink-0">
+                          <Avatar className="size-8 sm:size-9 shrink-0">
                             {member.avatar_url ? (
                               <AvatarImage
                                 src={member.avatar_url}
@@ -484,7 +484,7 @@ export function MembersTab() {
                         }
                       >
                         <SelectTrigger
-                          className="w-32 bg-muted border-border text-foreground"
+                          className="h-8 w-28 sm:w-32 bg-muted border-border text-xs text-foreground"
                           disabled={isBusy}
                         >
                           <SelectValue>{tRoles(member.role)}</SelectValue>
@@ -522,7 +522,7 @@ export function MembersTab() {
                           setEditPhoneValue(member.phone ?? '');
                         }}
                         disabled={isBusy}
-                        className="border-border text-muted-foreground hover:text-foreground"
+                        className="h-8 w-8 p-0 border-border text-muted-foreground hover:text-foreground"
                         title={member.phone ? 'Edit WhatsApp / Phone' : 'Add WhatsApp / Phone'}
                       >
                         <Phone className="size-3.5" />
@@ -535,9 +535,9 @@ export function MembersTab() {
                         size="sm"
                         onClick={() => setRemovingMember(member)}
                         disabled={isBusy}
-                        className="border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60 hover:text-red-200"
+                        className="h-8 w-8 p-0 border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:border-red-500/60 hover:text-red-200"
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className="size-3.5" />
                       </Button>
                     )}
                   </div>

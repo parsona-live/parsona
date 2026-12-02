@@ -235,89 +235,50 @@ export function ChannelsIntegrationsConfig() {
     instagramChannels.length;
 
   return (
-    <div className="space-y-6 animate-in fade-in-50 duration-200">
+    <div className="space-y-4 sm:space-y-5 animate-in fade-in-50 duration-200">
       <SettingsPanelHead
         title="Channels & Integrations"
-        description="Connect your messaging channels. Customer inquiries from WhatsApp, Facebook, and Instagram flow straight into your unified CRM Inbox."
+        description="Connect WhatsApp, Facebook, and Instagram into your unified CRM Inbox."
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+              {totalConnected} active
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={refreshAll}
+              disabled={waLoading || metaLoading}
+              className="h-8 gap-1.5 text-xs"
+            >
+              <RefreshCw className={`size-3.5 ${waLoading || metaLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+            <a
+              href="/integrations"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
+            >
+              <Zap className="size-3.5" />
+              Integrations Hub
+            </a>
+          </div>
+        }
       />
 
-      {/* EXTERNAL INTEGRATIONS HUB BANNER */}
-      <Card className="border-blue-500/30 bg-blue-950/10">
-        <CardContent className="py-3.5 px-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center size-9 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400 shrink-0">
-              <Zap className="size-4" />
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-foreground">External Integrations Hub</div>
-              <p className="text-xs text-muted-foreground">
-                Configure Cal.com, Calendly, Google Sheets, Google Calendar, Razorpay, Slack, Webhooks & Custom REST APIs for Flows.
-              </p>
-            </div>
-          </div>
-          <a
-            href="/integrations"
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 text-xs font-medium shrink-0 transition-colors"
-          >
-            Open Integrations Hub <ArrowRight className="size-3.5" />
-          </a>
-        </CardContent>
-      </Card>
-
-      {/* TOP STATUS BAR */}
-      <Card className="border-border/80 bg-card/60 backdrop-blur-xs">
-        <CardContent className="py-4 px-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex -space-x-1.5 items-center">
-              <div className="flex items-center justify-center size-7 rounded-full bg-[#25D366] text-white ring-2 ring-background shrink-0 shadow-2xs">
-                <ChannelIcon channel="whatsapp" size="xs" className="size-3.5 text-white" />
-              </div>
-              <div className="flex items-center justify-center size-7 rounded-full bg-[#0084FF] text-white ring-2 ring-background shrink-0 shadow-2xs">
-                <ChannelIcon channel="facebook" size="xs" className="size-3.5 text-white" />
-              </div>
-              <div className="flex items-center justify-center size-7 rounded-full bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white ring-2 ring-background shrink-0 shadow-2xs">
-                <ChannelIcon channel="instagram" size="xs" className="size-3.5 text-white stroke-[2.25]" />
-              </div>
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-foreground flex items-center gap-2">
-                Unified Channel Hub
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                  {totalConnected} {totalConnected === 1 ? 'channel' : 'channels'} active
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                All connected numbers and pages sync live chats into your Inbox.
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={refreshAll}
-            disabled={waLoading || metaLoading}
-            className="gap-1.5 text-xs shrink-0 h-8"
-          >
-            <RefreshCw className={`size-3.5 ${waLoading || metaLoading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-        </CardContent>
-      </Card>
-
       {/* 3 CHANNEL CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {/* CARD 1: WHATSAPP */}
-        <Card className="flex flex-col justify-between border-border transition-all duration-200 hover:border-emerald-500/40 hover:shadow-md bg-card/75">
-          <CardHeader className="p-5 pb-3">
-            <div className="flex items-start justify-between gap-3">
+        <Card className="flex flex-col justify-between border-border py-0 gap-0 transition-all duration-200 hover:border-emerald-500/40 bg-card">
+          <CardHeader className="p-3.5 sm:p-4 pb-2.5">
+            <div className="flex items-start justify-between gap-2.5">
               {/* Channel Icon Badge */}
-              <div className="flex items-center justify-center size-12 rounded-xl bg-[#25D366] text-white shadow-xs shrink-0 ring-1 ring-black/5 dark:ring-white/10">
-                <ChannelIcon channel="whatsapp" size="md" className="size-6 text-white" />
+              <div className="flex items-center justify-center size-9 sm:size-10 rounded-lg bg-[#25D366] text-white shadow-xs shrink-0">
+                <ChannelIcon channel="whatsapp" size="md" className="size-5 text-white" />
               </div>
 
               {/* Status Pill */}
               <span
-                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
                   waLoading
                     ? 'bg-muted text-muted-foreground border-border'
                     : waStatus?.connected
@@ -346,41 +307,41 @@ export function ChannelsIntegrationsConfig() {
               </span>
             </div>
 
-            <div className="mt-3.5 space-y-0.5">
-              <div className="flex items-center gap-2">
-                <CardTitle className="text-base font-semibold text-foreground">WhatsApp Business</CardTitle>
+            <div className="mt-2.5 space-y-0.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <CardTitle className="text-sm font-semibold text-foreground">WhatsApp Business</CardTitle>
                 <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-semibold">
-                  WABA API
+                  WABA
                 </span>
               </div>
               <CardDescription className="text-xs text-muted-foreground line-clamp-1">
-                Official Meta Cloud API for broadcasts and conversations.
+                Official Meta Cloud API for broadcasts &amp; chats.
               </CardDescription>
             </div>
           </CardHeader>
 
-          <CardContent className="p-5 pt-2 space-y-3.5">
-            <div className="rounded-lg bg-muted/30 border border-border/60 p-3 text-xs min-h-[64px] flex flex-col justify-center">
+          <CardContent className="p-3.5 sm:p-4 pt-0 space-y-2.5">
+            <div className="rounded-md bg-muted/30 border border-border/60 p-2.5 text-xs min-h-[52px] flex flex-col justify-center">
               {waLoading ? (
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Loader2 className="size-3.5 animate-spin" />
                   Checking connection...
                 </div>
               ) : waStatus?.connected ? (
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between font-semibold text-foreground">
+                <div className="space-y-0.5">
+                  <div className="flex items-center justify-between gap-2 font-semibold text-foreground">
                     <span className="truncate">{waStatus.verifiedName || 'Business Account'}</span>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-medium">LIVE</span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-medium shrink-0">LIVE</span>
                   </div>
                   <div className="text-muted-foreground font-mono text-[11px] truncate">
                     {waStatus.displayPhoneNumber || `ID: ${waStatus.phoneNumberId}`}
                   </div>
                 </div>
               ) : (
-                <p className="text-muted-foreground text-xs leading-relaxed">
+                <p className="text-muted-foreground text-xs leading-snug">
                   {waStatus?.configured
                     ? 'Saved credentials need re-validation with Meta.'
-                    : 'Connect your Phone Number ID and token to begin messaging.'}
+                    : 'Connect your Phone Number ID and token.'}
                 </p>
               )}
             </div>
@@ -389,12 +350,12 @@ export function ChannelsIntegrationsConfig() {
               <Button
                 variant={waStatus?.connected ? 'outline' : 'default'}
                 size="sm"
-                className={`w-full gap-2 text-xs font-medium h-9 ${
+                className={`w-full gap-1.5 text-xs font-medium h-8 ${
                   !waStatus?.connected ? 'bg-[#25D366] hover:bg-[#20ba5a] text-white' : ''
                 }`}
                 onClick={() => setWaDrawerOpen(true)}
               >
-                <ChannelIcon channel="whatsapp" size="xs" className="size-4" />
+                <ChannelIcon channel="whatsapp" size="xs" className="size-3.5" />
                 {waStatus?.connected ? 'Configure WhatsApp' : 'Connect WhatsApp'}
               </Button>
             )}
@@ -402,17 +363,17 @@ export function ChannelsIntegrationsConfig() {
         </Card>
 
         {/* CARD 2: FACEBOOK PAGE */}
-        <Card className="flex flex-col justify-between border-border transition-all duration-200 hover:border-[#0084FF]/40 hover:shadow-md bg-card/75">
-          <CardHeader className="p-5 pb-3">
-            <div className="flex items-start justify-between gap-3">
+        <Card className="flex flex-col justify-between border-border py-0 gap-0 transition-all duration-200 hover:border-[#0084FF]/40 bg-card">
+          <CardHeader className="p-3.5 sm:p-4 pb-2.5">
+            <div className="flex items-start justify-between gap-2.5">
               {/* Channel Icon Badge */}
-              <div className="flex items-center justify-center size-12 rounded-xl bg-[#0084FF] text-white shadow-xs shrink-0 ring-1 ring-black/5 dark:ring-white/10">
-                <ChannelIcon channel="facebook" size="md" className="size-6 text-white" />
+              <div className="flex items-center justify-center size-9 sm:size-10 rounded-lg bg-[#0084FF] text-white shadow-xs shrink-0">
+                <ChannelIcon channel="facebook" size="md" className="size-5 text-white" />
               </div>
 
               {/* Status Pill */}
               <span
-                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
                   metaLoading
                     ? 'bg-muted text-muted-foreground border-border'
                     : facebookChannels.length > 0
@@ -433,28 +394,28 @@ export function ChannelsIntegrationsConfig() {
               </span>
             </div>
 
-            <div className="mt-3.5 space-y-0.5">
-              <div className="flex items-center gap-2">
-                <CardTitle className="text-base font-semibold text-foreground">Facebook Messenger</CardTitle>
+            <div className="mt-2.5 space-y-0.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <CardTitle className="text-sm font-semibold text-foreground">Facebook Messenger</CardTitle>
                 <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-semibold">
-                  Page Inbox
+                  Page
                 </span>
               </div>
               <CardDescription className="text-xs text-muted-foreground line-clamp-1">
-                Receive Facebook Page inquiries directly in CRM Inbox.
+                Receive Facebook Page inquiries in CRM Inbox.
               </CardDescription>
             </div>
           </CardHeader>
 
-          <CardContent className="p-5 pt-2 space-y-3.5">
-            <div className="rounded-lg bg-muted/30 border border-border/60 p-3 text-xs min-h-[64px] flex flex-col justify-center">
+          <CardContent className="p-3.5 sm:p-4 pt-0 space-y-2.5">
+            <div className="rounded-md bg-muted/30 border border-border/60 p-2.5 text-xs min-h-[52px] flex flex-col justify-center">
               {metaLoading ? (
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Loader2 className="size-3.5 animate-spin" />
                   Loading channels...
                 </div>
               ) : facebookChannels.length > 0 ? (
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   <div className="font-semibold text-foreground truncate">
                     {facebookChannels[0].page_name}
                   </div>
@@ -464,8 +425,8 @@ export function ChannelsIntegrationsConfig() {
                   </div>
                 </div>
               ) : (
-                <p className="text-muted-foreground text-xs leading-relaxed">
-                  Connect via 1-click Meta OAuth or a Page Access Token.
+                <p className="text-muted-foreground text-xs leading-snug">
+                  Connect via Meta OAuth or Page Access Token.
                 </p>
               )}
             </div>
@@ -474,7 +435,7 @@ export function ChannelsIntegrationsConfig() {
               <Button
                 variant={facebookChannels.length > 0 ? 'outline' : 'default'}
                 size="sm"
-                className={`w-full gap-2 text-xs font-medium h-9 ${
+                className={`w-full gap-1.5 text-xs font-medium h-8 ${
                   facebookChannels.length === 0 ? 'bg-[#0084FF] hover:bg-[#0073e6] text-white' : ''
                 }`}
                 onClick={() => {
@@ -482,7 +443,7 @@ export function ChannelsIntegrationsConfig() {
                   setMetaDrawerOpen(true);
                 }}
               >
-                <ChannelIcon channel="facebook" size="xs" className="size-4" />
+                <ChannelIcon channel="facebook" size="xs" className="size-3.5" />
                 {facebookChannels.length > 0 ? 'Manage Facebook' : 'Connect Facebook'}
               </Button>
             )}
@@ -490,17 +451,17 @@ export function ChannelsIntegrationsConfig() {
         </Card>
 
         {/* CARD 3: INSTAGRAM DIRECT */}
-        <Card className="flex flex-col justify-between border-border transition-all duration-200 hover:border-pink-500/40 hover:shadow-md bg-card/75">
-          <CardHeader className="p-5 pb-3">
-            <div className="flex items-start justify-between gap-3">
+        <Card className="flex flex-col justify-between border-border py-0 gap-0 transition-all duration-200 hover:border-pink-500/40 bg-card sm:col-span-2 lg:col-span-1">
+          <CardHeader className="p-3.5 sm:p-4 pb-2.5">
+            <div className="flex items-start justify-between gap-2.5">
               {/* Channel Icon Badge */}
-              <div className="flex items-center justify-center size-12 rounded-xl bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white shadow-xs shrink-0 ring-1 ring-black/5 dark:ring-white/10">
-                <ChannelIcon channel="instagram" size="md" className="size-6 text-white stroke-[2.25]" />
+              <div className="flex items-center justify-center size-9 sm:size-10 rounded-lg bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white shadow-xs shrink-0">
+                <ChannelIcon channel="instagram" size="md" className="size-5 text-white stroke-[2.25]" />
               </div>
 
               {/* Status Pill */}
               <span
-                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
                   metaLoading
                     ? 'bg-muted text-muted-foreground border-border'
                     : instagramChannels.length > 0
@@ -521,42 +482,42 @@ export function ChannelsIntegrationsConfig() {
               </span>
             </div>
 
-            <div className="mt-3.5 space-y-0.5">
-              <div className="flex items-center gap-2">
-                <CardTitle className="text-base font-semibold text-foreground">Instagram Direct</CardTitle>
+            <div className="mt-2.5 space-y-0.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <CardTitle className="text-sm font-semibold text-foreground">Instagram Direct</CardTitle>
                 <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-semibold">
-                  Direct DM
+                  DM
                 </span>
               </div>
               <CardDescription className="text-xs text-muted-foreground line-clamp-1">
-                Instagram Direct messages, comments, and story replies.
+                Instagram DMs, comments, and story replies.
               </CardDescription>
             </div>
           </CardHeader>
 
-          <CardContent className="p-5 pt-2 space-y-3.5">
-            <div className="rounded-lg bg-muted/30 border border-border/60 p-3 text-xs min-h-[64px] flex flex-col justify-center">
+          <CardContent className="p-3.5 sm:p-4 pt-0 space-y-2.5">
+            <div className="rounded-md bg-muted/30 border border-border/60 p-2.5 text-xs min-h-[52px] flex flex-col justify-center">
               {metaLoading ? (
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Loader2 className="size-3.5 animate-spin" />
                   Loading channels...
                 </div>
               ) : instagramChannels.length > 0 ? (
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   <div className="font-semibold text-foreground truncate">
                     {instagramChannels[0].instagram_username
                       ? `@${instagramChannels[0].instagram_username}`
                       : 'Instagram Account'}
                   </div>
                   <div className="text-[11px] text-muted-foreground truncate">
-                    Linked to Page: <span className="font-mono">{instagramChannels[0].page_name}</span>
+                    Page: <span className="font-mono">{instagramChannels[0].page_name}</span>
                     {instagramChannels.length > 1 && ` · +${instagramChannels.length - 1} more`}
                   </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground text-xs">
-                    Linked via your Facebook Page
+                  <span className="text-muted-foreground text-xs truncate">
+                    Linked via Facebook Page
                   </span>
                   <span className="inline-flex items-center gap-1 text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded font-medium shrink-0">
                     <Link2 className="size-2.5" />
@@ -570,7 +531,7 @@ export function ChannelsIntegrationsConfig() {
               <Button
                 variant={instagramChannels.length > 0 ? 'outline' : 'default'}
                 size="sm"
-                className={`w-full gap-2 text-xs font-medium h-9 ${
+                className={`w-full gap-1.5 text-xs font-medium h-8 ${
                   instagramChannels.length === 0
                     ? 'bg-gradient-to-r from-[#ee2a7b] to-[#6228d7] hover:opacity-95 text-white'
                     : ''
@@ -580,7 +541,7 @@ export function ChannelsIntegrationsConfig() {
                   setMetaDrawerOpen(true);
                 }}
               >
-                <ChannelIcon channel="instagram" size="xs" className="size-4" />
+                <ChannelIcon channel="instagram" size="xs" className="size-3.5" />
                 {instagramChannels.length > 0 ? 'Manage Instagram' : 'Connect via Facebook'}
               </Button>
             )}
@@ -589,11 +550,11 @@ export function ChannelsIntegrationsConfig() {
       </div>
 
       {/* ACTIVE CONNECTED CHANNELS TABLE */}
-      <Card className="border-border">
-        <CardHeader className="py-4 px-5 flex flex-row items-center justify-between border-b border-border/60">
-          <div>
+      <Card className="border-border py-0 gap-0">
+        <CardHeader className="py-3 px-3.5 sm:px-4 flex flex-row items-center justify-between border-b border-border/60">
+          <div className="min-w-0">
             <CardTitle className="text-sm font-semibold">Active Channels</CardTitle>
-            <CardDescription className="text-xs">
+            <CardDescription className="text-xs truncate">
               All active platform inboxes delivering messages into your CRM.
             </CardDescription>
           </div>
@@ -602,7 +563,7 @@ export function ChannelsIntegrationsConfig() {
             size="icon"
             onClick={fetchMetaChannels}
             disabled={metaLoading}
-            className="size-8"
+            className="size-7 shrink-0"
             title="Refresh channels"
           >
             <RefreshCw className={`size-3.5 ${metaLoading ? 'animate-spin' : ''}`} />
@@ -610,12 +571,12 @@ export function ChannelsIntegrationsConfig() {
         </CardHeader>
         <CardContent className="p-0">
           {metaLoading && waLoading ? (
-            <div className="flex items-center justify-center py-8 text-muted-foreground text-xs">
+            <div className="flex items-center justify-center py-6 text-muted-foreground text-xs">
               <Loader2 className="size-4 animate-spin mr-2" />
               Loading connected channels...
             </div>
           ) : totalConnected === 0 ? (
-            <div className="text-center py-8 space-y-2">
+            <div className="text-center py-6 px-4 space-y-1.5">
               <p className="text-xs font-medium text-foreground">No channels connected yet</p>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto">
                 Use the cards above to connect WhatsApp, Facebook, or Instagram.
@@ -625,19 +586,18 @@ export function ChannelsIntegrationsConfig() {
             <div className="divide-y divide-border/60">
               {/* WhatsApp Active Row */}
               {waStatus?.configured && (
-                <div className="py-3 px-5 flex items-center justify-between gap-4 hover:bg-muted/20 transition-colors">
-                  <div className="flex items-center gap-3">
+                <div className="py-2.5 px-3.5 sm:px-4 flex items-center justify-between gap-3 hover:bg-muted/20 transition-colors">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <div className="flex items-center justify-center size-8 rounded-lg bg-[#25D366] text-white shrink-0 shadow-2xs">
                       <ChannelIcon channel="whatsapp" size="xs" className="size-4 text-white" />
                     </div>
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-foreground">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="truncate text-xs font-semibold text-foreground">
                           {waStatus.verifiedName || 'WhatsApp Cloud API'}
                         </span>
-                        <ChannelPillBadge channel="whatsapp" showLabel={false} />
                         <span
-                          className={`text-[10px] font-medium px-2 py-0.2 rounded-full ${
+                          className={`text-[10px] font-medium px-1.5 py-0.2 rounded-full ${
                             waStatus.connected
                               ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                               : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
@@ -646,7 +606,7 @@ export function ChannelsIntegrationsConfig() {
                           {waStatus.connected ? 'connected' : 'reconnection needed'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground font-mono">
+                      <p className="truncate text-[11px] text-muted-foreground font-mono">
                         {waStatus.displayPhoneNumber || `Phone ID: ${waStatus.phoneNumberId}`}
                       </p>
                     </div>
@@ -657,7 +617,7 @@ export function ChannelsIntegrationsConfig() {
                       variant="outline"
                       size="sm"
                       onClick={() => setWaDrawerOpen(true)}
-                      className="text-xs h-7 px-2.5"
+                      className="text-xs h-7 px-2.5 shrink-0"
                     >
                       Configure
                     </Button>
@@ -672,9 +632,9 @@ export function ChannelsIntegrationsConfig() {
                 return (
                   <div
                     key={c.id}
-                    className="py-3 px-5 flex items-center justify-between gap-4 hover:bg-muted/20 transition-colors"
+                    className="py-2.5 px-3.5 sm:px-4 flex items-center justify-between gap-3 hover:bg-muted/20 transition-colors"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <div
                         className={`flex items-center justify-center size-8 rounded-lg text-white shrink-0 shadow-2xs ${
                           isIG
@@ -688,18 +648,17 @@ export function ChannelsIntegrationsConfig() {
                           <ChannelIcon channel="facebook" size="xs" className="size-4 text-white" />
                         )}
                       </div>
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-foreground">
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="truncate text-xs font-semibold text-foreground">
                             {isIG
                               ? c.instagram_username
                                 ? `@${c.instagram_username}`
                                 : 'Instagram Account'
                               : c.page_name}
                           </span>
-                          <ChannelPillBadge channel={c.channel} showLabel={false} />
                           <span
-                            className={`text-[10px] font-medium px-2 py-0.2 rounded-full ${
+                            className={`text-[10px] font-medium px-1.5 py-0.2 rounded-full ${
                               c.status === 'connected'
                                 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
@@ -708,10 +667,10 @@ export function ChannelsIntegrationsConfig() {
                             {c.status}
                           </span>
                         </div>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="truncate text-[11px] text-muted-foreground">
                           {isIG ? (
                             <>
-                              Linked to Page: <span className="font-mono">{c.page_name}</span> (ID: {c.instagram_business_id})
+                              Page: <span className="font-mono">{c.page_name}</span> ({c.instagram_business_id})
                             </>
                           ) : (
                             <>
@@ -726,7 +685,7 @@ export function ChannelsIntegrationsConfig() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="size-8 text-muted-foreground hover:text-rose-600 hover:bg-rose-500/10"
+                        className="size-7 shrink-0 text-muted-foreground hover:text-rose-600 hover:bg-rose-500/10"
                         onClick={() =>
                           handleDeleteChannel(
                             c.id,
@@ -755,14 +714,14 @@ export function ChannelsIntegrationsConfig() {
 
       {/* DRAWER 1: WHATSAPP CONFIGURATION (SPACIOUS & COMPACT) */}
       <Sheet open={waDrawerOpen} onOpenChange={setWaDrawerOpen}>
-        <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-[700px] data-[side=right]:md:max-w-[800px] overflow-y-auto p-6 sm:p-8">
-          <SheetHeader className="mb-6 pb-4 border-b border-border/60 pr-10">
-            <div className="flex items-start gap-3">
-              <div className="flex items-center justify-center size-9 rounded-xl bg-[#25D366] text-white shadow-xs shrink-0 mt-0.5">
-                <ChannelIcon channel="whatsapp" size="xs" className="size-5 text-white" />
+        <SheetContent className="settings-compact data-[side=right]:w-full data-[side=right]:sm:max-w-[700px] data-[side=right]:md:max-w-[800px] overflow-y-auto overflow-x-hidden p-3.5 sm:p-6">
+          <SheetHeader className="mb-4 pb-3 sm:mb-6 sm:pb-4 border-b border-border/60 pr-8">
+            <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+              <div className="flex items-center justify-center size-8 sm:size-9 rounded-lg sm:rounded-xl bg-[#25D366] text-white shadow-xs shrink-0 mt-0.5">
+                <ChannelIcon channel="whatsapp" size="xs" className="size-4 sm:size-5 text-white" />
               </div>
-              <div className="space-y-1">
-                <SheetTitle className="text-lg font-semibold text-foreground">
+              <div className="min-w-0 space-y-0.5 sm:space-y-1">
+                <SheetTitle className="text-base sm:text-lg font-semibold text-foreground leading-tight">
                   WhatsApp Cloud API Configuration
                 </SheetTitle>
                 <SheetDescription className="text-xs text-muted-foreground">
@@ -783,19 +742,19 @@ export function ChannelsIntegrationsConfig() {
 
       {/* DRAWER 2: META CHANNELS (COMPACT & PROPORTIONAL) */}
       <Sheet open={metaDrawerOpen} onOpenChange={setMetaDrawerOpen}>
-        <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-[620px] data-[side=right]:md:max-w-[700px] overflow-y-auto p-6 sm:p-8">
-          <SheetHeader className="mb-6 pb-4 border-b border-border/60 pr-10">
-            <div className="flex items-start gap-3.5">
+        <SheetContent className="settings-compact data-[side=right]:w-full data-[side=right]:sm:max-w-[620px] data-[side=right]:md:max-w-[700px] overflow-y-auto overflow-x-hidden p-3.5 sm:p-6">
+          <SheetHeader className="mb-4 pb-3 sm:mb-6 sm:pb-4 border-b border-border/60 pr-8">
+            <div className="flex items-start gap-2.5 sm:gap-3.5 min-w-0">
               <div className="flex items-center -space-x-1.5 shrink-0 mt-0.5">
-                <div className="flex items-center justify-center size-9 rounded-xl bg-[#0084FF] text-white shadow-xs ring-2 ring-background">
-                  <ChannelIcon channel="facebook" size="xs" className="size-4.5 text-white" />
+                <div className="flex items-center justify-center size-8 sm:size-9 rounded-lg sm:rounded-xl bg-[#0084FF] text-white shadow-xs ring-2 ring-background">
+                  <ChannelIcon channel="facebook" size="xs" className="size-4 text-white" />
                 </div>
-                <div className="flex items-center justify-center size-9 rounded-xl bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white shadow-xs ring-2 ring-background">
-                  <ChannelIcon channel="instagram" size="xs" className="size-4.5 text-white stroke-[2.25]" />
+                <div className="flex items-center justify-center size-8 sm:size-9 rounded-lg sm:rounded-xl bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white shadow-xs ring-2 ring-background">
+                  <ChannelIcon channel="instagram" size="xs" className="size-4 text-white stroke-[2.25]" />
                 </div>
               </div>
-              <div className="space-y-1">
-                <SheetTitle className="text-lg font-semibold text-foreground">
+              <div className="min-w-0 space-y-0.5 sm:space-y-1">
+                <SheetTitle className="text-base sm:text-lg font-semibold text-foreground leading-tight">
                   {metaDrawerInitialFocus === 'instagram'
                     ? 'Connect Instagram via Facebook'
                     : 'Connect Facebook & Instagram'}
@@ -807,13 +766,13 @@ export function ChannelsIntegrationsConfig() {
             </div>
           </SheetHeader>
 
-          <div className="space-y-5">
+          <div className="space-y-3.5 sm:space-y-5">
             {/* 1-Click Meta OAuth Card */}
-            <Card className="border-border bg-gradient-to-b from-primary/5 to-transparent">
-              <CardContent className="p-5 space-y-4">
+            <Card className="border-border bg-gradient-to-b from-primary/5 to-transparent py-0 gap-0">
+              <CardContent className="p-3.5 sm:p-5 space-y-3 sm:space-y-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground">Meta 1-Click Sign In</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs sm:text-sm font-semibold text-foreground">Meta 1-Click Sign In</span>
                     <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                       Recommended
                     </span>
@@ -826,28 +785,28 @@ export function ChannelsIntegrationsConfig() {
                 <Button
                   onClick={handleOAuthConnect}
                   size="default"
-                  className="w-full gap-2.5 bg-[#0084FF] hover:bg-[#0073e6] text-white font-medium text-sm h-11 shadow-sm"
+                  className="w-full gap-2 bg-[#0084FF] hover:bg-[#0073e6] text-white font-medium text-xs sm:text-sm h-9 sm:h-10 shadow-sm"
                 >
-                  <ChannelIcon channel="facebook" size="sm" className="size-4.5 text-white" />
+                  <ChannelIcon channel="facebook" size="sm" className="size-4 text-white" />
                   Connect with Facebook
                 </Button>
               </CardContent>
             </Card>
 
             {/* Manual Token Collapsible Toggle */}
-            <div className="pt-1">
+            <div className="pt-0.5">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setShowManualMeta((prev) => !prev)}
-                className="w-full justify-between text-xs text-muted-foreground hover:text-foreground h-9 px-3 border-border"
+                className="w-full justify-between text-xs text-muted-foreground hover:text-foreground h-8 sm:h-9 px-3 border-border"
               >
-                <span className="flex items-center gap-2 truncate">
+                <span className="flex items-center gap-2 min-w-0 truncate">
                   <KeyRound className="size-3.5 shrink-0 text-muted-foreground" />
-                  <span>Advanced: Facebook Page Token Entry</span>
+                  <span className="truncate">Advanced: Manual Page Token</span>
                 </span>
                 <span className="text-[11px] font-medium text-primary shrink-0 ml-2">
-                  {showManualMeta ? 'Hide Form' : 'Configure manually'}
+                  {showManualMeta ? 'Hide' : 'Configure'}
                 </span>
               </Button>
             </div>

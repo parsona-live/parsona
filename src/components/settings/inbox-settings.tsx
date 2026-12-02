@@ -27,7 +27,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { SettingsPanelHead } from "./settings-panel-head";
 
 const SOUND_CHANNELS: ReadonlyArray<{
   key: SoundChannel;
@@ -107,7 +106,6 @@ export function InboxSettings() {
   if (saved === null || profileLoading) {
     return (
       <section className="max-w-2xl animate-in fade-in-50 duration-200">
-        <SettingsPanelHead title={t("title")} description={t("description")} />
         <Card className="p-6 space-y-4">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-64" />
@@ -121,7 +119,6 @@ export function InboxSettings() {
 
   return (
     <section className="max-w-2xl animate-in fade-in-50 duration-200">
-      <SettingsPanelHead title={t("title")} description={t("description")} />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">

@@ -160,14 +160,14 @@ export function ApiKeysSettings() {
   }
 
   return (
-    <section className="animate-in fade-in-50 space-y-6 duration-200">
+    <section className="animate-in fade-in-50 space-y-4 sm:space-y-5 duration-200">
       <SettingsPanelHead
         title={t('title')}
         description={description}
         action={
           <RequireRole min="admin">
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" />
+            <Button size="sm" onClick={() => setCreateOpen(true)} className="h-8 gap-1.5 text-xs">
+              <Plus className="size-3.5" />
               {t('newApiKey')}
             </Button>
           </RequireRole>
@@ -175,8 +175,8 @@ export function ApiKeysSettings() {
       />
 
       {keys.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-10 text-center">
+        <Card className="py-0">
+          <CardContent className="flex flex-col items-center justify-center py-8 text-center">
             <KeyRound className="text-muted-foreground size-6" />
             <p className="text-muted-foreground mt-2 text-sm">
               {t('noApiKeys')}
@@ -197,7 +197,7 @@ export function ApiKeysSettings() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="py-0 gap-0">
           <CardContent className="p-0">
             <ul className="divide-border divide-y">
               {keys.map((k) => {
@@ -206,7 +206,7 @@ export function ApiKeysSettings() {
                 return (
                   <li
                     key={k.id}
-                    className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"
+                    className="flex flex-col gap-2.5 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-3"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -268,12 +268,12 @@ export function ApiKeysSettings() {
                           size="sm"
                           onClick={() => handleRevoke(k)}
                           disabled={revoking === k.id}
-                          className="self-start border-red-500/40 bg-red-500/10 text-red-300 hover:border-red-500/60 hover:bg-red-500/20 hover:text-red-200 sm:self-auto"
+                          className="h-7 sm:h-8 gap-1.5 text-xs self-start border-red-500/40 bg-red-500/10 text-red-300 hover:border-red-500/60 hover:bg-red-500/20 hover:text-red-200 sm:self-auto"
                         >
                           {revoking === k.id ? (
-                            <Loader2 className="size-4 animate-spin" />
+                            <Loader2 className="size-3.5 animate-spin" />
                           ) : (
-                            <Trash2 className="size-4" />
+                            <Trash2 className="size-3.5" />
                           )}
                           {t('revoke')}
                         </Button>

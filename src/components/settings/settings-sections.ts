@@ -1,15 +1,12 @@
 import {
-  Coins,
   CreditCard,
   FileText,
-  Inbox,
   KeyRound,
   LayoutGrid,
   Mail,
   Palette,
-  PlugZap,
   Shield,
-  Tags,
+  SlidersHorizontal,
   User,
   UsersRound,
   Share2,
@@ -32,9 +29,7 @@ export const SETTINGS_SECTIONS = [
   'appearance',
   'channels',
   'templates',
-  'inbox',
-  'fields',
-  'deals',
+  'additional',
   'email',
   'members',
   'api',
@@ -60,9 +55,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   appearance: { id: 'appearance', label: 'Appearance', icon: Palette, group: 'account' },
   channels: { id: 'channels', label: 'Channels & Integrations', icon: Share2, group: 'workspace' },
   templates: { id: 'templates', label: 'Templates', icon: FileText, group: 'workspace' },
-  inbox: { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'workspace' },
-  fields: { id: 'fields', label: 'Fields & tags', icon: Tags, group: 'workspace' },
-  deals: { id: 'deals', label: 'Deals & currency', icon: Coins, group: 'workspace' },
+  additional: { id: 'additional', label: 'Additional settings', icon: SlidersHorizontal, group: 'workspace' },
   email: { id: 'email', label: 'Email (Brevo / SMTP)', icon: Mail, group: 'workspace' },
   members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
@@ -86,7 +79,15 @@ function isSection(value: string | null): value is SettingsSection {
  */
 export function resolveSection(raw: string | null): SettingsSection {
   if (raw === 'whatsapp' || raw === 'meta') return 'channels';
-  if (raw === 'tags' || raw === 'custom-fields') return 'fields';
+  if (
+    raw === 'inbox' ||
+    raw === 'fields' ||
+    raw === 'deals' ||
+    raw === 'tags' ||
+    raw === 'custom-fields'
+  ) {
+    return 'additional';
+  }
   if (raw === 'smtp') return 'email';
   if (isSection(raw)) return raw;
   return DEFAULT_SECTION;

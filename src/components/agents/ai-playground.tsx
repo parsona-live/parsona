@@ -109,7 +109,7 @@ export function AiPlayground({ onGoToSetup }: { onGoToSetup?: () => void }) {
   };
 
   return (
-    <div className="flex h-[calc(100vh-220px)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+    <div className="flex h-[520px] xl:h-full flex-col overflow-hidden rounded-xl border border-border bg-white shadow-sm">
       {/* Header */}
       <div className="h-14 border-b border-slate-200 bg-[#f0f2f5] px-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3 min-w-0">

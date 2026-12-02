@@ -138,13 +138,13 @@ export function WorkspaceShell({
   const ActiveIcon = activeItem?.icon;
 
   return (
-    <div className="-m-3 sm:-m-4 lg:-m-6 min-w-0 overflow-x-hidden flex min-h-[calc(100dvh-3rem)] lg:min-h-[calc(100vh-5rem)] flex-col md:flex-row bg-card text-foreground">
+    <div className="-m-2.5 sm:-m-4 lg:-m-6 min-w-0 overflow-x-hidden flex min-h-[calc(100dvh-3rem)] lg:min-h-[calc(100vh-5rem)] flex-col md:flex-row bg-card text-foreground">
       {/* Mobile Workspace Bar — opens full vertical sidebar drawer */}
-      <div className="flex md:hidden items-center justify-between gap-2 border-b border-border bg-card px-3 py-2.5 shrink-0">
+      <div className="flex md:hidden items-center justify-between gap-2 border-b border-border bg-card px-2.5 py-2 shrink-0">
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition-colors hover:bg-muted/70"
+          className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-left transition-colors hover:bg-muted/70"
         >
           <span className="flex min-w-0 items-center gap-2">
             <PanelLeftOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -238,7 +238,7 @@ export function WorkspaceShell({
 
       {/* Main Workspace Area — subtle architectural surface matching bg-card shell */}
       <div className="flex-1 flex flex-col min-w-0 bg-zinc-50/70 dark:bg-zinc-950/35">
-        <div className={cn('flex-1 min-w-0', noPadding ? 'flex flex-col' : 'p-3 sm:p-4 lg:p-5 space-y-4 overflow-x-hidden')}>
+        <div className={cn('flex-1 min-w-0', noPadding ? 'flex flex-col' : 'p-2.5 sm:p-4 lg:p-5 space-y-3 sm:space-y-4 overflow-x-hidden')}>
           {children}
         </div>
       </div>

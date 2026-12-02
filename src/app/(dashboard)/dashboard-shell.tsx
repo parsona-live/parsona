@@ -44,7 +44,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
         <ImpersonationBanner />
         <Header onOpenSidebar={() => setSidebarOpen(true)} />
         {/* Edge-to-edge on mobile; card-framed on lg+ */}
-        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-card p-3 sm:p-4 lg:m-2 lg:rounded-2xl lg:border lg:border-border/70 lg:p-6">
+        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-card p-2.5 sm:p-4 lg:m-2 lg:rounded-2xl lg:border lg:border-border/70 lg:p-6">
           {/* Above every page: writes are being rejected and here's why.
               Renders nothing unless the account/role failed to resolve. */}
           <AccountAccessAlert />

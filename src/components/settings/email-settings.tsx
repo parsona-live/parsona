@@ -218,62 +218,62 @@ export function EmailSettings() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <SettingsPanelHead
         title="Email Settings"
         description="Centralized email delivery configuration for all flows and automations. Choose between Brevo API or standard SMTP."
       />
 
       {/* Provider Selector Tabs */}
-      <div className="flex items-center gap-2 border-b border-border pb-3">
+      <div className="inline-flex w-full sm:w-auto items-center gap-1 rounded-lg border border-border bg-muted/40 p-0.5">
         <button
           type="button"
           onClick={() => setProvider('brevo')}
-          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+          className={`flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 h-8 text-xs font-medium transition-colors cursor-pointer ${
             provider === 'brevo'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+              ? 'bg-background text-foreground shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Zap className="h-4 w-4" />
-          Brevo API (Recommended)
+          <Zap className="h-3.5 w-3.5" />
+          Brevo API
         </button>
 
         <button
           type="button"
           onClick={() => setProvider('smtp')}
-          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+          className={`flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-md px-3 h-8 text-xs font-medium transition-colors cursor-pointer ${
             provider === 'smtp'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+              ? 'bg-background text-foreground shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Server className="h-4 w-4" />
+          <Server className="h-3.5 w-3.5" />
           Custom SMTP
         </button>
       </div>
 
       {/* Verification Status Card */}
       <div
-        className={`flex items-center justify-between rounded-xl border p-4 text-sm ${
+        className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-xs ${
           isVerified
             ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200'
             : 'border-amber-200 bg-amber-50/70 text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200'
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           {isVerified ? (
-            <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           ) : (
-            <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           )}
-          <div>
-            <p className="font-semibold">
+          <div className="min-w-0">
+            <p className="font-semibold truncate">
               {isVerified
                 ? 'Email Configuration Active & Verified'
                 : 'Configuration Not Yet Verified'}
             </p>
-            <p className="text-xs opacity-90">
+            <p className="text-[11px] opacity-90 truncate">
               {lastTestedAt
                 ? `Last test verified on ${new Date(lastTestedAt).toLocaleString()}`
                 : 'Use the test tool below to verify delivery after entering your credentials.'}
@@ -283,22 +283,22 @@ export function EmailSettings() {
       </div>
 
       {/* Main Configuration Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-semibold">
+      <Card className="py-3 sm:py-4 gap-3">
+        <CardHeader className="px-3.5 sm:px-5 pb-0">
+          <CardTitle className="text-sm sm:text-base font-semibold">
             {provider === 'brevo' ? 'Brevo API Configuration' : 'Custom SMTP Configuration'}
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             {provider === 'brevo'
               ? 'Send transactional emails reliably through Brevo REST API using your Brevo account.'
               : 'Connect standard SMTP credentials (such as Gmail, Amazon SES, Mailgun, or self-hosted SMTP).'}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="px-3.5 sm:px-5 space-y-3">
           {provider === 'brevo' ? (
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-1">
                   <Label htmlFor="brevo-api-key" className="text-xs font-medium">
                     Brevo API Key (v3)
                   </Label>
@@ -308,7 +308,7 @@ export function EmailSettings() {
                     rel="noreferrer"
                     className="flex items-center gap-1 text-[11px] text-primary hover:underline"
                   >
-                    Get API key from Brevo
+                    Get API key
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
@@ -319,15 +319,15 @@ export function EmailSettings() {
                   value={brevoApiKey}
                   onChange={(e) => setBrevoApiKey(e.target.value)}
                   disabled={!canEditSettings}
-                  className="font-mono text-xs"
+                  className="h-8 sm:h-9 font-mono text-xs sm:text-sm"
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Your transactional API key found under Brevo Dashboard &gt; SMTP &amp; API &gt; API Keys.
+                  Found under Brevo Dashboard &gt; SMTP &amp; API &gt; API Keys.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
                   <Label htmlFor="from-name" className="text-xs font-medium">
                     Default Sender Name
                   </Label>
@@ -337,9 +337,10 @@ export function EmailSettings() {
                     value={fromName}
                     onChange={(e) => setFromName(e.target.value)}
                     disabled={!canEditSettings}
+                    className="h-8 sm:h-9 text-xs sm:text-sm"
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label htmlFor="from-email" className="text-xs font-medium">
                     Verified Sender Email
                   </Label>
@@ -350,6 +351,7 @@ export function EmailSettings() {
                     value={fromEmail}
                     onChange={(e) => setFromEmail(e.target.value)}
                     disabled={!canEditSettings}
+                    className="h-8 sm:h-9 text-xs sm:text-sm"
                   />
                   <p className="text-[11px] text-muted-foreground">
                     Must be an authorized sender/domain in your Brevo account.
@@ -358,9 +360,9 @@ export function EmailSettings() {
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="sm:col-span-2 space-y-1.5">
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-2 space-y-1">
                   <Label htmlFor="smtp-host" className="text-xs font-medium">
                     SMTP Host
                   </Label>
@@ -370,9 +372,10 @@ export function EmailSettings() {
                     value={smtpHost}
                     onChange={(e) => setSmtpHost(e.target.value)}
                     disabled={!canEditSettings}
+                    className="h-8 sm:h-9 text-xs sm:text-sm"
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label htmlFor="smtp-port" className="text-xs font-medium">
                     SMTP Port
                   </Label>
@@ -382,12 +385,13 @@ export function EmailSettings() {
                     value={smtpPort}
                     onChange={(e) => setSmtpPort(e.target.value)}
                     disabled={!canEditSettings}
+                    className="h-8 sm:h-9 text-xs sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
                   <Label htmlFor="smtp-user" className="text-xs font-medium">
                     Username
                   </Label>
@@ -397,9 +401,10 @@ export function EmailSettings() {
                     value={smtpUsername}
                     onChange={(e) => setSmtpUsername(e.target.value)}
                     disabled={!canEditSettings}
+                    className="h-8 sm:h-9 text-xs sm:text-sm"
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label htmlFor="smtp-pass" className="text-xs font-medium">
                     Password / App Key
                   </Label>
@@ -410,12 +415,13 @@ export function EmailSettings() {
                     value={smtpPassword}
                     onChange={(e) => setSmtpPassword(e.target.value)}
                     disabled={!canEditSettings}
+                    className="h-8 sm:h-9 text-xs sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-3">
+                <div className="space-y-1">
                   <Label htmlFor="smtp-enc" className="text-xs font-medium">
                     Encryption
                   </Label>
@@ -424,7 +430,7 @@ export function EmailSettings() {
                     onValueChange={(val) => setSmtpEncryption(val as 'tls' | 'ssl' | 'none')}
                     disabled={!canEditSettings}
                   >
-                    <SelectTrigger id="smtp-enc" className="bg-background">
+                    <SelectTrigger id="smtp-enc" className="h-8 sm:h-9 w-full bg-background text-xs sm:text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -434,7 +440,7 @@ export function EmailSettings() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label htmlFor="smtp-from-name" className="text-xs font-medium">
                     From Name
                   </Label>
@@ -444,9 +450,10 @@ export function EmailSettings() {
                     value={fromName}
                     onChange={(e) => setFromName(e.target.value)}
                     disabled={!canEditSettings}
+                    className="h-8 sm:h-9 text-xs sm:text-sm"
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label htmlFor="smtp-from-email" className="text-xs font-medium">
                     From Email
                   </Label>
@@ -457,19 +464,21 @@ export function EmailSettings() {
                     value={fromEmail}
                     onChange={(e) => setFromEmail(e.target.value)}
                     disabled={!canEditSettings}
+                    className="h-8 sm:h-9 text-xs sm:text-sm"
                   />
                 </div>
               </div>
             </div>
           )}
 
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-end pt-1">
             <Button
+              size="sm"
               onClick={handleSave}
               disabled={saving || !canEditSettings}
-              className="flex items-center gap-2"
+              className="h-8 sm:h-9 w-full sm:w-auto flex items-center gap-1.5 text-xs"
             >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               Save Configuration
             </Button>
           </div>
@@ -477,16 +486,16 @@ export function EmailSettings() {
       </Card>
 
       {/* Test Connection / Delivery Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-semibold">Test Email Delivery</CardTitle>
-          <CardDescription>
-            Send a sample test email to verify that your credentials and sender address are working properly before running flows.
+      <Card className="py-3 sm:py-4 gap-3">
+        <CardHeader className="px-3.5 sm:px-5 pb-0">
+          <CardTitle className="text-sm sm:text-base font-semibold">Test Email Delivery</CardTitle>
+          <CardDescription className="text-xs">
+            Send a sample test email to verify that your credentials and sender address are working properly.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-1.5">
+        <CardContent className="px-3.5 sm:px-5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+            <div className="flex-1 space-y-1">
               <Label htmlFor="test-recipient" className="text-xs font-medium">
                 Test Recipient Email
               </Label>
@@ -496,15 +505,17 @@ export function EmailSettings() {
                 placeholder="your.personal@email.com"
                 value={testToEmail}
                 onChange={(e) => setTestToEmail(e.target.value)}
+                className="h-8 sm:h-9 text-xs sm:text-sm"
               />
             </div>
             <Button
               onClick={handleSendTest}
               disabled={testing || !testToEmail.trim()}
               variant="outline"
-              className="flex items-center gap-2"
+              size="sm"
+              className="h-8 sm:h-9 w-full sm:w-auto flex items-center gap-1.5 text-xs"
             >
-              {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               Send Test Email
             </Button>
           </div>

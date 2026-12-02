@@ -21,7 +21,7 @@ export function SettingsPanelHead({
   return (
     <div
       className={cn(
-        'mb-6 flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between',
+        'mb-4 sm:mb-6 flex flex-col gap-2 sm:gap-3 border-b border-border pb-3 sm:pb-4 sm:flex-row sm:items-end sm:justify-between',
         className,
       )}
     >
@@ -30,11 +30,11 @@ export function SettingsPanelHead({
           <span className="size-1.5 shrink-0 bg-[#2563EB]" aria-hidden="true" />
           <span>Workspace · Settings</span>
         </div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
+        <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
           {title}
         </h2>
         {description ? (
-          <p className="max-w-[62ch] text-sm text-muted-foreground">
+          <p className="max-w-[62ch] text-xs sm:text-sm text-muted-foreground">
             {description}
           </p>
         ) : null}

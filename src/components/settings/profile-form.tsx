@@ -241,21 +241,32 @@ export function ProfileForm() {
         title={t('title')}
         description={t('description')}
       />
-      <form onSubmit={onSubmit} className="space-y-4">
-        <Card>
-          <CardContent className="space-y-6">
-          {/* Avatar row */}
-          <div className="flex flex-wrap items-center gap-5">
-            <Avatar size="lg" className="size-16">
-              {currentAvatar ? (
-                <AvatarImage src={currentAvatar} alt={fullName || t('avatarAlt')} />
-              ) : null}
-              <AvatarFallback className="bg-primary/10 text-base text-primary">
-                {initial}
-              </AvatarFallback>
-            </Avatar>
+      <form onSubmit={onSubmit} className="space-y-3.5 sm:space-y-4">
+        <Card className="py-3 sm:py-4">
+          <CardContent className="px-3.5 sm:px-5 space-y-4">
+          {/* Avatar Upload Box */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 rounded-xl border border-border/80 bg-muted/25 p-3 sm:p-3.5">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={saving}
+              aria-label={currentAvatar ? t('changePhoto') : t('uploadPhoto')}
+              className="group relative size-14 sm:size-16 shrink-0 self-start sm:self-auto rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer disabled:opacity-50"
+            >
+              <Avatar size="lg" className="size-14 sm:size-16 ring-2 ring-border transition-opacity group-hover:opacity-85">
+                {currentAvatar ? (
+                  <AvatarImage src={currentAvatar} alt={fullName || t('avatarAlt')} />
+                ) : null}
+                <AvatarFallback className="bg-primary/10 text-base sm:text-lg font-semibold text-primary">
+                  {initial}
+                </AvatarFallback>
+              </Avatar>
+              <span className="absolute -bottom-0.5 -right-0.5 flex size-6 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-transform group-hover:scale-105">
+                <Upload className="size-3" />
+              </span>
+            </button>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="min-w-0 flex-1 space-y-1.5">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -263,95 +274,104 @@ export function ProfileForm() {
                 className="hidden"
                 onChange={onPickFile}
               />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={saving}
-              >
-                <Upload className="size-4" />
-                {currentAvatar ? t('changePhoto') : t('uploadPhoto')}
-              </Button>
-              {currentAvatar && (
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
-                  variant="ghost"
-                  onClick={onRemoveAvatar}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
                   disabled={saving}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="h-8 gap-1.5 text-xs"
                 >
-                  <Trash2 className="size-4" />
-                  {t('remove')}
+                  <Upload className="size-3.5" />
+                  {currentAvatar ? t('changePhoto') : t('uploadPhoto')}
                 </Button>
-              )}
-              <p className="w-full text-xs text-muted-foreground">
+                {currentAvatar && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={onRemoveAvatar}
+                    disabled={saving}
+                    className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="size-3.5" />
+                    {t('remove')}
+                  </Button>
+                )}
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-snug">
                 {t('photoHint')}
               </p>
             </div>
           </div>
 
-          {/* Name */}
-          <div className="space-y-2">
-            <Label htmlFor="profile-full-name" className="text-foreground">
-              {t('displayName')}
-            </Label>
-            <Input
-              id="profile-full-name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder={t('fullNamePlaceholder')}
-              maxLength={120}
-              disabled={saving}
-              required
-            />
+          {/* Name & Email */}
+          <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label htmlFor="profile-full-name" className="text-xs font-medium text-foreground">
+                {t('displayName')}
+              </Label>
+              <Input
+                id="profile-full-name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={t('fullNamePlaceholder')}
+                maxLength={120}
+                disabled={saving}
+                required
+                className="h-8 sm:h-9 text-xs sm:text-sm"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="profile-email" className="text-xs font-medium text-foreground">
+                {t('email')}
+              </Label>
+              <Input
+                id="profile-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={saving}
+                required
+                className="h-8 sm:h-9 text-xs sm:text-sm"
+              />
+            </div>
           </div>
 
-          {/* Email */}
-          <div className="space-y-2">
-            <Label htmlFor="profile-email" className="text-foreground">
-              {t('email')}
-            </Label>
-            <Input
-              id="profile-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={saving}
-              required
-            />
-            {emailChangePending && (
-              <p className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                <Mail className="mt-0.5 size-3.5 shrink-0" />
-                <span>
-                  {t.rich('emailChangeHint', { 
-                    oldEmail: profile?.email || '', 
-                    newEmail: email,
-                    bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
-                  })}
-                </span>
-              </p>
-            )}
-          </div>
+          {emailChangePending && (
+            <p className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+              <Mail className="mt-0.5 size-3.5 shrink-0" />
+              <span>
+                {t.rich('emailChangeHint', { 
+                  oldEmail: profile?.email || '', 
+                  newEmail: email,
+                  bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
+                })}
+              </span>
+            </p>
+          )}
 
           {/* Read-only block */}
-          <div className="rounded-lg border border-border bg-muted p-4">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="rounded-lg border border-border bg-muted/50 p-3 sm:p-3.5">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {t('accountDetails')}
             </p>
-            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+            <dl className="grid grid-cols-2 gap-2.5 text-xs sm:text-sm">
               <div>
-                <dt className="text-muted-foreground">{t('role')}</dt>
-                <dd className="mt-0.5 font-mono text-foreground">
+                <dt className="text-muted-foreground text-xs">{t('role')}</dt>
+                <dd className="mt-0.5 font-mono text-xs sm:text-sm text-foreground">
                   {profile?.role ?? 'user'}
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">{t('joined')}</dt>
-                <dd className="mt-0.5 text-foreground">{joined}</dd>
+                <dt className="text-muted-foreground text-xs">{t('joined')}</dt>
+                <dd className="mt-0.5 text-xs sm:text-sm text-foreground">{joined}</dd>
               </div>
-              <div className="sm:col-span-2">
-                <dt className="text-muted-foreground">{t('userId')}</dt>
-                <dd className="mt-0.5 break-all font-mono text-xs text-muted-foreground">
+              <div className="col-span-2">
+                <dt className="text-muted-foreground text-xs">{t('userId')}</dt>
+                <dd className="mt-0.5 break-all font-mono text-[11px] text-muted-foreground">
                   {user?.id ?? '—'}
                 </dd>
               </div>
@@ -359,8 +379,8 @@ export function ProfileForm() {
           </div>
 
           {!profile && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CircleAlert className="size-4" />
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <CircleAlert className="size-3.5" />
               {t('loading')}
             </p>
           )}
@@ -369,10 +389,15 @@ export function ProfileForm() {
         </Card>
 
         <div className="flex justify-end">
-          <Button type="submit" disabled={saving || !dirty || !profile}>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={saving || !dirty || !profile}
+            className="h-8 sm:h-9 w-full sm:w-auto text-xs"
+          >
             {saving ? (
               <>
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2 className="mr-1.5 size-3.5 animate-spin" />
                 {t('saving')}
               </>
             ) : (
@@ -384,7 +409,7 @@ export function ProfileForm() {
 
       {/* Device-scoped, so it lives outside the profile form and its
           Save button — flipping the switch applies immediately. */}
-      <BrowserNotificationsCard className="mt-6" />
+      <BrowserNotificationsCard className="mt-4" />
     </section>
   );
 }
