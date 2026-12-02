@@ -995,20 +995,18 @@ export function Sidebar({
           )}
         >
           {/* Brand */}
-          <Link
+          <ParsonaLogo
             href="/dashboard"
             onClick={onClose}
-            title={collapsed ? "Parsona" : undefined}
-            className="flex min-w-0 items-center gap-2"
-          >
-            <ParsonaLogoMark size={28} />
-
-            {!collapsed && (
-              <span className="truncate [font-family:var(--font-serif),Georgia,serif] text-[20px] leading-none font-normal tracking-[-0.02em] text-foreground">
-                Parsona
-              </span>
-            )}
-          </Link>
+            mode="auto"
+            showText={!collapsed}
+            logoSize={28}
+          
+            rounded="sm"
+            gap={8}
+            className="min-w-0"
+            textClassName="truncate !translate-y-0"
+          />
 
           <div className="flex shrink-0 items-center gap-1">
            

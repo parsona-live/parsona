@@ -1,4 +1,6 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Conversation, Contact, Tag } from "@/types";
+import { getSafeAvatarUrl } from "@/lib/meta/avatar-url";
 
 /**
  * Conversation select that embeds the contact plus its tags, so the Inbox
@@ -68,4 +70,70 @@ export function matchesContactFilters(
   }
 
   return true;
+}
+
+/**
+ * For conversations whose contact has no valid avatar (missing or expired Meta
+ * CDN URL), resolves a valid `avatar_url` from any linked/merged contact in the
+ * same cluster (`linked_contact_id` or root contact) so the conversation list
+ * and message thread header share the merged contact's image.
+ */
+export async function enrichMergedContactAvatars(
+  supabase: SupabaseClient,
+  conversations: Conversation[],
+): Promise<Conversation[]> {
+  const needsAvatar = conversations.some(
+    (c) => c.contact && !getSafeAvatarUrl(c.contact.avatar_url),
+  );
+  if (!needsAvatar) return conversations;
+
+  const rootIds = Array.from(
+    new Set(
+      conversations
+        .map((c) => c.contact?.linked_contact_id || c.contact?.id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  if (rootIds.length === 0) return conversations;
+
+  const { data: clusterRows, error } = await supabase
+    .from("contacts")
+    .select("id, linked_contact_id, avatar_url")
+    .or(
+      `id.in.(${rootIds.join(",")}),linked_contact_id.in.(${rootIds.join(",")})`,
+    );
+
+  if (error || !clusterRows?.length) return conversations;
+
+  const avatarByRootId = new Map<string, string>();
+  for (const row of clusterRows as Array<{
+    id: string;
+    linked_contact_id: string | null;
+    avatar_url: string | null;
+  }>) {
+    const safe = getSafeAvatarUrl(row.avatar_url);
+    if (!safe) continue;
+    const rootId = row.linked_contact_id || row.id;
+    // Prefer the root contact's own avatar if present; otherwise take the first valid child avatar.
+    if (!row.linked_contact_id || !avatarByRootId.has(rootId)) {
+      avatarByRootId.set(rootId, safe);
+    }
+  }
+
+  if (avatarByRootId.size === 0) return conversations;
+
+  return conversations.map((conv) => {
+    if (!conv.contact) return conv;
+    if (getSafeAvatarUrl(conv.contact.avatar_url)) return conv;
+    const rootId = conv.contact.linked_contact_id || conv.contact.id;
+    const sharedAvatar = avatarByRootId.get(rootId);
+    if (!sharedAvatar) return conv;
+    return {
+      ...conv,
+      contact: {
+        ...conv.contact,
+        avatar_url: sharedAvatar,
+      },
+    };
+  });
 }

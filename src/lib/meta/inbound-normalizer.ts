@@ -307,6 +307,16 @@ export async function processInboundMetaMessage(
         .single()
       if (updated) contact = updated as Contact
       console.log(`[processInboundMetaMessage] Successfully applied contact updates:`, updates)
+
+      if (typeof updates.avatar_url === 'string') {
+        const rootId = contact.linked_contact_id || contact.id
+        await db
+          .from('contacts')
+          .update({ avatar_url: updates.avatar_url, updated_at: new Date().toISOString() })
+          .eq('account_id', accountId)
+          .or(`id.eq.${rootId},linked_contact_id.eq.${rootId}`)
+          .neq('id', contact.id)
+      }
     }
   }
 

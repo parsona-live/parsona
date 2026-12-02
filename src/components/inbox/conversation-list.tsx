@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import {
   CONVERSATION_SELECT,
+  enrichMergedContactAvatars,
   matchesContactFilters,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
@@ -187,7 +188,11 @@ export function ConversationList({
         return;
       }
 
-      onConversationsLoadedRef.current(normalizeConversations(data ?? []));
+      const normalized = normalizeConversations(data ?? []);
+      const enriched = await enrichMergedContactAvatars(supabase, normalized);
+      if (cancelled) return;
+
+      onConversationsLoadedRef.current(enriched);
       setLoading(false);
     })();
 

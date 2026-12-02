@@ -8,7 +8,7 @@ export const PARSONA_LOGO_PATH_INNER =
   "M37.9987 50C37.9987 52.3869 38.9469 54.676 40.6347 56.3637C42.3224 58.0515 44.6116 58.9996 46.9984 58.9996H61.9999C63.5913 58.9996 65.1172 59.6319 66.2424 60.7571C67.3676 61.8822 67.9999 63.4083 67.9999 64.9997V70.9998H74V64.9999C74 61.8174 72.7358 58.7652 70.4854 56.5146C68.2347 54.2643 65.1825 53 61.9999 53H46.9989C46.2032 53 45.4401 52.6839 44.8775 52.1214C44.3149 51.5587 43.9988 50.7957 43.9988 50C43.9988 49.2043 44.3149 48.4413 44.8775 47.8786C45.4401 47.316 46.2032 47 46.9989 47H61.7721C64.9546 47 68.2347 45.7357 70.4854 43.4853C72.7358 41.2349 74 38.1826 74 35.0001V29H67.999V35.0001C67.999 36.5912 67.3669 38.1171 66.242 39.2423C65.117 40.3674 63.5911 40.9997 61.9999 40.9999H46.9989C45.8169 40.9998 44.6466 41.2326 43.5546 41.6849C42.4626 42.1371 41.4704 42.8001 40.6347 43.6358C39.7989 44.4716 39.1359 45.4638 38.6837 46.5557C38.2314 47.6477 37.9986 48.8181 37.9987 50Z";
 
 export interface ParsonaLogoMarkProps {
-  variant?: "primary" | "inverse";
+  variant?: "primary" | "inverse" | "auto";
   size?: number;
   className?: string;
 }
@@ -18,20 +18,31 @@ export interface ParsonaLogoMarkProps {
  * and `public/logo/parsona-updated logo-dark.svg` (inverse / dark mode).
  * - `primary`: #080808 container with #FFFFFF symbol (for light surfaces).
  * - `inverse`: #FFFFFF container with #080808 symbol (for dark surfaces such as the footer).
+ * - `auto`: adapts automatically with Tailwind `dark:` classes.
  */
 export function ParsonaLogoMark({
   variant = "primary",
   size = 36,
   className = "",
 }: ParsonaLogoMarkProps) {
+  const isAuto = variant === "auto";
   const isInverse = variant === "inverse";
-  const symbolFill = isInverse ? "#080808" : "#FFFFFF";
+
+  const bgClass = isAuto
+    ? "bg-[#080808] dark:bg-[#FFFFFF]"
+    : isInverse
+      ? "bg-[#FFFFFF]"
+      : "bg-[#080808]";
+
+  const pathClass = isAuto
+    ? "fill-[#FFFFFF] dark:fill-[#080808]"
+    : isInverse
+      ? "fill-[#080808]"
+      : "fill-[#FFFFFF]";
 
   return (
     <span
-      className={`inline-grid place-items-center shrink-0 rounded-[10px] overflow-hidden ${
-        isInverse ? "bg-[#FFFFFF]" : "bg-[#080808]"
-      } ${className}`}
+      className={`inline-grid place-items-center shrink-0 rounded-[10px] overflow-hidden ${bgClass} ${className}`}
       style={{
         width: size,
         height: size,
@@ -44,8 +55,8 @@ export function ParsonaLogoMark({
         fill="none"
         aria-hidden="true"
       >
-        <path d={PARSONA_LOGO_PATH_OUTER} fill={symbolFill} />
-        <path d={PARSONA_LOGO_PATH_INNER} fill={symbolFill} />
+        <path d={PARSONA_LOGO_PATH_OUTER} className={pathClass} />
+        <path d={PARSONA_LOGO_PATH_INNER} className={pathClass} />
       </svg>
     </span>
   );
@@ -60,8 +71,8 @@ const ROUNDED_CLASSES = {
 } as const;
 
 export interface ParsonaLogoProps {
-  /** Surface mode: "light" (black mark + dark text) or "dark" (white mark + white text). */
-  mode?: "light" | "dark";
+  /** Surface mode: "light" (black mark + dark text), "dark" (white mark + white text), or "auto" (follows theme). */
+  mode?: "light" | "dark" | "auto";
   /** Whether to render the "Parsona" wordmark beside the logo mark. */
   showText?: boolean;
   /** Custom wordmark text (defaults to "Parsona"). */
@@ -103,21 +114,27 @@ export function ParsonaLogo({
   markClassName = "",
   textClassName = "",
 }: ParsonaLogoProps) {
+  const isAuto = mode === "auto";
   const isDark = mode === "dark";
   const roundedClass = ROUNDED_CLASSES[rounded];
+
+  const markVariant = isAuto ? "auto" : isDark ? "inverse" : "primary";
+  const textToneClass = isAuto
+    ? "text-[#0A0A0A] dark:text-white"
+    : isDark
+      ? "text-white"
+      : "text-[#0A0A0A]";
 
   const content = (
     <>
       <ParsonaLogoMark
-        variant={isDark ? "inverse" : "primary"}
+        variant={markVariant}
         size={logoSize}
         className={`${roundedClass} ${markClassName}`.trim()}
       />
       {showText && (
         <span
-          className={`leading-none -translate-y-[1px] mt-1 [font-family:var(--font-serif-display,var(--font-serif),Georgia,serif)] font-normal tracking-[-0.025em] ${
-            isDark ? "text-white" : "text-[#0A0A0A]"
-          } ${textClassName}`.trim()}
+          className={`leading-none -translate-y-[1px] mt-1 [font-family:var(--font-serif-display,var(--font-serif),Georgia,serif)] font-normal tracking-[-0.025em] ${textToneClass} ${textClassName}`.trim()}
           style={{ fontSize: textSize }}
         >
           {text}

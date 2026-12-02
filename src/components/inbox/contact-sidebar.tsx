@@ -140,10 +140,21 @@ export function ContactSidebar({
 
   const activeChannel = conversation?.channel || (contact ? getContactChannel(contact) : "whatsapp");
 
+  // Unified avatar across all connected channels
+  const unifiedAvatarUrl = useMemo(() => {
+    const own = getSafeAvatarUrl(contact?.avatar_url);
+    if (own) return own;
+    for (const linked of linkedContacts) {
+      const candidate = getSafeAvatarUrl(linked.avatar_url);
+      if (candidate) return candidate;
+    }
+    return undefined;
+  }, [contact?.avatar_url, linkedContacts]);
+
   // Reset avatar failed state on contact change
   useEffect(() => {
     setAvatarFailed(false);
-  }, [contact?.id, contact?.avatar_url]);
+  }, [contact?.id, unifiedAvatarUrl]);
 
   // Exact connected channels for this customer: at most 1 active + at most 1 per other channel platform
   const connectedChannels = useMemo(() => {
@@ -432,9 +443,9 @@ export function ContactSidebar({
           <div className="flex items-center gap-3">
             {/* Single clean avatar with active channel badge */}
             <div className="relative shrink-0">
-              {getSafeAvatarUrl(contact.avatar_url) && !avatarFailed ? (
+              {unifiedAvatarUrl && !avatarFailed ? (
                 <img
-                  src={getSafeAvatarUrl(contact.avatar_url)}
+                  src={unifiedAvatarUrl}
                   alt={headerTitle}
                   referrerPolicy="no-referrer"
                   className="h-14 w-14 rounded-full object-cover ring-2 ring-border shadow-xs"

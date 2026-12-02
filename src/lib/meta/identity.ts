@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { normalizePhone, phoneVariants } from '@/lib/whatsapp/phone-utils'
 import { logContactActivity } from '@/lib/contacts/timeline'
 import { upsertCustomerMemory } from '@/lib/context/memory'
+import { getSafeAvatarUrl } from './avatar-url'
 import type { ChannelType, Contact } from '@/types'
 
 export interface ExtractedIdentifiers {
@@ -387,8 +388,11 @@ export async function linkContacts(
     secondaryUpdates.email = rootContact.email
   }
 
-  if (!secondary.avatar_url && rootContact.avatar_url) {
-    secondaryUpdates.avatar_url = rootContact.avatar_url
+  const validSecAvatar = getSafeAvatarUrl(secondary.avatar_url)
+  const validRootAvatar = getSafeAvatarUrl(rootContact.avatar_url)
+
+  if (!validSecAvatar && validRootAvatar) {
+    secondaryUpdates.avatar_url = validRootAvatar
   }
 
   const { data: updatedSecondary, error: updErr } = await db
@@ -423,8 +427,8 @@ export async function linkContacts(
   if (!rootContact.email && secondary.email) {
     rootUpdates.email = secondary.email
   }
-  if (!rootContact.avatar_url && secondary.avatar_url) {
-    rootUpdates.avatar_url = secondary.avatar_url
+  if (!validRootAvatar && validSecAvatar) {
+    rootUpdates.avatar_url = validSecAvatar
   }
   if (isRootDefaultName && secondary.name && secondary.name !== 'Instagram User' && secondary.name !== 'Facebook User') {
     rootUpdates.name = secondary.name
