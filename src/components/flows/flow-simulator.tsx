@@ -683,10 +683,13 @@ export function FlowSimulator({
 
         default: {
           const next = (cfg.next_node_key || cfg.success_next) as string | undefined;
-          if (next) return executeNode(next, currentHistory);
+          if (next) return runNode(next, currentHistory);
           return currentHistory;
         }
       }
+      };
+
+      return runNode(nodeKey, currentHistory);
     },
     [nodeMap, interpolate]
   );

@@ -7,6 +7,7 @@ import {
   BlueprintFrame,
   BTN_PRIMARY,
   DISPLAY_FONT,
+  MediaPlaceholder,
   MONO_FONT,
   SectionEyebrow,
   SERIF_FONT,

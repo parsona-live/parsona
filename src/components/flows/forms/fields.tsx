@@ -52,7 +52,12 @@ export function VariableDropdown({
   const seen = new Set<string>();
 
   for (const n of allNodes) {
-    const cfg = (n.config || {}) as { var_key?: string };
+    const cfg = (n.config || {}) as {
+      var_key?: string;
+      fields?: Array<{ name?: string }>;
+      target_var?: string;
+      save_result_var?: string;
+    };
     if ((n.node_type === "collect_input" || n.node_type === "input_flow") && cfg.var_key) {
       let key = String(cfg.var_key).trim();
       if (key.startsWith("vars.")) {

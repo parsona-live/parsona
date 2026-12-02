@@ -676,7 +676,7 @@ function NodeBodyVisual({ node }: { node: BuilderNode }) {
     }
 
     case 'whatsapp_payment': {
-      const amt = cfg.amount ?? 0;
+      const amt = Number(cfg.amount ?? 0);
       const curr = (cfg.currency as string) || 'INR';
       const isWait = Boolean(cfg.wait_for_payment);
       return (
